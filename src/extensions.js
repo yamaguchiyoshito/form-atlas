@@ -1,3 +1,4 @@
+import { study_flux } from './groups/flux.js';
 import { study_sparks } from './groups/sparks.js';
 import { study_plumes } from './groups/plumes.js';
 import { study_hinges } from './groups/hinges.js';
@@ -21,4 +22,4 @@ import { study_paper } from './groups/paper.js';
 import { study_cosmos } from './groups/cosmos.js';
 import { study_ocean } from './groups/ocean.js';
 import { mechanisms } from './groups/mechanisms.js';
-export const extensions = [mechanisms, study_ocean, study_cosmos, study_paper, study_exposure, study_wind, study_perception, study_nocturne, study_mineral, study_wagara, study_stagecraft, study_surfaces, study_dunes, study_resonance, study_flight, study_chrono, study_rail, study_mirror, study_strata, study_drops, study_hinges, study_plumes, study_sparks];
+export const extensions = [mechanisms, study_ocean, study_cosmos, study_paper, study_exposure, study_wind, study_perception, study_nocturne, study_mineral, study_wagara, study_stagecraft, study_surfaces, study_dunes, study_resonance, study_flight, study_chrono, study_rail, study_mirror, study_strata, study_drops, study_hinges, study_plumes, study_sparks, study_flux];
