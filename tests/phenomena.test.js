@@ -6,9 +6,13 @@ import '../vendor/d3.min.js';
 
 const entries=extensions.flatMap(g=>g.studies).slice(912,1044);
 const worlds=extensions.flatMap(g=>g.studies).slice(1044,1188);
-const cities=extensions.flatMap(g=>g.studies).slice(1188);
+const cities=extensions.flatMap(g=>g.studies).slice(1188,1236);
+const materials=extensions.flatMap(g=>g.studies).slice(1236);
 test('stable numbering, unique titles and release membership',()=>{
  assert.equal(entries.length,132);
+ assert.equal(materials.length,36);
+ assert.equal(new Set(materials.map(s=>s.label)).size,36);
+ assert.ok(materials.every(s=>s.release==='material-1728' && s.animated && s.nativePalette));
  assert.equal(cities.length,48);
  assert.equal(new Set(cities.map(s=>s.label)).size,48);
  assert.ok(cities.every(s=>s.release==='city-1692' && s.animated && s.nativePalette));
@@ -42,7 +46,7 @@ function capture(study,frame,values){
 }
 test('finite slider limits, deterministic seeking and live controls',()=>{
  const failures=[];
- for(const study of [...entries,...worlds,...cities]){
+ for(const study of [...entries,...worlds,...cities,...materials]){
   const values=study.params.map(p=>p[1]),sample=(frame=37,params=values)=>capture(study,frame,params);
   const ref=sample();
   for(const index of [2,3])sample(61,study.params.map(p=>p[index]));
