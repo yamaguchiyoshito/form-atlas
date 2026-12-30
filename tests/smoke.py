@@ -9,7 +9,7 @@ with sync_playwright() as pw:
         print(str(err)[:140],err.stack[:210],flush=True)
         errors.append(str(err))
     page.on('pageerror',fail)
-    page.goto(sys.argv[1] if len(sys.argv)>1 else 'http://localhost:8000/')
+    page.goto((sys.argv[1] if len(sys.argv)>1 else 'http://localhost:8000/')+'#lab')
     page.wait_for_selector('#list button.active',timeout=20000)
     count=page.locator('#list button').count()
     assert count==int(page.locator('#total').inner_text())>=456

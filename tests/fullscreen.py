@@ -9,7 +9,7 @@ with sync_playwright() as pw:
         errors=[]
         p.on('pageerror',lambda e:errors.append(str(e)))
         if fallback:p.add_init_script('Element.prototype.requestFullscreen=undefined')
-        p.goto(sys.argv[1] if len(sys.argv)>1 else Path('dist/FormAtlas.html').resolve().as_uri())
+        p.goto((sys.argv[1] if len(sys.argv)>1 else Path('dist/FormAtlas.html').resolve().as_uri())+'#lab')
         p.wait_for_selector('#list button.active')
         p.click('#play')
         button=p.locator('#fullView')

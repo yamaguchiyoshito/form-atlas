@@ -9,7 +9,7 @@ with sync_playwright() as pw:
     page=browser.new_page()
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
-    page.goto(Path('dist/FormAtlas.html').resolve().as_uri())
+    page.goto((Path('dist/FormAtlas.html').resolve().as_uri())+'#lab')
     page.wait_for_selector('#list button.active')
     page.click('#play')
     page.check('#paletteLock')

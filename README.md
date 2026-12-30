@@ -1,6 +1,10 @@
 # Form Atlas
 
-[実験室を開く](https://yamaguchiyoshito.github.io/form-atlas/)
+[トップページ](https://yamaguchiyoshito.github.io/form-atlas/) · [技法一覧](https://yamaguchiyoshito.github.io/form-atlas/#browse) · [最新グループを開く](https://yamaguchiyoshito.github.io/form-atlas/#lab)
+
+トップの作品は左右の矢印で切り替えられます。「この技法を試す」で編集画面へ進みます。一覧は技法名・番号・グループで絞り込めます。各技法のURLは `#study-601` のように表示番号で指定します。URLには編集した値や画像は含みません。
+
+一覧と新着は編集画面と同じデータから生成します。特集とおすすめの番号は `src/home.js` の `featured` と `picks` で指定します。トップページの動作確認にはビルド後に `python tests/home.py` を実行します。
 
 p5.js、D3.js、Tweakpane を使った生成表現の実験室。「機構と運動」「海の動きと発光」「宇宙と天体」「紙の造形と動き」「光跡と時間の断面」「風と植物の動き」「錯視と知覚」「夜の街と交通」「鉱物と結晶」「和の伝統文様」「光の舞台」「結び目と曲面」「砂紋と粒子の流れ」を含む51グループ・612技法を収録しています。技法の選択、パラメータ調整、PNG保存、GIF作成はブラウザ内で完結します。読み込んだ画像や入力文はサーバーへ送信しません。
 

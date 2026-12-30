@@ -1,3 +1,4 @@
+import { setupAtlasHome } from './home.js';
 import { setupFullscreen } from './fullscreen.js?v=fade';
 import { palettes, palettePicker, paintPalette } from './palettes.js';
 import { lighting } from './renderers/lighting.js';
@@ -40,6 +41,7 @@ for (const {title,studies} of extensions) {
 }
 $('total').textContent = data.length;
 const defaults=k=>({v:data[k].slice(5).map(a=>a[1]),color:data[k][4],seed:42}),states=data.map((_,i)=>defaults(i)),num=n=>String(n).padStart(2,'0');
+let atlasHomeView;
 let k=0,s,pane,paused=false,sim,canvas,ctx,clock=0,dirty=false;
 new p5(p=>{
 function layer(){let el=document.createElement('canvas');el.width=W;el.height=H;return el}
@@ -1896,7 +1898,7 @@ if(k>=48&&k<60)for(let h=k-k%4;h<k-k%4+4;h++){let el=document.createElement('but
 [...$('list').children].forEach((el,n)=>{el.hidden=groupOf[n]!==groupOf[k];if(!el.hidden)el.preview?.()});s=states[k];if(lockedColor!==null)s.color=lockedColor;let info=data[k];$('index').textContent='STUDY  '+num(k+1)+'  /  '+data.length;['title','jp','desc','tip'].forEach((key,n)=>$(key).textContent=info[n]);
 [...$('list').children].forEach((el,n)=>{el.classList.toggle('active',n===k);el.setAttribute('aria-pressed',n===k)});
 pane?.dispose();pane=new Pane({container:$('panel')});let opts={};if(k>=180)s.controls=opts;info.slice(5).forEach(([label,init,min,max,step=1],n)=>{let key='v'+n;opts[key]=s.v[n];pane.addBinding(opts,key,{label,min,max,step}).on('change',ev=>{s.v[n]=ev.value;if(plugins.get(k)?.overlayParam===n&&!dirty){sim.redraw();return}if(k>=252&&k<legacyCount&&(k>=276?n!==1:k>=264||n!==2))setCut(n,ev.value);if(k>=300&&k<legacyCount&&n===3&&!dirty){if(k>=312)allPlates();sim.advance();return}if(k>=216&&k<252&&n===0)for(let o of states.slice(216,252))o.v[0]=ev.value;geoSync();syncGroup(n<2&&k<56||k>=56&&n===0);dirty=true})});
-updatePicker(s.color);start()
+updatePicker(s.color);start();atlasHomeView?.selected(k)
 }
 p.setup=()=>{
 setupFullscreen($('stage'),$('fullView'));
@@ -1958,7 +1960,8 @@ $('timeChart').onclick=()=>{timeGraph=!timeGraph;$('timeChart').textContent=time
 $('solo').onchange=()=>{pauseCut();soloPlate=Number($('solo').value);if(plainType)$('original').click();sim.advance()};
 $('reverse').onclick=()=>{if(plainType)$('original').click();reversePress=!reversePress;allPlates();sim.advance()};
 $('loupe').onclick=()=>{pauseCut();inspectCloth=!inspectCloth;$('loupe').textContent=inspectCloth?'ルーペ解除':'4倍ルーペ';$('loupe').setAttribute('aria-pressed',inspectCloth);sim.release()};
-choose(groupOf.at(-1));
+atlasHomeView=setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pauseCut});
+atlasHomeView.route();
 setupExport({$,layer,create:colorRender,data,plugins,legacyCount,
   current:()=>({id:k,config:{v:[...s.v],seed:s.seed,color:s.color}}),
   freeze(){pauseCut();p.noLoop()},
@@ -1973,7 +1976,7 @@ $('once').onclick=single;$('rewind').onclick=()=>{if((k>=108&&k<120)){cursor=0;s
 $('reset').onclick=()=>{if(k>=312&&k<324){allPlates();reversePress=false}s=states[k]=defaults(k);if(k>=252&&k<legacyCount)for(let n of (k>=276?[0,2,3]:k>=264?[0,1,2,3]:[0,1,3]))setCut(n,s.v[n]);if(k>=216&&k<252)for(let o of states.slice(216,252))o.v[0]=17;geoSync();syncGroup(true);choose(k)};
 $('play').onclick=()=>{paused=!paused;$('play').textContent=paused?'▶　再生':'Ⅱ　停止'};
 $('save').onclick=()=>{let el=document.createElement('a');if(dirty)start();el.href=(sim.result||canvas).toDataURL();el.download=data[k][0]+'-'+s.seed+'-'+clock+'.png';el.click()};
-window.onkeydown=ev=>{if($('gifBox').open)return;if(ev.target.closest('input,select,textarea,#panel'))return;if(ev.key==='ArrowRight'||ev.key==='ArrowLeft'){ev.preventDefault();choose(k+(ev.key==='ArrowRight'?1:-1))}if((k<120||k>=144)&&(k<84||k>=96)&&k<168&&ev.code==='Space'&&ev.target.tagName!=='BUTTON'){ev.preventDefault();$('play').click()}}
+window.onkeydown=ev=>{if(!$('atlasHome').hidden||$('gifBox').open)return;if(ev.target.closest('input,select,textarea,#panel'))return;if(ev.key==='ArrowRight'||ev.key==='ArrowLeft'){ev.preventDefault();choose(k+(ev.key==='ArrowRight'?1:-1))}if((k<120||k>=144)&&(k<84||k>=96)&&k<168&&ev.code==='Space'&&ev.target.tagName!=='BUTTON'){ev.preventDefault();$('play').click()}}
 };
-p.draw=()=>{if(rec){showCapture();if(ctx!==p.drawingContext)p.drawingContext.drawImage(ctx.canvas,0,0);return}if(dirty)start();if(k>=252&&k<legacyCount&&runningCut){let pct=min(100,Math.round((performance.now()-cutEpoch)/40));if(pct!==s.v[3])seekCut(pct);if(pct===100)pauseCut();return}if(plugins.has(k)){if(plugins.get(k).animated&&!paused)sim.advance();return}if(k>=168||k>=120&&k<144)return;if((k>=108&&k<120)){if(!paused){cursor=(cursor+1)%trace.length;showMoment()}return}if((k<84||k>=96)&&!paused&&sim){sim.advance();$('time').textContent=String(++clock).padStart(4,'0')}};
+p.draw=()=>{if(atlasHomeView?.home()){atlasHomeView.draw();return}if(rec){showCapture();if(ctx!==p.drawingContext)p.drawingContext.drawImage(ctx.canvas,0,0);return}if(dirty)start();if(k>=252&&k<legacyCount&&runningCut){let pct=min(100,Math.round((performance.now()-cutEpoch)/40));if(pct!==s.v[3])seekCut(pct);if(pct===100)pauseCut();return}if(plugins.has(k)){if(plugins.get(k).animated&&!paused)sim.advance();return}if(k>=168||k>=120&&k<144)return;if((k>=108&&k<120)){if(!paused){cursor=(cursor+1)%trace.length;showMoment()}return}if((k<84||k>=96)&&!paused&&sim){sim.advance();$('time').textContent=String(++clock).padStart(4,'0')}};
 });

@@ -9,7 +9,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('console',lambda msg: print(msg.text[:180]) if msg.type=='error' else None)
-    page.goto(sys.argv[1] if len(sys.argv)>1 else Path('dist/FormAtlas.html').resolve().as_uri())
+    page.goto((sys.argv[1] if len(sys.argv)>1 else Path('dist/FormAtlas.html').resolve().as_uri())+'#lab')
     page.wait_for_selector('#list button.active',timeout=22000)
     assert page.evaluate('document.body.scrollWidth')<=390
     def choose(i):page.locator('#list button').nth(i-1).evaluate('e=>e.click()')
