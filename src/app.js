@@ -1,3 +1,4 @@
+import { setupFullscreen } from './fullscreen.js';
 import { palettes, palettePicker, paintPalette } from './palettes.js';
 import { lighting } from './renderers/lighting.js';
 import { atelier } from './renderers/atelier.js';
@@ -14,7 +15,7 @@ import { modelAtlas } from './renderers/model.js';
 import { symbolAtlas } from './renderers/symbol.js';
 import { penAtlas } from './renderers/pen.js';
 import { catalog } from './catalog.js';
-import { extensions } from './extensions.js?v=cosmos';
+import { extensions } from './extensions.js?v=paper';
 import { setupExport } from './export/controller.js';
 const renderers = [lighting,atelier,press,textile,glass,darkroom,warpAtlas,reorderAtlas,featureAtlas,colorAtlas,sampleAtlas,modelAtlas,symbolAtlas,penAtlas];
 const $=id=>document.getElementById(id),W=900,H=540,TAU=2*Math.PI,{sin,cos,sqrt,floor,abs,min,max,exp}=Math,bg='#070b11';
@@ -1897,6 +1898,7 @@ pane?.dispose();pane=new Pane({container:$('panel')});let opts={};if(k>=180)s.co
 updatePicker(s.color);start()
 }
 p.setup=()=>{
+setupFullscreen($('stage'),$('fullView'));
 p.pixelDensity(1);canvas=p.createCanvas(W,H).parent('stage').elt;ctx=p.drawingContext;p.frameRate(30);
 let off=document.createElement('canvas');off.width=W;off.height=H;let oc=off.getContext('2d');
 data.forEach((row,i)=>{let el=document.createElement('button'),thumb=document.createElement('canvas');thumb.width=330;thumb.height=100;

@@ -41,3 +41,13 @@ body.comic #animNav{flex-wrap:wrap;row-gap:6px}body.comic #animNav button{paddin
 #colors button[aria-pressed=true]{outline:2px solid var(--a)}
 #colors button[aria-pressed=true]::after{content:'✓';font:bold 13px sans-serif;color:white;text-shadow:0 1px 3px #000,0 0 4px #000}
 @media(max-width:760px){#colors button{height:32px}}
+
+#stage{position:relative}
+#fullView{position:absolute;z-index:2;right:12px;top:12px;background:#0b121cd9;border:1px solid #ffffff50;color:white;padding:8px 11px;font-size:12px;transition:opacity .2s}
+#fullView::before{content:'⛶';font-size:16px;vertical-align:middle;margin-right:6px}
+.viewOnly,.viewOnly body{overflow:hidden}
+#stage.expanded{position:fixed;inset:0;z-index:1000;background:#000;display:grid;place-items:center;max-width:none;width:100vw;height:100vh;height:100dvh;aspect-ratio:auto;margin:0}
+#stage.expanded canvas{width:min(100vw,166.66667vh)!important;width:min(100vw,166.66667dvh)!important}
+#stage.expanded #fullView{top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+#stage.quiet #fullView:not(:focus-visible){opacity:0;pointer-events:none}
+#stage.quiet canvas{cursor:none}

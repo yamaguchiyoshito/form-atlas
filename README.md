@@ -2,7 +2,9 @@
 
 [実験室を開く](https://yamaguchiyoshito.github.io/form-atlas/)
 
-p5.js、D3.js、Tweakpane を使った生成表現の実験室。「機構と運動」「海の動きと発光」「宇宙と天体」を含む41グループ・492技法を収録しています。技法の選択、パラメータ調整、PNG保存、GIF作成はブラウザ内で完結します。読み込んだ画像や入力文はサーバーへ送信しません。
+p5.js、D3.js、Tweakpane を使った生成表現の実験室。「機構と運動」「海の動きと発光」「宇宙と天体」「紙の造形と動き」を含む42グループ・504技法を収録しています。技法の選択、パラメータ調整、PNG保存、GIF作成はブラウザ内で完結します。読み込んだ画像や入力文はサーバーへ送信しません。
+
+作品右上の「全画面」で拡大し、Esc キーまたは「全画面を終了」で戻ります。操作ボタンはポインターを動かすか画面に触れると再表示されます。全画面 API を使えない環境ではブラウザの表示領域に合わせます。
 
 全技法で基本・和色・自然・鉱石・ネオン・印刷の6系統、計30配色を選べます。「配色を固定」にチェックすると、技法を移動しても同じ配色を適用します。原画や分析表示は色を保ちます。「宇宙と天体」は天体現象を図案化したものです。
 
@@ -66,6 +68,7 @@ python -m pip install playwright Pillow
 python -m playwright install chromium
 npm run build
 python tests/palettes.py
+python tests/fullscreen.py
 python tests/export.py
 # 別のターミナルで npm run dev を実行
 python tests/smoke.py http://127.0.0.1:8000/
