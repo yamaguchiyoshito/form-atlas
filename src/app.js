@@ -15,7 +15,7 @@ import { modelAtlas } from './renderers/model.js';
 import { symbolAtlas } from './renderers/symbol.js';
 import { penAtlas } from './renderers/pen.js';
 import { catalog } from './catalog.js';
-import { extensions } from './extensions.js?v=wind';
+import { extensions } from './extensions.js?v=perception';
 import { setupExport } from './export/controller.js';
 const renderers = [lighting,atelier,press,textile,glass,darkroom,warpAtlas,reorderAtlas,featureAtlas,colorAtlas,sampleAtlas,modelAtlas,symbolAtlas,penAtlas];
 const $=id=>document.getElementById(id),W=900,H=540,TAU=2*Math.PI,{sin,cos,sqrt,floor,abs,min,max,exp}=Math,bg='#070b11';
@@ -1132,14 +1132,15 @@ const env={
 function create(id,st,c,one=false){
   if(plugins.has(id)){
     const item=plugins.get(id);
-    let frame=0;
-    function advance(){
+    let frame=-1;
+    function redraw(){
       c.save();
-      try {item.draw({ctx:c,width:W,height:H,values:st.v,seed:st.seed,palette:palettes[st.color],frame:frame++,p,d3})}
+      try {item.draw({ctx:c,width:W,height:H,values:st.v,seed:st.seed,palette:palettes[st.color],frame,p,d3})}
       finally {c.restore()}
     }
+    function advance(){frame++;redraw()}
     advance();
-    return {advance,touch(){},release(){}};
+    return {advance,redraw,touch(){},release(){}};
   }
   if(id>=288)return renderers[floor((id-288)/12)](id,st,c,env);
 if(id>=264)return cinema(id,st,c);
@@ -1814,7 +1815,7 @@ function colorRender(id,st,target,one=false,live=false){
     const endX=id>=336&&id<legacyCount?Math.round(st.v[3]*W/100):W;
     paintPalette(raw,target,color,startX,endX);
   }
-  for(const method of ['advance','touch','release','tracePen']){
+  for(const method of ['advance','redraw','touch','release','tracePen']){
     const run=view[method];
     if(run)view[method]=(...args)=>{run(...args);present()};
   }
@@ -1894,7 +1895,7 @@ $('compare').hidden=k<48||k>=60;$('tabs').replaceChildren();
 if(k>=48&&k<60)for(let h=k-k%4;h<k-k%4+4;h++){let el=document.createElement('button');el.textContent=h+1;el.title=data[h][1];el.classList.toggle('active',h===k);el.onclick=()=>choose(h);$('tabs').append(el)}
 [...$('list').children].forEach((el,n)=>{el.hidden=groupOf[n]!==groupOf[k];if(!el.hidden)el.preview?.()});s=states[k];if(lockedColor!==null)s.color=lockedColor;let info=data[k];$('index').textContent='STUDY  '+num(k+1)+'  /  '+data.length;['title','jp','desc','tip'].forEach((key,n)=>$(key).textContent=info[n]);
 [...$('list').children].forEach((el,n)=>{el.classList.toggle('active',n===k);el.setAttribute('aria-pressed',n===k)});
-pane?.dispose();pane=new Pane({container:$('panel')});let opts={};if(k>=180)s.controls=opts;info.slice(5).forEach(([label,init,min,max,step=1],n)=>{let key='v'+n;opts[key]=s.v[n];pane.addBinding(opts,key,{label,min,max,step}).on('change',ev=>{s.v[n]=ev.value;if(k>=252&&k<legacyCount&&(k>=276?n!==1:k>=264||n!==2))setCut(n,ev.value);if(k>=300&&k<legacyCount&&n===3&&!dirty){if(k>=312)allPlates();sim.advance();return}if(k>=216&&k<252&&n===0)for(let o of states.slice(216,252))o.v[0]=ev.value;geoSync();syncGroup(n<2&&k<56||k>=56&&n===0);dirty=true})});
+pane?.dispose();pane=new Pane({container:$('panel')});let opts={};if(k>=180)s.controls=opts;info.slice(5).forEach(([label,init,min,max,step=1],n)=>{let key='v'+n;opts[key]=s.v[n];pane.addBinding(opts,key,{label,min,max,step}).on('change',ev=>{s.v[n]=ev.value;if(plugins.get(k)?.overlayParam===n&&!dirty){sim.redraw();return}if(k>=252&&k<legacyCount&&(k>=276?n!==1:k>=264||n!==2))setCut(n,ev.value);if(k>=300&&k<legacyCount&&n===3&&!dirty){if(k>=312)allPlates();sim.advance();return}if(k>=216&&k<252&&n===0)for(let o of states.slice(216,252))o.v[0]=ev.value;geoSync();syncGroup(n<2&&k<56||k>=56&&n===0);dirty=true})});
 updatePicker(s.color);start()
 }
 p.setup=()=>{
