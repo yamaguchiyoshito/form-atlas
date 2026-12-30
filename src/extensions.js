@@ -1,4 +1,4 @@
-import { webglGroups } from './groups/webgl.js?v=webgl276';
+import { webglGroups } from './groups/webgl.js?v=webgl396';
 import { study_aviation } from './groups/aviation.js';
 import { study_woodwork } from './groups/woodwork.js';
 import { study_shopfronts } from './groups/shopfronts.js';

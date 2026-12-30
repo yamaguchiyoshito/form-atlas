@@ -7,6 +7,7 @@ void main(){
 }`;
 let atlasGpu, atlasSurface;
 const atlasPrograms=new Map();
+const atlasProgramLimit=96; // Keep GPU memory bounded as the catalog grows.
 const atlasFailed=new Set();
 function atlasCompile(gl,type,source){
   const shader=gl.createShader(type);
@@ -26,7 +27,9 @@ function atlasContext(){
   return atlasGpu;
 }
 function atlasProgram(gl,source){
-  if(atlasPrograms.has(source))return atlasPrograms.get(source);
+  if(atlasPrograms.has(source)){
+    const cached=atlasPrograms.get(source);atlasPrograms.delete(source);atlasPrograms.set(source,cached);return cached;
+  }
   const vertex=atlasCompile(gl,gl.VERTEX_SHADER,atlasVertexSource);
   let fragment,program;
   try{
@@ -35,7 +38,12 @@ function atlasProgram(gl,source){
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
     const uniforms={};
     for(const name of ['res','mouse','mouseUV','t','A','B','pressed','frame','paletteMode','atlasPalette[0]','atlasSeed'])uniforms[name]=gl.getUniformLocation(program,name);
-    const result={program,uniforms};atlasPrograms.set(source,result);return result;
+    const result={program,uniforms};atlasPrograms.set(source,result);
+    while(atlasPrograms.size>atlasProgramLimit){
+      const oldest=atlasPrograms.keys().next().value;
+      gl.deleteProgram(atlasPrograms.get(oldest).program);atlasPrograms.delete(oldest);
+    }
+    return result;
   }catch(error){if(program)gl.deleteProgram(program);throw error}
   finally{gl.deleteShader(vertex);if(fragment)gl.deleteShader(fragment)}
 }

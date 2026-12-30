@@ -27,14 +27,14 @@ with sync_playwright() as pw:
    }
    return results;
  }''')
- assert len(result)==276
+ assert len(result)==396
  assert not errors, errors
  assert all(r['colors']>2 and r['changed'] for r in result),[r for r in result if r['colors']<=2 or not r['changed']]
- print('276 shaders compiled, rendered and changed',flush=True)
- p.goto(url+'#study-1153')
+ print('396 shaders compiled, rendered and changed',flush=True)
+ p.goto(url+'#study-1249')
  p.wait_for_selector('#list button.active',timeout=60000)
  p.click('#play')
- assert p.locator('#total').inner_text()=='1248'
+ assert p.locator('#total').inner_text()=='1368'
  assert p.locator('#glslPanel').is_visible()
  p.click('#glslPanel summary')
  assert '#version 300 es' in p.locator('#glslSource').inner_text()
