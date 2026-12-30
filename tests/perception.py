@@ -13,17 +13,18 @@ with sync_playwright() as pw:
     page.click('#play')
     page.check('#paletteLock')
     page.locator('#colors button').nth(11).click()
-    for i in range(529,541):
+    for i in (*range(529,541),*range(589,601)):
         page.locator('#list button').nth(i-1).evaluate('e=>e.click()')
         page.evaluate('for(let j=0;j<13;j++)document.querySelector("#once").click()')
         guide=page.locator('#panel input').last
         def pixels():
             return page.locator('#stage canvas').evaluate('e=>e.toDataURL()')
         initial=pixels()
-        for value in ('100','0'):
+        original=guide.input_value()
+        for value in ('100',original):
             guide.fill(value)
             guide.press('Enter')
             guide.blur()
-            assert (pixels()==initial)==(value=='0'),(i,value)
+            assert (pixels()==initial)==(value==original),(i,value)
         print(i,'OK')
     assert not errors,errors
