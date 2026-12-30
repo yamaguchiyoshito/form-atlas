@@ -2,15 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { extensions } from '../src/extensions.js';
 import { webglGroups } from '../src/groups/webgl.js';
-test('108 WebGL2 studies append after the original 972, with unique texture-free GLSL',()=>{
+test('180 WebGL2 studies append after the original 972, with unique texture-free GLSL',()=>{
   const list=extensions.flatMap(g=>g.studies),selected=webglGroups.flatMap(g=>g.studies);
-  assert.equal(extensions.length,52);
-  assert.equal(list.length,624);
-  assert.equal(selected.length,108);
-  assert.equal(new Set(selected.map(s=>s.label)).size,108);
+  assert.equal(extensions.length,58);
+  assert.equal(list.length,696);
+  assert.equal(selected.length,180);
+  assert.equal(new Set(selected.map(s=>s.label)).size,180);
   assert.deepEqual(list.slice(516).map(s=>s.sourceIndex),selected.map(s=>s.sourceIndex));
   assert.equal(selected.filter(s=>s.webglBatch===1).length,48);
   assert.equal(selected.filter(s=>s.webglBatch===2).length,60);
+  assert.equal(selected.filter(s=>s.webglBatch===3).length,72);
+  assert.equal(new Set(selected.map(s=>s.sourceIndex)).size,180);
   for(const group of webglGroups)assert.equal(group.studies.length,12);
   for(const s of selected){
     assert.ok(s.webgl&&s.nativePalette&&s.glsl.startsWith('#version 300 es'));

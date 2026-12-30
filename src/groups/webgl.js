@@ -1,7 +1,8 @@
 import { webglStudies } from './webgl-studies.js';
 import { webglStudies2 } from './webgl-studies-2.js';
+import { webglStudies3 } from './webgl-studies-3.js';
 import { drawWebglAtlas } from '../renderers/webgl-atlas.js';
-export const webglGroups=[...webglStudies.map(g=>({...g,batch:1})),...webglStudies2.map(g=>({...g,batch:2}))].map(({title,rows,batch})=>({
+export const webglGroups=[...webglStudies.map(g=>({...g,batch:1})),...webglStudies2.map(g=>({...g,batch:2})),...webglStudies3.map(g=>({...g,batch:3}))].map(({title,rows,batch})=>({
   title,
   studies:rows.map((row,i)=>({
     name:row.name,label:row.label,description:row.description,
