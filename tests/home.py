@@ -17,7 +17,7 @@ with sync_playwright() as pw:
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         p.click('#featurePause')
         p.click('#featureNext')
-        assert p.locator('#featureOpen').get_attribute('href')=='#study-1561'
+        assert p.locator('#featureOpen').get_attribute('href')=='#study-1658'
         p.click('#featureOpen')
         p.wait_for_selector('#list button.active')
         p.click('.atlasBack')
@@ -35,18 +35,11 @@ with sync_playwright() as pw:
         p.select_option('#atlasGroup',index=1)
         assert p.locator('#atlasGrid a').count()==12
         p.click('[data-view=new]')
-        assert p.locator('#atlasGrid a').first.get_attribute('href')==f"#study-{p.locator('#list button').count()-143}"
+        assert p.locator('#atlasGrid a').first.get_attribute('href')==f"#study-{p.locator('#list button').count()-47}"
         assert p.locator('#atlasGrid a').count()==24
         p.click('#atlasMore')
         assert p.locator('#atlasGrid a').count()==48
-        p.click('#atlasMore')
-        assert p.locator('#atlasGrid a').count()==72
-        p.click('#atlasMore')
-        assert p.locator('#atlasGrid a').count()==96
-        p.click('#atlasMore')
-        assert p.locator('#atlasGrid a').count()==120
-        p.click('#atlasMore')
-        assert p.locator('#atlasGrid a').count()==144
+        assert p.locator('#atlasMore').is_hidden()
         latest=p.locator("#list button").count()
         assert p.locator("#atlasGrid a").last.get_attribute("href")==f"#study-{latest}"
         for n in (1,85,301,450,latest):
