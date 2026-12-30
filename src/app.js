@@ -1,4 +1,4 @@
-import { setupAtlasHome } from './home.js?v=resonance';
+import { setupAtlasHome } from './home.js?v=flight';
 import { setupFullscreen } from './fullscreen.js?v=fade';
 import { palettes, palettePicker, paintPalette } from './palettes.js';
 import { lighting } from './renderers/lighting.js';
@@ -16,7 +16,7 @@ import { modelAtlas } from './renderers/model.js';
 import { symbolAtlas } from './renderers/symbol.js';
 import { penAtlas } from './renderers/pen.js';
 import { catalog } from './catalog.js';
-import { extensions } from './extensions.js?v=resonance';
+import { extensions } from './extensions.js?v=flight';
 import { setupExport } from './export/controller.js';
 const renderers = [lighting,atelier,press,textile,glass,darkroom,warpAtlas,reorderAtlas,featureAtlas,colorAtlas,sampleAtlas,modelAtlas,symbolAtlas,penAtlas];
 const $=id=>document.getElementById(id),W=900,H=540,TAU=2*Math.PI,{sin,cos,sqrt,floor,abs,min,max,exp}=Math,bg='#070b11';
