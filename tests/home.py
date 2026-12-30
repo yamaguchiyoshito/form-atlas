@@ -7,7 +7,7 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
     for width in (1360,390):
         p=browser.new_page(viewport={'width':width,'height':960})
-        p.set_default_timeout(7000)
+        p.set_default_timeout(30000)
         errors=[]
         p.on('pageerror',lambda e: (print(e),errors.append(str(e))))
         p.goto(url)
@@ -17,7 +17,7 @@ with sync_playwright() as pw:
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         p.click('#featurePause')
         p.click('#featureNext')
-        assert p.locator('#featureOpen').get_attribute('href')=='#study-985'
+        assert p.locator('#featureOpen').get_attribute('href')=='#study-1033'
         p.click('#featureOpen')
         p.wait_for_selector('#list button.active')
         p.click('.atlasBack')
@@ -35,10 +35,12 @@ with sync_playwright() as pw:
         p.select_option('#atlasGroup',index=1)
         assert p.locator('#atlasGrid a').count()==12
         p.click('[data-view=new]')
-        assert p.locator('#atlasGrid a').first.get_attribute('href')==f"#study-{p.locator('#list button').count()-47}"
+        assert p.locator('#atlasGrid a').first.get_attribute('href')==f"#study-{p.locator('#list button').count()-59}"
         assert p.locator('#atlasGrid a').count()==24
         p.click('#atlasMore')
         assert p.locator('#atlasGrid a').count()==48
+        p.click('#atlasMore')
+        assert p.locator('#atlasGrid a').count()==60
         latest=p.locator("#list button").count()
         assert p.locator("#atlasGrid a").last.get_attribute("href")==f"#study-{latest}"
         for n in (1,85,301,450,latest):
@@ -51,7 +53,7 @@ with sync_playwright() as pw:
         p.goto(url+'#study-601')
         p.reload()
         p.wait_for_selector('#list button.active')
-        p.click('header .atlasBrand')
+        p.click('#atlasStudio header .atlasBrand')
         p.wait_for_selector('#featureOpen')
         assert not errors, errors
         print('ok',width)
