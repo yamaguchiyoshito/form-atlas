@@ -14,7 +14,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
     assert page.evaluate('document.body.scrollWidth')<=390
     def choose(i):page.locator('#list button').nth(i-1).evaluate('e=>e.click()')
     def settings():return page.locator('#panel input').evaluate_all('els=>els.map(e=>e.value)')
-    for i in (445,433,1,85,121,253,410,456,*range(457,481)):
+    for i in (445,433,1,85,121,253,410,456,*range(457,493)):
         choose(i)
         initial=settings()
         page.click('#gif')

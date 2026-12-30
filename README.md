@@ -2,7 +2,9 @@
 
 [実験室を開く](https://yamaguchiyoshito.github.io/form-atlas/)
 
-p5.js、D3.js、Tweakpane を使った生成表現の実験室。「機構と運動」「海の動きと発光」を含む40グループ・480技法を収録しています。技法の選択、パラメータ調整、PNG保存、GIF作成はブラウザ内で完結します。読み込んだ画像や入力文はサーバーへ送信しません。
+p5.js、D3.js、Tweakpane を使った生成表現の実験室。「機構と運動」「海の動きと発光」「宇宙と天体」を含む41グループ・492技法を収録しています。技法の選択、パラメータ調整、PNG保存、GIF作成はブラウザ内で完結します。読み込んだ画像や入力文はサーバーへ送信しません。
+
+全技法で基本・和色・自然・鉱石・ネオン・印刷の6系統、計30配色を選べます。「配色を固定」にチェックすると、技法を移動しても同じ配色を適用します。原画や分析表示は色を保ちます。「宇宙と天体」は天体現象を図案化したものです。
 
 ## 動かす
 
@@ -41,6 +43,7 @@ npm run build
 | src/catalog.js、src/groups/ | 技法名、解説、初期値、調整範囲 |
 | src/extensions.js | 追加グループの登録順 |
 | src/renderers/ | 289〜456の描画処理。グループごとに分離 |
+| src/palettes.js | 配色名・色見本・配色選択パネル・明度による色変換 |
 | src/app.js | 既存1〜288の描画、共通状態、操作、切り替え |
 | src/export/ | 動きの生成とGIF89aの符号化 |
 | assets/previews.js | 301〜456の既存サムネイル。新規技法は自動描画 |
@@ -62,6 +65,7 @@ Python の playwright、Pillow と Chromium を使います。ブラウザの場
 python -m pip install playwright Pillow
 python -m playwright install chromium
 npm run build
+python tests/palettes.py
 python tests/export.py
 # 別のターミナルで npm run dev を実行
 python tests/smoke.py http://127.0.0.1:8000/

@@ -1,3 +1,4 @@
+import { palettes, palettePicker, paintPalette } from './palettes.js';
 import { lighting } from './renderers/lighting.js';
 import { atelier } from './renderers/atelier.js';
 import { press } from './renderers/press.js';
@@ -13,12 +14,12 @@ import { modelAtlas } from './renderers/model.js';
 import { symbolAtlas } from './renderers/symbol.js';
 import { penAtlas } from './renderers/pen.js';
 import { catalog } from './catalog.js';
-import { extensions } from './extensions.js?v=ocean';
+import { extensions } from './extensions.js?v=cosmos';
 import { setupExport } from './export/controller.js';
 const renderers = [lighting,atelier,press,textile,glass,darkroom,warpAtlas,reorderAtlas,featureAtlas,colorAtlas,sampleAtlas,modelAtlas,symbolAtlas,penAtlas];
 const $=id=>document.getElementById(id),W=900,H=540,TAU=2*Math.PI,{sin,cos,sqrt,floor,abs,min,max,exp}=Math,bg='#070b11';
 for(let i=0;i<12;i++)$('logo').innerHTML+='<ellipse rx="6" ry="16" fill="none" stroke="#8ee7cc" stroke-width=".9" transform="rotate('+i*15+')"/>';
-const palettes=['3743ae 329ae3 53e6ce fff5c4','692d86 d53d76 ff8845 ffe6ac','3e338a 9259f0 f58fc4 fff5fb','134d43 299878 a5e666 fffbb4','344153 7b91a9 d5e5ee ffffff'].map(s=>s.split(' ').map(h=>'#'+h));
+
 
 const data = [], groupOf = [], plugins = new Map();
 function register(title, rows) {
@@ -1787,7 +1788,44 @@ let base=layer();base.getContext('2d').drawImage(c.canvas,0,0);step=()=>{c.drawI
 }
 function advance(){step();t++}while(warm--)advance();return {advance,touch,release}
 }
-function start(one=false){stopPen();if(k>=444&&k<legacyCount)penLabel(100);sim=create(k,s,ctx,one===true);clock=0;dirty=false;$('seed').textContent='SEED '+s.seed;$('time').textContent='0000';if((k>=108&&k<120)){$('scrub').max=trace.length-1;showMoment()}}
+const updatePicker=palettePicker($('colors'),id=>{
+  s.color=id;
+  if($('paletteLock').checked)lockedColor=id;
+  choose(k);
+});
+let lockedColor=null;
+$('paletteLock').onchange=()=>{lockedColor=$('paletteLock').checked?s.color:null};
+function colorRender(id,st,target,one=false,live=false){
+  const color=st.color, grade=color>=5||color!==data[id][4];
+  const raw=grade?layer().getContext('2d',{willReadFrequently:true}):target;
+  if(live)ctx=raw;
+  const view=create(id,st,raw,one);
+  if(!grade)return view;
+  function present(){
+    const original=live&&plainType;
+    const diagnostic=live&&((id>=372&&id<384&&travel)||(id>=384&&id<396&&deltaView)||
+      (id>=396&&id<408&&satView)||(id>=408&&id<420&&hourView));
+    if(original||diagnostic){
+      target.drawImage(raw.canvas,0,0);
+      return;
+    }
+    const startX=live&&id>=84&&id<96?Math.round(split*W):0;
+    const endX=id>=336&&id<legacyCount?Math.round(st.v[3]*W/100):W;
+    paintPalette(raw,target,color,startX,endX);
+  }
+  for(const method of ['advance','touch','release','tracePen']){
+    const run=view[method];
+    if(run)view[method]=(...args)=>{run(...args);present()};
+  }
+  if(view.result){
+    const result=layer();
+    paintPalette(view.result.getContext('2d'),result.getContext('2d'),color);
+    view.result=result;
+  }
+  present();
+  return view;
+}
+function start(one=false){stopPen();if(k>=444&&k<legacyCount)penLabel(100);sim=colorRender(k,s,p.drawingContext,one===true,true);clock=0;dirty=false;$('seed').textContent='SEED '+s.seed;$('time').textContent='0000';if((k>=108&&k<120)){$('scrub').max=trace.length-1;showMoment()}}
 function single(){if(!paused)$('play').click();if(dirty)start();if((k>=108&&k<120)){cursor=(cursor+1)%trace.length;showMoment();return}sim.advance();$('time').textContent=String(++clock).padStart(4,'0')}
 const picked=[-1,-1,-1];
 function syncGroup(reset=false){
@@ -1853,10 +1891,10 @@ $('mapNav').hidden=$('geo').hidden=k<120||k>=144;document.body.classList.toggle(
 $('group').value=String(groupOf[k]);$('pulse').hidden=![72,80,81].includes(k);$('pulse').onclick=()=>start(true);
 $('compare').hidden=k<48||k>=60;$('tabs').replaceChildren();
 if(k>=48&&k<60)for(let h=k-k%4;h<k-k%4+4;h++){let el=document.createElement('button');el.textContent=h+1;el.title=data[h][1];el.classList.toggle('active',h===k);el.onclick=()=>choose(h);$('tabs').append(el)}
-[...$('list').children].forEach((el,n)=>{el.hidden=groupOf[n]!==groupOf[k];if(!el.hidden)el.preview?.()});s=states[k];let info=data[k];$('index').textContent='STUDY  '+num(k+1)+'  /  '+data.length;['title','jp','desc','tip'].forEach((key,n)=>$(key).textContent=info[n]);
+[...$('list').children].forEach((el,n)=>{el.hidden=groupOf[n]!==groupOf[k];if(!el.hidden)el.preview?.()});s=states[k];if(lockedColor!==null)s.color=lockedColor;let info=data[k];$('index').textContent='STUDY  '+num(k+1)+'  /  '+data.length;['title','jp','desc','tip'].forEach((key,n)=>$(key).textContent=info[n]);
 [...$('list').children].forEach((el,n)=>{el.classList.toggle('active',n===k);el.setAttribute('aria-pressed',n===k)});
 pane?.dispose();pane=new Pane({container:$('panel')});let opts={};if(k>=180)s.controls=opts;info.slice(5).forEach(([label,init,min,max,step=1],n)=>{let key='v'+n;opts[key]=s.v[n];pane.addBinding(opts,key,{label,min,max,step}).on('change',ev=>{s.v[n]=ev.value;if(k>=252&&k<legacyCount&&(k>=276?n!==1:k>=264||n!==2))setCut(n,ev.value);if(k>=300&&k<legacyCount&&n===3&&!dirty){if(k>=312)allPlates();sim.advance();return}if(k>=216&&k<252&&n===0)for(let o of states.slice(216,252))o.v[0]=ev.value;geoSync();syncGroup(n<2&&k<56||k>=56&&n===0);dirty=true})});
-$('colors').replaceChildren();palettes.forEach((pal,n)=>{let el=document.createElement('button');el.title=['潮','夕暮れ','藤','森','銀'][n];el.style.background='linear-gradient(105deg,'+pal.join(',')+')';el.classList.toggle('on',s.color===n);el.onclick=()=>{s.color=n;choose(k)};$('colors').append(el)});start()
+updatePicker(s.color);start()
 }
 p.setup=()=>{
 p.pixelDensity(1);canvas=p.createCanvas(W,H).parent('stage').elt;ctx=p.drawingContext;p.frameRate(30);
@@ -1918,7 +1956,7 @@ $('solo').onchange=()=>{pauseCut();soloPlate=Number($('solo').value);if(plainTyp
 $('reverse').onclick=()=>{if(plainType)$('original').click();reversePress=!reversePress;allPlates();sim.advance()};
 $('loupe').onclick=()=>{pauseCut();inspectCloth=!inspectCloth;$('loupe').textContent=inspectCloth?'ルーペ解除':'4倍ルーペ';$('loupe').setAttribute('aria-pressed',inspectCloth);sim.release()};
 choose(groupOf.at(-1));
-setupExport({$,layer,create,data,plugins,legacyCount,
+setupExport({$,layer,create:colorRender,data,plugins,legacyCount,
   current:()=>({id:k,config:{v:[...s.v],seed:s.seed,color:s.color}}),
   freeze(){pauseCut();p.noLoop()},
   resume(){p.noiseSeed(s.seed);p.noiseDetail(k===6?s.v[1]:4,.5);p.loop()}
@@ -1934,5 +1972,5 @@ $('play').onclick=()=>{paused=!paused;$('play').textContent=paused?'▶　再生
 $('save').onclick=()=>{let el=document.createElement('a');if(dirty)start();el.href=(sim.result||canvas).toDataURL();el.download=data[k][0]+'-'+s.seed+'-'+clock+'.png';el.click()};
 window.onkeydown=ev=>{if($('gifBox').open)return;if(ev.target.closest('input,select,textarea,#panel'))return;if(ev.key==='ArrowRight'||ev.key==='ArrowLeft'){ev.preventDefault();choose(k+(ev.key==='ArrowRight'?1:-1))}if((k<120||k>=144)&&(k<84||k>=96)&&k<168&&ev.code==='Space'&&ev.target.tagName!=='BUTTON'){ev.preventDefault();$('play').click()}}
 };
-p.draw=()=>{if(rec){showCapture();return}if(dirty)start();if(k>=252&&k<legacyCount&&runningCut){let pct=min(100,Math.round((performance.now()-cutEpoch)/40));if(pct!==s.v[3])seekCut(pct);if(pct===100)pauseCut();return}if(plugins.has(k)){if(plugins.get(k).animated&&!paused)sim.advance();return}if(k>=168||k>=120&&k<144)return;if((k>=108&&k<120)){if(!paused){cursor=(cursor+1)%trace.length;showMoment()}return}if((k<84||k>=96)&&!paused&&sim){sim.advance();$('time').textContent=String(++clock).padStart(4,'0')}};
+p.draw=()=>{if(rec){showCapture();if(ctx!==p.drawingContext)p.drawingContext.drawImage(ctx.canvas,0,0);return}if(dirty)start();if(k>=252&&k<legacyCount&&runningCut){let pct=min(100,Math.round((performance.now()-cutEpoch)/40));if(pct!==s.v[3])seekCut(pct);if(pct===100)pauseCut();return}if(plugins.has(k)){if(plugins.get(k).animated&&!paused)sim.advance();return}if(k>=168||k>=120&&k<144)return;if((k>=108&&k<120)){if(!paused){cursor=(cursor+1)%trace.length;showMoment()}return}if((k<84||k>=96)&&!paused&&sim){sim.advance();$('time').textContent=String(++clock).padStart(4,'0')}};
 });
