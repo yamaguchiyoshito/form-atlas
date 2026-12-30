@@ -17,7 +17,7 @@ with sync_playwright() as pw:
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         p.click('#featurePause')
         p.click('#featureNext')
-        assert p.locator('#featureOpen').get_attribute('href')=='#study-481'
+        assert p.locator('#featureOpen').get_attribute('href')=='#study-613'
         p.click('#featureOpen')
         p.wait_for_selector('#list button.active')
         p.click('.atlasBack')
@@ -35,6 +35,7 @@ with sync_playwright() as pw:
         p.select_option('#atlasGroup',index=1)
         assert p.locator('#atlasGrid a').count()==12
         p.click('[data-view=new]')
+        assert p.locator('#atlasGrid a').first.get_attribute('href')==f"#study-{p.locator('#list button').count()-11}"
         assert p.locator('#atlasGrid a').count()==12
         for n in (1,85,301,450):
             p.fill('#atlasQuery',str(n))
