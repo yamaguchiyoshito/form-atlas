@@ -1,3 +1,4 @@
+import { study_abyss } from './groups/abyss.js';
 import { study_insects } from './groups/insects.js';
 import { study_ninehundred } from './groups/ninehundred.js';
 import { study_toys } from './groups/toys.js';
@@ -36,4 +37,4 @@ import { study_paper } from './groups/paper.js';
 import { study_cosmos } from './groups/cosmos.js';
 import { study_ocean } from './groups/ocean.js';
 import { mechanisms } from './groups/mechanisms.js';
-export const extensions = [mechanisms, study_ocean, study_cosmos, study_paper, study_exposure, study_wind, study_perception, study_nocturne, study_mineral, study_wagara, study_stagecraft, study_surfaces, study_dunes, study_resonance, study_flight, study_chrono, study_rail, study_mirror, study_strata, study_drops, study_hinges, study_plumes, study_sparks, study_flux, study_winter, study_garden, study_marina, study_letterpress, study_plotter, study_optics, study_micro, study_ceramics, study_instruments, study_fairground, study_polyhedra, study_toys, study_ninehundred, study_insects];
+export const extensions = [mechanisms, study_ocean, study_cosmos, study_paper, study_exposure, study_wind, study_perception, study_nocturne, study_mineral, study_wagara, study_stagecraft, study_surfaces, study_dunes, study_resonance, study_flight, study_chrono, study_rail, study_mirror, study_strata, study_drops, study_hinges, study_plumes, study_sparks, study_flux, study_winter, study_garden, study_marina, study_letterpress, study_plotter, study_optics, study_micro, study_ceramics, study_instruments, study_fairground, study_polyhedra, study_toys, study_ninehundred, study_insects, study_abyss];
