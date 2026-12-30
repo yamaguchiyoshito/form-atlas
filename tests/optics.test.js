@@ -13,9 +13,10 @@ import { study_abyss } from '../src/groups/abyss.js';
 import { study_birdseye } from '../src/groups/birdseye.js';
 import { study_shopfronts } from '../src/groups/shopfronts.js';
 import { study_woodwork } from '../src/groups/woodwork.js';
+import { study_aviation } from '../src/groups/aviation.js';
 import '../vendor/d3.min.js';
 
-for (const group of [study_optics, study_micro, study_ceramics, study_instruments, study_fairground, study_polyhedra, study_toys, study_ninehundred, study_insects, study_abyss, study_birdseye, study_shopfronts, study_woodwork]) {
+for (const group of [study_optics, study_micro, study_ceramics, study_instruments, study_fairground, study_polyhedra, study_toys, study_ninehundred, study_insects, study_abyss, study_birdseye, study_shopfronts, study_woodwork, study_aviation]) {
   test(group.title + ' studies animate with finite paths at all slider limits',()=>{
     assert.equal(group.studies.length,12);
     for(const study of group.studies){
