@@ -41,4 +41,9 @@ await writeFile(path,`export const ${name} = {
 const after=before.replace(/(export const extensions = \[)([^\]]*)(\])/,
   (_,prefix,list,close)=>prefix+[list.trim(),name].filter(Boolean).join(', ')+close);
 await writeFile(registry,`import { ${name} } from './groups/${slug}.js';\n`+after);
+// Refresh both levels of the browser import chain for returning Pages visitors.
+for(const file of ['index.html','src/app.js']){
+  const code=await readFile(file,'utf8');
+  await writeFile(file,code.replace(/((?:app|extensions)\.js)\?v=[\w-]+/g,'$1?v='+slug));
+}
 console.log('Created '+path);

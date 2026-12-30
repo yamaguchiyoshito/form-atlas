@@ -7,7 +7,7 @@ process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const read = path => readFile(path,'utf8');
 const visited = new Set();
 async function inline(file) {
-  file = resolve(file);
+  file = resolve(file.split('?')[0]);
   if (visited.has(file)) return '';
   visited.add(file);
   const code = await read(file);
