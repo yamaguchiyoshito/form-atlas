@@ -3,8 +3,8 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
   const home=()=>!$('atlasHome').hidden;
   const groups=new Map([...$('group').options].map(o=>[+o.value,o.textContent.split('　').slice(1).join('　')]));
   const all=data.map((_,i)=>i),last=groupOf.at(-1);
-  const picks=[673,677,680,684,661,662,666,672,649,650,652,660,637,648,644,643,625,632,636,628,613,623,618,624,481,589,565,601,519,577,553,505,493,543,529,471,457,485,600,612].map(n=>n-1).filter(i=>plugins.has(i));
-  const featured=[505,673,661,649,637,625,613,481,589,517,545,600,601].map(n=>n-1).filter(i=>plugins.has(i));
+  const picks=[685,687,689,695,673,677,680,684,661,662,666,672,649,650,652,660,637,648,644,643,625,632,636,628,613,623,618,624,481,589,565,601,519,577,553,505,493,543,529,471,457,485,600,612].map(n=>n-1).filter(i=>plugins.has(i));
+  const featured=[505,685,673,661,649,637,625,613,481,589,517,545,600,601].map(n=>n-1).filter(i=>plugins.has(i));
   const label=i=>String(i+1).padStart(3,'0');
   const link=i=>'#study-'+(i+1);
   const grid=$('atlasGrid'),query=$('atlasQuery'),group=$('atlasGroup');
