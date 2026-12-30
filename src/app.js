@@ -1,4 +1,4 @@
-import { setupAtlasHome } from './home.js?v=aviation';
+import { setupAtlasHome } from './home.js?v=webgl48';
 import { setupFullscreen } from './fullscreen.js?v=fade';
 import { palettes, palettePicker, paintPalette } from './palettes.js';
 import { lighting } from './renderers/lighting.js';
@@ -16,7 +16,7 @@ import { modelAtlas } from './renderers/model.js';
 import { symbolAtlas } from './renderers/symbol.js';
 import { penAtlas } from './renderers/pen.js';
 import { catalog } from './catalog.js';
-import { extensions } from './extensions.js?v=aviation';
+import { extensions } from './extensions.js?v=webgl48';
 import { setupExport } from './export/controller.js';
 const renderers = [lighting,atelier,press,textile,glass,darkroom,warpAtlas,reorderAtlas,featureAtlas,colorAtlas,sampleAtlas,modelAtlas,symbolAtlas,penAtlas];
 const $=id=>document.getElementById(id),W=900,H=540,TAU=2*Math.PI,{sin,cos,sqrt,floor,abs,min,max,exp}=Math,bg='#070b11';
@@ -1131,13 +1131,13 @@ const env={
   get monoMark(){return monoMark},
   set hourBank(value){hourBank=value}
 };
-function create(id,st,c,one=false){
+function create(id,st,c,one=false,previewScale){
   if(plugins.has(id)){
     const item=plugins.get(id);
     let frame=-1;
     function redraw(){
       c.save();
-      try {item.draw({ctx:c,width:W,height:H,values:st.v,seed:st.seed,palette:palettes[st.color],frame,p,d3})}
+      try {item.draw({ctx:c,width:W,height:H,values:st.v,seed:st.seed,palette:palettes[st.color],frame,p,d3,previewScale})}
       finally {c.restore()}
     }
     function advance(){frame++;redraw()}
@@ -1800,7 +1800,7 @@ const updatePicker=palettePicker($('colors'),id=>{
 let lockedColor=null;
 $('paletteLock').onchange=()=>{lockedColor=$('paletteLock').checked?s.color:null};
 function colorRender(id,st,target,one=false,live=false){
-  const color=st.color, grade=color>=5||color!==data[id][4];
+  const color=st.color, grade=!plugins.get(id)?.nativePalette&&(color>=5||color!==data[id][4]);
   const raw=grade?layer().getContext('2d',{willReadFrequently:true}):target;
   if(live)ctx=raw;
   const view=create(id,st,raw,one);
@@ -1895,7 +1895,7 @@ $('mapNav').hidden=$('geo').hidden=k<120||k>=144;document.body.classList.toggle(
 $('group').value=String(groupOf[k]);$('pulse').hidden=![72,80,81].includes(k);$('pulse').onclick=()=>start(true);
 $('compare').hidden=k<48||k>=60;$('tabs').replaceChildren();
 if(k>=48&&k<60)for(let h=k-k%4;h<k-k%4+4;h++){let el=document.createElement('button');el.textContent=h+1;el.title=data[h][1];el.classList.toggle('active',h===k);el.onclick=()=>choose(h);$('tabs').append(el)}
-[...$('list').children].forEach((el,n)=>{el.hidden=groupOf[n]!==groupOf[k];if(!el.hidden)el.preview?.()});s=states[k];if(lockedColor!==null)s.color=lockedColor;let info=data[k];$('index').textContent='STUDY  '+num(k+1)+'  /  '+data.length;['title','jp','desc','tip'].forEach((key,n)=>$(key).textContent=info[n]);
+[...$('list').children].forEach((el,n)=>{el.hidden=groupOf[n]!==groupOf[k];if(!el.hidden)el.preview?.()});s=states[k];if(lockedColor!==null)s.color=lockedColor;let info=data[k];const glsl=plugins.get(k)?.glsl; $('glslPanel').hidden=!glsl; $('glslPanel').open=false; $('glslSource').textContent=glsl||''; $('index').textContent='STUDY  '+num(k+1)+'  /  '+data.length;['title','jp','desc','tip'].forEach((key,n)=>$(key).textContent=info[n]);
 [...$('list').children].forEach((el,n)=>{el.classList.toggle('active',n===k);el.setAttribute('aria-pressed',n===k)});
 pane?.dispose();pane=new Pane({container:$('panel')});let opts={};if(k>=180)s.controls=opts;info.slice(5).forEach(([label,init,min,max,step=1],n)=>{let key='v'+n;opts[key]=s.v[n];pane.addBinding(opts,key,{label,min,max,step}).on('change',ev=>{s.v[n]=ev.value;if(plugins.get(k)?.overlayParam===n&&!dirty){sim.redraw();return}if(k>=252&&k<legacyCount&&(k>=276?n!==1:k>=264||n!==2))setCut(n,ev.value);if(k>=300&&k<legacyCount&&n===3&&!dirty){if(k>=312)allPlates();sim.advance();return}if(k>=216&&k<252&&n===0)for(let o of states.slice(216,252))o.v[0]=ev.value;geoSync();syncGroup(n<2&&k<56||k>=56&&n===0);dirty=true})});
 updatePicker(s.color);start();atlasHomeView?.selected(k)
@@ -1906,7 +1906,7 @@ p.pixelDensity(1);canvas=p.createCanvas(W,H).parent('stage').elt;ctx=p.drawingCo
 let off=document.createElement('canvas');off.width=W;off.height=H;let oc=off.getContext('2d');
 data.forEach((row,i)=>{let el=document.createElement('button'),thumb=document.createElement('canvas');thumb.width=330;thumb.height=100;
 el.innerHTML='<span><b>'+num(i+1)+'</b>'+row[0]+'</span><small>'+row[1]+'</small>';el.prepend(thumb);el.onclick=()=>{choose(i);if($('stage').getBoundingClientRect().top<0)$('stage').scrollIntoView()};$('list').append(el);
-el.makePreview=el.preview=()=>{if(i>=300&&i<legacyCount){let img=new Image();img.onload=()=>thumb.getContext("2d").drawImage(img,0,0);img.src=artThumbs[i-300];el.preview=null;return}let config=defaults(i);if(i===25||i===26)config.v[3]=100;let demo=create(i,config,oc);for(let j=0;j<({5:16,8:8,11:32,25:13,26:21,27:155,31:6,33:120,36:3,40:16,41:17,42:26,63:37,68:27,82:15,153:1}[i]||0);j++)demo.advance();
+el.makePreview=el.preview=()=>{if(i>=300&&i<legacyCount){let img=new Image();img.onload=()=>thumb.getContext("2d").drawImage(img,0,0);img.src=artThumbs[i-300];el.preview=null;return}let config=defaults(i);if(i===25||i===26)config.v[3]=100;let demo=create(i,config,oc,false,plugins.get(i)?.webgl ? .45 : undefined);for(let j=0;j<({5:16,8:8,11:32,25:13,26:21,27:155,31:6,33:120,36:3,40:16,41:17,42:26,63:37,68:27,82:15,153:1}[i]||0);j++)demo.advance();
 thumb.getContext('2d').drawImage(off,0,i===11?240:i===74?265:130,900,273,0,0,330,100);el.preview=null}});
 $('group').onchange=ev=>choose(Number(ev.target.value));
 function usePic(img,name){

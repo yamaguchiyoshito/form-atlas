@@ -4,7 +4,7 @@ from pathlib import Path
 import os,sys
 url=sys.argv[1] if len(sys.argv)>1 else Path('dist/FormAtlas.html').resolve().as_uri()
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--disable-gpu'])
+    browser=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
     for width in (1360,390):
         p=browser.new_page(viewport={'width':width,'height':960})
         p.set_default_timeout(7000)
@@ -17,7 +17,7 @@ with sync_playwright() as pw:
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         p.click('#featurePause')
         p.click('#featureNext')
-        assert p.locator('#featureOpen').get_attribute('href')=='#study-961'
+        assert p.locator('#featureOpen').get_attribute('href')=='#study-985'
         p.click('#featureOpen')
         p.wait_for_selector('#list button.active')
         p.click('.atlasBack')
@@ -35,8 +35,10 @@ with sync_playwright() as pw:
         p.select_option('#atlasGroup',index=1)
         assert p.locator('#atlasGrid a').count()==12
         p.click('[data-view=new]')
-        assert p.locator('#atlasGrid a').first.get_attribute('href')==f"#study-{p.locator('#list button').count()-11}"
-        assert p.locator('#atlasGrid a').count()==12
+        assert p.locator('#atlasGrid a').first.get_attribute('href')==f"#study-{p.locator('#list button').count()-47}"
+        assert p.locator('#atlasGrid a').count()==24
+        p.click('#atlasMore')
+        assert p.locator('#atlasGrid a').count()==48
         latest=p.locator("#list button").count()
         assert p.locator("#atlasGrid a").last.get_attribute("href")==f"#study-{latest}"
         for n in (1,85,301,450,latest):
