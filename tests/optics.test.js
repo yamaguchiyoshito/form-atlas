@@ -7,27 +7,29 @@ import { study_instruments } from '../src/groups/instruments.js';
 import { study_fairground } from '../src/groups/fairground.js';
 import { study_polyhedra } from '../src/groups/polyhedra.js';
 import { study_toys } from '../src/groups/toys.js';
+import { study_ninehundred } from '../src/groups/ninehundred.js';
 import '../vendor/d3.min.js';
 
-for (const group of [study_optics, study_micro, study_ceramics, study_instruments, study_fairground, study_polyhedra, study_toys]) {
+for (const group of [study_optics, study_micro, study_ceramics, study_instruments, study_fairground, study_polyhedra, study_toys, study_ninehundred]) {
   test(group.title + ' studies animate with finite paths at all slider limits',()=>{
     assert.equal(group.studies.length,12);
     for(const study of group.studies){
       assert.equal(study.animated,true);
       for(const variant of [1,2,3]){
         const sample=frame=>{
-          let count=0,total=0;const fills=[];
+          let count=0,total=0,points=0;const fills=[];
           const record=(...coords)=>{
             assert.ok(coords.every(Number.isFinite),study.name);
             for(const x of coords)total+=x*(1+(count++%31));
           };
           const gradient=(...args)=>{record(...args);return {addColorStop(){}}};
-          const ctx={set globalAlpha(value){record(value)},set strokeStyle(value){fills.push(value)},set fillStyle(value){if(typeof value==="string")fills.push(value)},createLinearGradient:gradient,createRadialGradient:gradient,arc:record,ellipse:record,moveTo:record,clip(){},rect:record,quadraticCurveTo:record,closePath(){},
+          const ctx={set globalAlpha(value){record(value)},set strokeStyle(value){fills.push(value)},set fillStyle(value){if(typeof value==="string")fills.push(value)},createLinearGradient:gradient,createRadialGradient:gradient,arc:(...args)=>{points++;record(...args)},ellipse:record,moveTo:record,clip(){},rect:record,quadraticCurveTo:record,closePath(){},
             fillRect:record,translate:record,rotate:record,scale:record,lineTo:record,
             save(){},restore(){},beginPath(){},stroke(){},fill(){}};
           study.draw({d3:globalThis.d3,ctx,frame,values:study.params.map(p=>p[variant]),seed:42,
             palette:['#3743ae','#329ae3','#53e6ce','#fff5c4']});
           assert.ok(count>12);
+          if(group===study_ninehundred)assert.equal(points,900,study.name);
           return JSON.stringify([total,fills]);
         };
         assert.notEqual(sample(0),sample(21),study.name);
