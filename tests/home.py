@@ -37,7 +37,9 @@ with sync_playwright() as pw:
         p.click('[data-view=new]')
         assert p.locator('#atlasGrid a').first.get_attribute('href')==f"#study-{p.locator('#list button').count()-11}"
         assert p.locator('#atlasGrid a').count()==12
-        for n in (1,85,301,450):
+        latest=p.locator("#list button").count()
+        assert p.locator("#atlasGrid a").last.get_attribute("href")==f"#study-{latest}"
+        for n in (1,85,301,450,latest):
             p.fill('#atlasQuery',str(n))
             p.locator('#atlasGrid canvas').scroll_into_view_if_needed()
             p.wait_for_function("""() => {
