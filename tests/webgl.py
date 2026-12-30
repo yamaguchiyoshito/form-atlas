@@ -34,7 +34,7 @@ with sync_playwright() as pw:
  p.goto(url+'#study-1249')
  p.wait_for_selector('#list button.active',timeout=60000)
  p.click('#play')
- assert p.locator('#total').inner_text()=='1752'
+ assert p.locator('#total').inner_text()=='1776'
  assert p.locator('#glslPanel').is_visible()
  p.click('#glslPanel summary')
  assert '#version 300 es' in p.locator('#glslSource').inner_text()

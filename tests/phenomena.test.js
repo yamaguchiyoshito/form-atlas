@@ -8,9 +8,13 @@ const entries=extensions.flatMap(g=>g.studies).slice(912,1044);
 const worlds=extensions.flatMap(g=>g.studies).slice(1044,1188);
 const cities=extensions.flatMap(g=>g.studies).slice(1188,1236);
 const materials=extensions.flatMap(g=>g.studies).slice(1236,1272);
-const curved=extensions.flatMap(g=>g.studies).slice(1272);
+const curved=extensions.flatMap(g=>g.studies).slice(1272,1296);
+const adaptive=extensions.flatMap(g=>g.studies).slice(1296);
 test('stable numbering, unique titles and release membership',()=>{
  assert.equal(entries.length,132);
+ assert.equal(adaptive.length,24);
+ assert.equal(new Set(adaptive.map(s=>s.label)).size,24);
+ assert.ok(adaptive.every(s=>s.release==='adaptive-1776' && s.animated && s.nativePalette));
  assert.equal(curved.length,24);
  assert.equal(new Set(curved.map(s=>s.label)).size,24);
  assert.ok(curved.every(s=>s.release==='curved-1752' && s.animated && s.nativePalette));
@@ -50,7 +54,7 @@ function capture(study,frame,values){
 }
 test('finite slider limits, deterministic seeking and live controls',()=>{
  const failures=[];
- for(const study of [...entries,...worlds,...cities,...materials,...curved]){
+ for(const study of [...entries,...worlds,...cities,...materials,...curved,...adaptive]){
   const values=study.params.map(p=>p[1]),sample=(frame=37,params=values)=>capture(study,frame,params);
   const ref=sample();
   for(const index of [2,3])sample(61,study.params.map(p=>p[index]));
