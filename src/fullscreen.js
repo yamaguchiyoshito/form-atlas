@@ -10,7 +10,7 @@ export function setupFullscreen(stage,button){
   function sync(){
     stage.classList.toggle('expanded',active());
     document.documentElement.classList.toggle('viewOnly',active());
-    button.textContent=active()?'全画面を終了':'全画面';
+    button.setAttribute('aria-label',active()?'全画面を終了':'全画面');
     button.setAttribute('aria-pressed',String(active()));
     reveal();
   }

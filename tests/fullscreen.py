@@ -16,8 +16,12 @@ with sync_playwright() as pw:
         canvas=p.locator('#stage canvas')
         before=canvas.evaluate('c=>c.toDataURL()')
         for exit_method in ['Escape','button']:
+            assert button.text_content()=='' and button.get_attribute('aria-label')=='全画面'
+            assert button.locator('.expand').is_visible() and not button.locator('.shrink').is_visible()
             button.click()
             p.wait_for_selector('#stage.expanded',timeout=4000)
+            assert button.text_content()=='' and button.get_attribute('aria-label')=='全画面を終了'
+            assert button.locator('.shrink').is_visible() and not button.locator('.expand').is_visible()
             assert p.evaluate('!!document.fullscreenElement')!=fallback
             w,h=p.evaluate('[innerWidth,innerHeight]')
             box=canvas.bounding_box()
