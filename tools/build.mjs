@@ -19,6 +19,8 @@ async function inline(file) {
   return result + '\n' + code.replace(pattern,'').replace(/^export /gm,'') + '\n';
 }
 let html = await read('index.html');
+const icon = await read("assets/favicon.svg");
+html = html.replace("./assets/favicon.svg", "data:image/svg+xml," + encodeURIComponent(icon));
 const css = await read('src/style.css');
 html = html.replace(/<link rel="stylesheet" href="\.\/src\/style\.css(?:\?v=[\w-]+)?">/,()=>'<style>'+css+'</style>');
 for (const [tag,type,src] of html.matchAll(/<script( type="module")? src="([^"]+)"><\/script>/g)) {
