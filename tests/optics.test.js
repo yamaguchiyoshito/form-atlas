@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { study_optics } from '../src/groups/optics.js';
 import { study_micro } from '../src/groups/micro.js';
 import { study_ceramics } from '../src/groups/ceramics.js';
+import { study_instruments } from '../src/groups/instruments.js';
 import '../vendor/d3.min.js';
 
-for (const group of [study_optics, study_micro, study_ceramics]) {
+for (const group of [study_optics, study_micro, study_ceramics, study_instruments]) {
   test(group.title + ' studies animate with finite paths at all slider limits',()=>{
     assert.equal(group.studies.length,12);
     for(const study of group.studies){
