@@ -1,4 +1,4 @@
-import { setupFullscreen } from './fullscreen.js?v=icon';
+import { setupFullscreen } from './fullscreen.js?v=fade';
 import { palettes, palettePicker, paintPalette } from './palettes.js';
 import { lighting } from './renderers/lighting.js';
 import { atelier } from './renderers/atelier.js';

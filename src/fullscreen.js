@@ -5,7 +5,7 @@ export function setupFullscreen(stage,button){
   function reveal(){
     clearTimeout(timer);
     stage.classList.remove('quiet');
-    if(active())timer=setTimeout(()=>stage.classList.add('quiet'),2400);
+    if(active())timer=setTimeout(()=>stage.classList.add('quiet'),1200);
   }
   function sync(){
     stage.classList.toggle('expanded',active());
@@ -31,7 +31,7 @@ export function setupFullscreen(stage,button){
       ev.preventDefault();
       toggle();
     }
-    if(ev.key==='Tab'&&viewport){ev.preventDefault();button.focus();reveal()}
+    if(ev.key==='Tab'&&active()){ev.preventDefault();button.focus();reveal()}
   });
   stage.addEventListener('pointermove',reveal);
   stage.addEventListener('pointerdown',reveal);

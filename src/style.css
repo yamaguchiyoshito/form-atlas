@@ -50,5 +50,5 @@ body.comic #animNav{flex-wrap:wrap;row-gap:6px}body.comic #animNav button{paddin
 #stage.expanded{position:fixed;inset:0;z-index:1000;background:#000;display:grid;place-items:center;max-width:none;width:100vw;height:100vh;height:100dvh;aspect-ratio:auto;margin:0}
 #stage.expanded canvas{width:min(100vw,166.66667vh)!important;width:min(100vw,166.66667dvh)!important}
 #stage.expanded #fullView{top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
-#stage.quiet #fullView:not(:focus-visible){opacity:0;pointer-events:none}
-#stage.quiet canvas{cursor:none}
+#stage.quiet #fullView{opacity:0;pointer-events:none;transition:opacity .3s ease-out}
+#stage.quiet,#stage.quiet canvas{cursor:none}

@@ -29,6 +29,14 @@ with sync_playwright() as pw:
             assert abs(box['width']-min(w,h*5/3))<1
             assert abs(box['height']-box['width']*.6)<1
             assert abs(box['x']*2+box['width']-w)<1 and abs(box['y']*2+box['height']-h)<1
+            # Even a keyboard-focused button must disappear in screenshots.
+            p.keyboard.press('Tab')
+            p.wait_for_function("getComputedStyle(document.querySelector('#fullView')).opacity==='0'",timeout=3500)
+            assert canvas.evaluate("c=>getComputedStyle(c).cursor")=='none'
+            assert button.evaluate("b=>getComputedStyle(b).pointerEvents")=='none'
+            if exit_method=='button':
+                p.mouse.move(w/2,h/2)
+                p.wait_for_function("getComputedStyle(document.querySelector('#fullView')).opacity==='1'",timeout=1200)
             if exit_method=='Escape':p.keyboard.press('Escape')
             else:button.click()
             p.wait_for_selector('#stage:not(.expanded)',timeout=4000)
