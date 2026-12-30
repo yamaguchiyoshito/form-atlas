@@ -17,7 +17,7 @@ with sync_playwright() as pw:
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         p.click('#featurePause')
         p.click('#featureNext')
-        assert p.locator('#featureOpen').get_attribute('href')=='#study-913'
+        assert p.locator('#featureOpen').get_attribute('href')=='#study-925'
         p.click('#featureOpen')
         p.wait_for_selector('#list button.active')
         p.click('.atlasBack')

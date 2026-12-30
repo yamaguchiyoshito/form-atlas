@@ -10,9 +10,10 @@ import { study_toys } from '../src/groups/toys.js';
 import { study_ninehundred } from '../src/groups/ninehundred.js';
 import { study_insects } from '../src/groups/insects.js';
 import { study_abyss } from '../src/groups/abyss.js';
+import { study_birdseye } from '../src/groups/birdseye.js';
 import '../vendor/d3.min.js';
 
-for (const group of [study_optics, study_micro, study_ceramics, study_instruments, study_fairground, study_polyhedra, study_toys, study_ninehundred, study_insects, study_abyss]) {
+for (const group of [study_optics, study_micro, study_ceramics, study_instruments, study_fairground, study_polyhedra, study_toys, study_ninehundred, study_insects, study_abyss, study_birdseye]) {
   test(group.title + ' studies animate with finite paths at all slider limits',()=>{
     assert.equal(group.studies.length,12);
     for(const study of group.studies){
