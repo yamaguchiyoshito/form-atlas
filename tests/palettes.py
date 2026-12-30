@@ -24,7 +24,7 @@ with sync_playwright() as pw:
           return Array.from(ctx.getImageData(200,270,500,1).data)
         }""")))
     assert len(renders)==30
-    for i in (1,85,145,260,350,450,469,481,492,493,504,*range(505,517)):
+    for i in (1,85,145,260,350,450,469,481,492,493,504,*range(505,529)):
         page.locator('#list button').nth(i-1).evaluate('b=>b.click()')
         assert page.inner_text('#paletteName')=='白黒'
         with page.expect_download() as png:
