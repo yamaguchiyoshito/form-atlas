@@ -4,8 +4,8 @@ import { extensions } from '../src/extensions.js';
 import { webglGroups } from '../src/groups/webgl.js';
 test('396 WebGL2 studies append after the original 972, with unique texture-free GLSL',()=>{
   const list=extensions.flatMap(g=>g.studies),selected=webglGroups.flatMap(g=>g.studies);
-  assert.equal(extensions.length,87);
-  assert.equal(list.length,1044);
+  assert.equal(extensions.length,99);
+  assert.equal(list.length,1188);
   assert.equal(selected.length,396);
   assert.equal(new Set(selected.map(s=>s.label)).size,396);
   assert.deepEqual(list.slice(516,912).map(s=>s.sourceIndex),selected.map(s=>s.sourceIndex));
