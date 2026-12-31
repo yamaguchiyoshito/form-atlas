@@ -22,7 +22,7 @@ export const study_ocean = {
   }))
 };
 
-function oceanFrame(id,{ctx:g,seed,frame,values:[v,speed,light],palette:C}) {
+function oceanFrame(id,{ctx:g,pickInk=(_,ink)=>ink,seed,frame,values:[v,speed,light],palette:C}) {
   const {PI,cos,sin,sqrt,abs,floor,max,min,exp}=Math,T=2*PI,t=frame*speed/3000;
   const [a,b,c,d]=C,ice='#e3fff9',night='#041025';
   let z=seed*1619+71;
@@ -47,16 +47,16 @@ function oceanFrame(id,{ctx:g,seed,frame,values:[v,speed,light],palette:C}) {
   }
   const water=g.createLinearGradient(0,0,0,540);
   water.addColorStop(0,'#103552');water.addColorStop(.6,'#071932');water.addColorStop(1,'#020b19');
-  g.fillStyle=water;g.fillRect(0,0,900,540);g.lineCap=g.lineJoin='round';
+  g.fillStyle=pickInk("海",water);g.fillRect(0,0,900,540);g.lineCap=g.lineJoin='round';
   g.globalCompositeOperation='lighter';
-  glow(370,0,525,b,.14);
+  glow(370,0,525,pickInk("水中光",b),.14);
   if(![7,8,11].includes(id))for(let i=0;i<14;i++){
     const x=90+i*52+35*sin(t*.35+i),w=5+28*rng();
     const f=g.createLinearGradient(0,0,0,500);
     f.addColorStop(0,c);f.addColorStop(1,c+'00');
-    line([[x,0],[x+w,0],[x+w*3-200,530],[x-225,530]],f,0,.025+rng()*.045,true)
+    line([[x,0],[x+w,0],[x+w*3-200,530],[x-225,530]],pickInk("水中光",f),0,.025+rng()*.045,true)
   }
-  for(let i=0;i<175;i++)dot(wrap(rng()*900+t*5,900),wrap(rng()*540-t*4,540),.35+rng(),ice,.05+.25*rng());
+  for(let i=0;i<175;i++)dot(wrap(rng()*900+t*5,900),wrap(rng()*540-t*4,540),.35+rng(),pickInk("浮遊物",ice),.05+.25*rng());
   const phase=rng()*T;
   if(id===0){
     for(const [x,y,s,u] of [[720,96,.44,2],[125,131,.38,4],[255,265,.65,3],[702,294,.7,1],[457,162,1.15,0]]){
@@ -66,13 +66,13 @@ function oceanFrame(id,{ctx:g,seed,frame,values:[v,speed,light],palette:C}) {
         for(let j=0;j<v;j++){
           const q=2*j/(v-1)-1;
           const path=at(52,f=>[q*(w*.82-20*f)+f*(22*sin(9*f-h+j)+33*sin(f*5-h*.6)),16+(164+54*sin(j*9))*f+10*cos(q*PI)+p*5]);
-          line(path,j%3?c:d,j%4?1.15:3.8,.26+j%4*.1);
+          line(path,pickInk("触手",j%3?c:d),j%4?1.15:3.8,.26+j%4*.1);
         }
         const dome=at(81,f=>[w*cos(f*PI),17-H*sin(f*PI)]);
-        line([...dome,...at(65,f=>[-w+2*w*f,17+14*sin(PI*f)+4*sin(PI*f*16)])],b,0,.32,true);
-        line(dome,ice,2,.9);
-        for(let j=-5;j<=5;j++)line(at(28,f=>[w*j/5*sin(f*PI/2),17-H*cos(f*PI/2)+11*f]),c,1.35,.52);
-        for(let j=0;j<=48;j++)dot(w*(j/24-1),17+14*sin(PI*j/48)+4*sin(PI*j/3),2.2,d,.9)
+        line([...dome,...at(65,f=>[-w+2*w*f,17+14*sin(PI*f)+4*sin(PI*f*16)])],pickInk("傘",b),0,.32,true);
+        line(dome,pickInk("傘の縁",ice),2,.9);
+        for(let j=-5;j<=5;j++)line(at(28,f=>[w*j/5*sin(f*PI/2),17-H*cos(f*PI/2)+11*f]),pickInk("傘",c),1.35,.52);
+        for(let j=0;j<=48;j++)dot(w*(j/24-1),17+14*sin(PI*j/48)+4*sin(PI*j/3),2.2,pickInk("傘の縁",d),.9)
       })
     }
   }else if(id===1){
@@ -80,8 +80,8 @@ function oceanFrame(id,{ctx:g,seed,frame,values:[v,speed,light],palette:C}) {
       const x=rng()*960-30,h=105+rng()*408,sw=6+rng()*16,ph=rng()*3;
       const edge=(u,k)=>[x+u*v*sin(4*u+t+x/108+ph)+k*sw*sin(PI*u)**.65*cos(u*7+ph+t*.7),549-u*h];
       const left=at(43,u=>edge(u,-1)),right=at(43,u=>edge(1-u,1));
-      line([...left,...right],j<60?a:b,1,.13+j*.0019,true);
-      line(left,j%5?c:d,1.1,.21+j*.003);
+      line([...left,...right],pickInk("海藻",j<60?a:b),1,.13+j*.0019,true);
+      line(left,pickInk("葉の縁",j%5?c:d),1.1,.21+j*.003);
     }
   }else if(id===2){
     for(let i=0;i<v;i++){
@@ -89,17 +89,17 @@ function oceanFrame(id,{ctx:g,seed,frame,values:[v,speed,light],palette:C}) {
       const y=270+sin(x*.009-t)*95+u*(110+95*sin(x/187+t*.7));
       const turn=.5*cos(x*.009-t)+u*.14,glint=max(0,cos(x*.019-3*t+u))**8;
       local(x,y,.35+rng()*.74,turn,()=>{
-        line([[-13,0],[-5,-4],[7,-4],[16,0],[6,4],[-4,3]],glint>.55?ice:c,0,.26+.72*glint,true);
+        line([[-13,0],[-5,-4],[7,-4],[16,0],[6,4],[-4,3]],pickInk("魚体",glint>.55?ice:c),0,.26+.72*glint,true);
         const k=3*sin(i+9*t);
-        line([[-12,0],[-20,k-5],[-18,k+5]],b,0,.6,true);line([[-9,0],[10,-1]],ice,1,.69)
+        line([[-12,0],[-20,k-5],[-18,k+5]],pickInk("ひれ",b),0,.6,true);line([[-9,0],[10,-1]],pickInk("反射",ice),1,.69)
       })
     }
   }else if(id===3){
     function branch(x,y,h,r,n){
       const u=x+r*cos(h),w=y+r*sin(h),f=wrap(2.4*t-n+phase,v+2),lit=exp(-3*(f-1)**2);
-      line([[x,y],[u,w]],n<v?b:c,1+10*.69**n,.48+.4*lit);
-      if(lit>.04)line([[x,y],[u,w]],d,1+13*.68**n,lit*.85);
-      if(n===v){dot(u,w,2+lit*3,d,.75);glow(u,w,10,c,.35);return}
+      line([[x,y],[u,w]],pickInk("サンゴ",n<v?b:c),1+10*.69**n,.48+.4*lit);
+      if(lit>.04)line([[x,y],[u,w]],pickInk("枝先",d),1+13*.68**n,lit*.85);
+      if(n===v){dot(u,w,2+lit*3,pickInk("枝先",d),.75);glow(u,w,10,c,.35);return}
       for(let sign of [-1,1])branch(u,w,h+sign*(.2+.45*rng())+.035*sin(t+n),r*(.68+rng()*.15),n+1)
     }
     for(const [x,r] of [[124,81],[789,75],[465,130]])branch(x,545,-PI/2,r,0)
@@ -108,24 +108,24 @@ function oceanFrame(id,{ctx:g,seed,frame,values:[v,speed,light],palette:C}) {
       const r=4+28*rng()**2,x=rng()*900+17*sin(t+i),y=610-wrap(rng()*680+t*(20+r*2.7),680);
       local(x,y,1,.18*sin(i+t),()=>{
         const arc=q=>[r*cos(q),r*(.91+.07*sin(t*4+i))*sin(q)];
-        glow(0,0,r,c,.07);line(at(37,u=>arc(u*T)),b,1.3,.64);
-        line(at(14,u=>arc(3.55+u*.85)),ice,r*.1,.85);
-        line(at(14,u=>arc(.6+u*.95)),c,1.6,.85);dot(-r*.37,-r*.57,r*.1,ice,.9)
+        glow(0,0,r,c,.07);line(at(37,u=>arc(u*T)),pickInk("気泡",b),1.3,.64);
+        line(at(14,u=>arc(3.55+u*.85)),pickInk("反射",ice),r*.1,.85);
+        line(at(14,u=>arc(.6+u*.95)),pickInk("反射",c),1.6,.85);dot(-r*.37,-r*.57,r*.1,pickInk("反射",ice),.9)
       })
     }
   }else if(id===5){
     for(const [x,y,s,h] of [[135,133,.31,2],[747,405,.34,4],[457,257,1,0]]){
       local(x+18*sin(t+h),y+24*cos(t+h),s,-.12+.1*sin(t+h),()=>{
-        line(at(60,u=>[-45*u+26*u*sin(6*u-t*3),65+205*u]),c,3,.65);
+        line(at(60,u=>[-45*u+26*u*sin(6*u-t*3),65+205*u]),pickInk("翼",c),3,.65);
         for(const side of [-1,1]){
           const edge=(u,f)=>[side*(305*u+35*sin(PI*f)*(1-u)), -100+u*98+v*u*sin(2.5*t+h-u*3-f*.75)+f*209*(1-u)**1.4];
           for(let j=0;j<50;j++){
             const m=j/50,n=(j+1)/50;
-            line([edge(m,0),edge(n,0),edge(n,1),edge(m,1)],j%3?b:c,0,.45+.24*sin(2.5*t+h-m*3),true);
+            line([edge(m,0),edge(n,0),edge(n,1),edge(m,1)],pickInk("模様",j%3?b:c),0,.45+.24*sin(2.5*t+h-m*3),true);
           }
-          line(at(60,u=>edge(u,0)),ice,2.7,.9);
-          line(at(24,u=>[side*(23+u*30+12*sin(u*PI)), -74-54*u]),c,9,.7);
-          for(let j=0;j<48;j++)dot(...edge(rng()*.77,rng()*.6+.1),1+2*rng(),ice,.48)
+          line(at(60,u=>edge(u,0)),pickInk("模様",ice),2.7,.9);
+          line(at(24,u=>[side*(23+u*30+12*sin(u*PI)), -74-54*u]),pickInk("尾",c),9,.7);
+          for(let j=0;j<48;j++)dot(...edge(rng()*.77,rng()*.6+.1),1+2*rng(),pickInk("目",ice),.48)
         }
       })
     }
@@ -136,8 +136,8 @@ function oceanFrame(id,{ctx:g,seed,frame,values:[v,speed,light],palette:C}) {
         const r=28+(206-j*57+16*sin(h))*u,angle=q+.39*u*sin(4*u+h*.5)+.31*u;
         return [450+r*cos(angle),270+.94*r*sin(angle)]
       });
-      line(path,a,11-j*2,.36);line(path,j===1?c:b,4,.71);
-      dot(...path.at(-1),4.6,d,.85);glow(...path.at(-1),14,c,.4)
+      line(path,pickInk("根元",a),11-j*2,.36);line(path,pickInk("触手",j===1?c:b),4,.71);
+      dot(...path.at(-1),4.6,pickInk("先端",d),.85);glow(...path.at(-1),14,c,.4)
     }
   }else if(id===7){
     const point=(x,y)=>[x+v*.29*sin(x/32+y/61+t)+v*.15*cos(y/19-t*.7),y+v*.28*sin(y/29-x/68+t*.7)+v*.14*cos(x/26+t)];
@@ -146,14 +146,14 @@ function oceanFrame(id,{ctx:g,seed,frame,values:[v,speed,light],palette:C}) {
       const A=mesh[j][i],B=mesh[j][i+1],D=mesh[j+1][i],E=mesh[j+1][i+1];
       const area=abs((E[0]-A[0])*(D[1]-B[1])-(E[1]-A[1])*(D[0]-B[0]))/2;
       const intensity=min(1,15/(area+9));
-      line([A,B,E,D],b,0,intensity,true);
-      if(area<37)line([A,E],c,1+intensity,intensity*.64)
+      line([A,B,E,D],pickInk("集光線",b),0,intensity,true);
+      if(area<37)line([A,E],pickInk("集光線",c),1+intensity,intensity*.64)
     }
   }else if(id===8){
     for(let i=0;i<1300;i++){
       const r=12+390*sqrt(rng()),q=T*(i%v)/v+r*.016+phase+rng()*.37,w=1.8/(1+r/110);
       const tail=at(9,u=>[450+r*cos(q+w*(t+u*.19)),270+.68*r*sin(q+w*(t+u*.19))]);
-      line(tail,i%3?b:c,.65+rng(),.34);dot(...tail.at(-1),.6+rng()*1.4,i%9?c:d,.8)
+      line(tail,pickInk("発光線",i%3?b:c),.65+rng(),.34);dot(...tail.at(-1),.6+rng()*1.4,pickInk("光点",i%9?c:d),.8)
     }
   }else if(id===9){
     for(let i=0;i<v;i++){
@@ -161,7 +161,7 @@ function oceanFrame(id,{ctx:g,seed,frame,values:[v,speed,light],palette:C}) {
       const x=wrap(rng()*990+q*65*sin(t+y*.012)+32*cos(y*.021-t*.65),990)-45;
       const strength=.22+.5*cos((x+y*.4)/148)**10;
       if(q>.68)glow(x,y,4+q*9,c,strength*.5);
-      dot(x,y,.42+2.7*q,i%4?ice:c,strength)
+      dot(x,y,.42+2.7*q,pickInk("雪",i%4?ice:c),strength)
     }
   }else if(id===10){
     local(450,264+18*sin(t),1,.28*sin(.65*t+phase),()=>{
@@ -169,27 +169,27 @@ function oceanFrame(id,{ctx:g,seed,frame,values:[v,speed,light],palette:C}) {
       for(let j=0;j<8;j++){
         const q=T*j/8+.38*t;
         const p=u=>[154*sin(PI*u)**.74*cos(q+u*.59),421*(u-.5)];
-        line(at(90,p),ice,1.35,.32);
+        line(at(90,p),pickInk("透ける殻",ice),1.35,.32);
         for(let i=1;i<62;i++){
           const u=i/62,[x,y]=p(u),f=wrap(u*v-t*.77+j*.16,1),w=3+10*sin(PI*u);
-          line([[x-w,y-1.4],[x+w,y+1.4]],'hsl('+360*f+' 95% 65%)',3,.28+.47*(1+sin(q))*.5);
+          line([[x-w,y-1.4],[x+w,y+1.4]],pickInk("繊毛",'hsl('+360*f+' 95% 65%)'),3,.28+.47*(1+sin(q))*.5);
         }
       }
-      for(let side of [-1,1])line(at(40,u=>[side*154*sin(PI*u)**.74,421*(u-.5)]),c,2,.8);
+      for(let side of [-1,1])line(at(40,u=>[side*154*sin(PI*u)**.74,421*(u-.5)]),pickInk("繊毛",c),2,.8);
     })
   }else{
     const y=q=>270+v*sin(q*.77+phase);
     for(let side of [-1,1])for(let j=0;j<4;j++){
       const wake=at(180,u=>[776-u*805,y(t-6*u)+side*(11+u*(68+22*j)+6*sin(u*37-t*2+j))]);
-      line(wake,j===0?ice:b,2,.49-j*.085);
+      line(wake,pickInk("波",j===0?ice:b),2,.49-j*.085);
       for(let i=0;i<240;i++){
         const u=wrap(rng()+t/6,1),[x,w]=wake[floor(u*179)];
-        dot(x,w+(rng()-.5)*(8+49*u),.6+2*rng(),i%4?c:d,(1-u)*.9)
+        dot(x,w+(rng()-.5)*(8+49*u),.6+2*rng(),pickInk("しぶき",i%4?c:d),(1-u)*.9)
       }
     }
     local(783,y(t),1,Math.atan(v*.77*cos(t*.77+phase)/134),()=>{
-      line([[-26,-11],[0,-12],[29,0],[0,12],[-26,11]],ice,0,.95,true);
-      glow(28,0,35,d,.64);dot(28,0,4,d)
+      line([[-26,-11],[0,-12],[29,0],[0,12],[-26,11]],pickInk("光跡",ice),0,.95,true);
+      glow(28,0,35,d,.64);dot(28,0,4,pickInk("光跡",d))
     })
   }
 }

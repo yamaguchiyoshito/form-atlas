@@ -23,7 +23,7 @@ export const study_exposure={
   }))
 };
 
-function exposureFrame(id,{ctx:g,frame,seed,values:[v,speed,n],art:R,palette:C,d3}){
+function exposureFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[v,speed,n],art:R,palette:C,d3}){
   const {PI,sin,cos}=Math,T=2*PI,t=frame*speed/100+seed%211;
   const colors=d3.interpolateRgbBasis(C),ink=R?R.bg:'#040817';
   // Precompute translation and tilt once per exposure.
@@ -47,7 +47,7 @@ function exposureFrame(id,{ctx:g,frame,seed,values:[v,speed,n],art:R,palette:C,d
   function luminous(p,c){
     for(const [w,a] of [[32,.09],[13,.25],[5,.72],[1.7,1]])line(p,180,c,w,a);
   }
-  g.save();g.fillStyle=ink;g.fillRect(0,0,900,540);g.translate(450,270);
+  g.save();g.fillStyle=pickInk("地色",ink);g.fillRect(0,0,900,540);g.translate(450,270);
   g.lineJoin='round';g.lineCap='round';g.globalCompositeOperation=R?(R.paper?'multiply':'screen'):'lighter';
   const now=pose(t);
   switch(id){
@@ -60,8 +60,8 @@ function exposureFrame(id,{ctx:g,frame,seed,values:[v,speed,n],art:R,palette:C,d
     case 1:
       for(let i=11;i>=0;i--){
         const p=pose(t-i*v);
-        line(p,200,colors(1-i/12),i===0?5:2,.92);
-        dot(p(0),4,C[3]);
+        line(p,200,pickInk("残像",colors(1-i/12)),i===0?5:2,.92);
+        dot(p(0),4,pickInk("光点",C[3]));
       }break;
     case 2:case 10:{
       const step=id===2?4:v;
@@ -69,10 +69,10 @@ function exposureFrame(id,{ctx:g,frame,seed,values:[v,speed,n],art:R,palette:C,d
         const past=id===2?v*y/540:(y/step)%2*83;
         g.save();g.beginPath();g.rect(-450,y-270,900,step);g.clip();
         const p=pose(t-past);
-        if(id===2)luminous(p,colors(.3+.7*y/540));
+        if(id===2)luminous(p,pickInk("走査光",colors(.3+.7*y/540)));
         else{
-          line(p,160,past?C[2]:C[1],27,.86);
-          line(p,160,C[3],2,1);
+          line(p,160,pickInk("織り線",past?C[2]:C[1]),27,.86);
+          line(p,160,pickInk("基準線",C[3]),2,1);
         }
         g.restore();
       }break;
@@ -86,8 +86,8 @@ function exposureFrame(id,{ctx:g,frame,seed,values:[v,speed,n],art:R,palette:C,d
           const [X,Y]=p(j/108);
           if((a<0)!==(X<0)){
             const y=b-a*(Y-b)/(X-a);
-            g.fillStyle=C[j%108<54?2:1];g.globalAlpha=.34;g.fillRect(x,y-18,2,36);
-            g.fillStyle=C[3];g.globalAlpha=.93;g.fillRect(x,y-2,2,4);
+            g.fillStyle=pickInk("走査帯",C[j%108<54?2:1]);g.globalAlpha=.34;g.fillRect(x,y-18,2,36);
+            g.fillStyle=pickInk("光点",C[3]);g.globalAlpha=.93;g.fillRect(x,y-2,2,4);
           }
           a=X;b=Y;
         }
@@ -95,30 +95,30 @@ function exposureFrame(id,{ctx:g,frame,seed,values:[v,speed,n],art:R,palette:C,d
     case 4:
       for(let i=0;i<3;i++){
         const p=pose(t-i*v);
-        line(p,200,C[i],38,.65);luminous(p,C[i]);
+        line(p,200,pickInk("軌跡",C[i]),38,.65);luminous(p,pickInk("発光点",C[i]));
       }break;
     case 5:
       for(let i=60;i>=0;i--){
         const u=i/60,k=1/(1+v*u*.07);
         g.save();g.translate(320*(1-k),0);g.scale(k,k);g.translate(-135,0);
-        line(pose(t-i*3),170,colors(1-u),2.4,.26+.68*(1-u));g.restore();
+        line(pose(t-i*3),170,pickInk("光の層",colors(1-u)),2.4,.26+.68*(1-u));g.restore();
       }break;
     case 6:{
       const samples=Array.from({length:91},(_,i)=>pose(t-2*i));
       for(let j=0;j<v;j++){
         const f=j/v,c=colors(.5+.5*cos(T*f));
         for(let i=0;i<90;i+=6)
-          line(u=>samples[i+Math.round(u*6)](f),6,c,3-i/36,.86-i/108);
-        dot(now(f),3.7,C[3]);
+          line(u=>samples[i+Math.round(u*6)](f),6,pickInk("尾",c),3-i/36,.86-i/108);
+        dot(now(f),3.7,pickInk("光点",C[3]));
       }break;
     }
     case 7:{
       const old=pose(t-v);
       for(let j=0;j<320;j++){
         const u=j/320;
-        line(f=>f?now(u):old(u),1,colors(u),1,.47);
+        line(f=>f?now(u):old(u),1,pickInk("弦",colors(u)),1,.47);
       }
-      line(now,200,C[3],2,1);line(old,200,C[1],2,1);break;
+      line(now,200,pickInk("現在の輪",C[3]),2,1);line(old,200,pickInk("過去の輪",C[1]),2,1);break;
     }
     case 8:
       for(let i=0;i<8;i++){
@@ -128,13 +128,13 @@ function exposureFrame(id,{ctx:g,frame,seed,values:[v,speed,n],art:R,palette:C,d
           for(let j=1;j<=200;j++)g.lineTo(...p(j/200));
           g.closePath();
         }
-        g.fillStyle=colors(1-i/8);g.globalAlpha=.56-i*.054;g.fill('evenodd');
+        g.fillStyle=pickInk("残像",colors(1-i/8));g.globalAlpha=.56-i*.054;g.fill('evenodd');
       }break;
     case 9:
       for(let i=0;i<36;i++){
         const p=u=>pose(t-v*u-i*1.45)(u);
-        line(p,400,colors(1-i/36),1.6,.53);
-        if(!i){dot(p(0),5,C[3]);dot(p(1),5,C[2])}
+        line(p,400,pickInk("光の扇",colors(1-i/36)),1.6,.53);
+        if(!i){dot(p(0),5,pickInk("外側の点",C[3]));dot(p(1),5,pickInk("内側の点",C[2]))}
       }break;
     case 11:
       for(let i=0;i<v;i++){
@@ -142,7 +142,7 @@ function exposureFrame(id,{ctx:g,frame,seed,values:[v,speed,n],art:R,palette:C,d
         g.beginPath();g.moveTo(0,0);g.arc(0,0,248,-PI/v,PI/v);g.closePath();g.clip();
         for(let j=0;j<18;j++){
           const p=pose(t-i*100/v-j*2.3);
-          line(u=>{const [x,y]=p(u);return [140+x*.59,y*.67]},108,colors(1-j/18),1.4,.86);
+          line(u=>{const [x,y]=p(u);return [140+x*.59,y*.67]},108,pickInk("影の軌跡",colors(1-j/18)),1.4,.86);
         }
         g.restore();
       }break;

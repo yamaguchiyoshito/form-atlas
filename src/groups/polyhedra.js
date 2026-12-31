@@ -52,7 +52,7 @@ const polyModels=(()=>{
   diamonds.push(order([scale(p,2),scale(q,2),...cube.filter(r=>dot(p,r)===1&&dot(q,r)===1)]));
  return {seq,add,scale,mix,mean,unit,dot,cross,cube,squares,octa,ico,dual,diamonds,order}
 })();
-function polyFrame(id,{ctx:g,frame,seed,values:[n,speed,elevation],palette:C,d3}){
+function polyFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[n,speed,elevation],palette:C,d3}){
  const {PI,sin,cos,max,min,hypot}=Math,T=PI*2,t=frame*speed/4000+seed*.093;
  const {seq,add,scale,mix,mean,unit,dot,cross,cube,squares,octa,ico,dual,diamonds,order}=polyModels;
  const [a,b,c,d]=C,black='#070a16',tilt=-elevation*PI/180,spin=t*.48;
@@ -169,7 +169,7 @@ function polyFrame(id,{ctx:g,frame,seed,values:[n,speed,elevation],palette:C,d3}
  g.save();g.translate(450,270);
  const bg=g.createRadialGradient(0,0,5,0,0,432);
  bg.addColorStop(0,tones[20]);bg.addColorStop(1,black);
- g.fillStyle=bg;g.fillRect(-450,-270,900,540);
+ g.fillStyle=pickInk("背景",bg);g.fillRect(-450,-270,900,540);
  function outline(points){
   g.beginPath();g.moveTo(points[0][0],points[0][1]);
   for(let i=1;i<points.length;i++)g.lineTo(points[i][0],points[i][1]);
@@ -177,8 +177,8 @@ function polyFrame(id,{ctx:g,frame,seed,values:[n,speed,elevation],palette:C,d3}
  }
  layers.sort((x,y)=>x.z-y.z);
  for(const f of layers){
-  outline(f.vertices);g.globalAlpha=f.opacity;g.fillStyle=f.color;g.fill();
-  g.lineWidth=f.width;g.lineJoin='round';g.strokeStyle=f.edge;
+  outline(f.vertices);g.globalAlpha=f.opacity;g.fillStyle=pickInk("面",f.color);g.fill();
+  g.lineWidth=f.width;g.lineJoin='round';g.strokeStyle=pickInk("稜線",f.edge);
   g.globalAlpha=min(1,.71+f.z/760);g.stroke();
   if(f.contours)for(const contour of f.contours){outline(contour);g.stroke()}
  }

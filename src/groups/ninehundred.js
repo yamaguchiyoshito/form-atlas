@@ -21,13 +21,13 @@ export const study_ninehundred={
   draw:scene=>nineFrame(id,scene)
  }))
 };
-function nineFrame(id,{ctx:g,frame,seed,values:[n,speed,size],palette:C,d3}){
+function nineFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[n,speed,size],palette:C,d3}){
  const {PI,cos,sin,sqrt,abs,exp,floor,min,max,hypot}=Math,T=PI*2,t=frame*speed/4000+seed*.093;
  const frac=x=>x-floor(x),clamp=x=>min(1,max(0,x)),bg='#040715';
  const ramp=d3.interpolateRgbBasis([bg,...C,'#fffce6']),inks=Array.from({length:101},(_,i)=>ramp(i/100));
  const dots=[];
  function put(x,y,z,h,r=3.6,opacity=1){
-  dots.push({x,y,z,color:inks[Math.round(100*clamp(h))],r:r*size/100,opacity})
+  dots.push({x,y,z,color:pickInk(h<.58?'低明度の粒':'高明度の粒',inks[Math.round(100*clamp(h))]),r:r*size/100,opacity})
  }
  function turn(x,y,z,p,tilt){
   const Z=z*cos(p)+x*sin(p);
@@ -93,7 +93,7 @@ function nineFrame(id,{ctx:g,frame,seed,values:[n,speed,size],palette:C,d3}){
  }
  g.save();g.translate(450,270);
  const halo=g.createRadialGradient(0,0,0,0,0,495);
- halo.addColorStop(0,inks[15]);halo.addColorStop(1,bg);g.fillStyle=halo;g.fillRect(-450,-270,900,540);
+ halo.addColorStop(0,inks[15]);halo.addColorStop(1,bg);g.fillStyle=pickInk("背景",halo);g.fillRect(-450,-270,900,540);
  dots.sort((a,b)=>a.z-b.z);
  for(const {x,y,r,color,opacity} of dots){
   g.globalAlpha=opacity;g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,T);g.fill()

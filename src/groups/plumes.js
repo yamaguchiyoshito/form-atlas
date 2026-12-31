@@ -22,7 +22,7 @@ export const study_plumes={
   draw:scene=>plumeFrame(id,scene)
  }))
 };
-function plumeFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
+function plumeFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[n,speed,amp],palette:C,d3}){
  const {sin,cos,PI,abs,min,max,floor,sqrt,exp}=Math,T=2*PI,A=amp/100;
  let z=seed;
  const rnd=()=> (z=Math.imul(z,1664525)+1013904223>>>0)/4294967296;
@@ -39,7 +39,7 @@ function plumeFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
   grad.addColorStop(0,bg);grad.addColorStop(.72,c);grad.addColorStop(1,C[3]);
   g.fillStyle=grad;g.fillRect(0,0,900,y);
  }
- g.save();g.lineCap='round';g.lineJoin='round';g.fillStyle=bg;g.fillRect(0,0,900,540);
+ g.save();g.lineCap='round';g.lineJoin='round';g.fillStyle=pickInk("地色",bg);g.fillRect(0,0,900,540);
  switch(id){
  case 0:
   for(let j=0;j<n;j++){
@@ -47,9 +47,9 @@ function plumeFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
    path(225,u=>{
     const p=u*13-t*1.6+v*3;
     return [450+u*(222*v+112*A*sin(p)+72*cos(u*6-t+v)),514-562*u+u*83*A*cos(p+v)];
-   },ink(.67+.58*v),1.35,.45);
+   },pickInk("香煙",ink(.67+.58*v)),1.35,.45);
   }
-  dot(450,514,4,C[3]);break;
+  dot(450,514,4,pickInk("火種",C[3]));break;
  case 1:
   for(let j=0;j<n;j++){
    const u=frac(t*.125+j/n),R=91+161*u,X=450+85*A*sin(T*u+j),Y=615-695*u;
@@ -58,7 +58,7 @@ function plumeFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
     path(145,v=>{
      const a=T*v,r=R+36*cos(p)+A*12*sin(5*a+p);
      return [X+r*cos(a),Y+r*.28*sin(a)+36*sin(p)+A*16*sin(3*a+t+p)];
-    },ink(.65+.34*cos(p)),1.65,.86*sin(PI*u));
+    },pickInk("渦輪",ink(.65+.34*cos(p))),1.65,.86*sin(PI*u));
    }
   }break;
  case 2:{
@@ -67,7 +67,7 @@ function plumeFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
    path(136,u=>{
     const x=u*900,d=x-128,b=y-270;
     return [x,y+Math.sign(b)*63*exp(-(d*d+b*b)/8300)+A*19*sin(x*.018-2*t+j*.04)*clamp(d/270)];
-   },C[1],1.3,.46);
+   },pickInk("流線",C[1]),1.3,.46);
   }
   const travel=t*.83;
   for(let k=-1;k<11;k++){
@@ -77,19 +77,19 @@ function plumeFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
    for(let j=0;j<14;j++)path(108,u=>{
     const a=dir*(u*12-j*.092+t*.58),s=r*(.08+u);
     return [x+s*cos(a),y+s*sin(a)];
-   },ink(.35+j*.045),1.35,.74*clamp((x-155)/82));
+   },pickInk("渦",ink(.35+j*.045)),1.35,.74*clamp((x-155)/82));
   }
-  dot(128,270,59,C[2]);dot(128,270,54,bg);break;
+  dot(128,270,59,pickInk("円柱の縁",C[2]));dot(128,270,54,pickInk("円柱",bg));break;
  }
  case 3:
-  sky(480,C[1]);dot(676,291,84,C[3]);
+  sky(480,pickInk("空",C[1]));dot(676,291,84,pickInk("夕日",C[3]));
   for(let j=0;j<n;j++){
    const x=34+718*j/n,y=257+rnd()*138,w=8+rnd()*13;
    for(let k=0;k<48;k++){
     const v=k/48-.5;
-    path(92,u=>[x+316*u*u+u*49*A*sin(u*8-t+j+v)+v*(w+82*u),y-253*u+u*(61*v+38*A*cos(j+u*12-t+v))],ink(.14+j/n*.32),2.3,.29);
+    path(92,u=>[x+316*u*u+u*49*A*sin(u*8-t+j+v)+v*(w+82*u),y-253*u+u*(61*v+38*A*cos(j+u*12-t+v))],pickInk("煙",ink(.14+j/n*.32)),2.3,.29);
    }
-   g.globalAlpha=1;g.fillStyle=bg;g.fillRect(x-w/2,y,w,540-y);g.fillRect(x-w*.7,y,w*1.4,8);
+   g.globalAlpha=1;g.fillStyle=pickInk("煙突と街並み",bg);g.fillRect(x-w/2,y,w,540-y);g.fillRect(x-w*.7,y,w*1.4,8);
   }
   for(let j=0;j<62;j++)g.fillRect(j*15,408+randHeight(j),16,148);
   break;
@@ -99,21 +99,21 @@ function plumeFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
    path(135,u=>{
     const p=u*9-t*2+v;
     return [450+side*(465*(1-u)**3+abs(v)*n*u)+A*42*u*sin(p),270+v*n*.57+Math.sign(v)*320*u**3+18*A*sin(p)];
-   },ink(side<0?.22+.38*abs(v):.58+.4*abs(v)),1.2,.62);
+   },pickInk("噴流",ink(side<0?.22+.38*abs(v):.58+.4*abs(v))),1.2,.62);
   }break;
  case 5:
-  sky(540,C[2]);
+  sky(540,pickInk("空",C[2]));
   for(let j=0;j<n;j++){
    const v=j/n,y=96+433*v;
    g.beginPath();g.moveTo(0,540);
    for(let x=0;x<=900;x+=3)g.lineTo(x,y+43*sin(x*.009+j*7)+11*cos(x*.04+j)+4*sin(.165*x+j));
-   g.lineTo(900,540);g.fillStyle=ink(.54-.52*v);g.globalAlpha=1;g.fill();
+   g.lineTo(900,540);g.fillStyle=pickInk("山並み",ink(.54-.52*v));g.globalAlpha=1;g.fill();
    for(let k=0;k<33;k++){
     const b=k/33;
     path(105,u=>{
      const p=u*9-t*(.42+v*1.6)+j+b;
      return [900*u,y+32+b*55+29*A*sin(p)+11*cos(p*2.3+b)];
-    },C[3],3.7,.115*(1-b));
+    },pickInk("霧",C[3]),3.7,.115*(1-b));
    }
   }break;
  case 6:
@@ -125,7 +125,7 @@ function plumeFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
      const p=u*10+t+v*1.7,r=(1-u)*105+4;
      const x=141+r*cos(p)+19*A*sin(v+t),y=r*sin(p);
      return [450+x*cos(a)-y*sin(a),270+x*sin(a)+y*cos(a)];
-    },ink(.28+.7*v),1.3,.55);
+    },pickInk("煙の花弁",ink(.28+.7*v)),1.3,.55);
    }
   }break;
  case 7:
@@ -134,7 +134,7 @@ function plumeFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
    path(215,u=>{
     const q=max(0,(u-.37)/.63),p=PI+q*T*n+q*A*sin(t*1.6+v*3),r=(134-66*v)*(1-.92*q);
     return [450+side*(125+r*cos(p))+A*17*sin(u*9-t),213+329*max(0,1-u/.37)+r*sin(p)+q*24*sin(t+v)+A*27*cos(t+3*u+v)];
-   },ink(.24+.74*v),1.45,.51);
+   },pickInk("煙",ink(.24+.74*v)),1.45,.51);
   }break;
  case 8:{
   const centers=Array.from({length:n},(_,i)=>[90+rnd()*720+A*48*sin(t+i),73+rnd()*394+47*A*cos(t*.7+i),i%2?1:-1]);
@@ -148,7 +148,7 @@ function plumeFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
     }
     const f=3.5/sqrt(dx*dx+dy*dy+.000001);
     x+=dx*f;y+=dy*f;return [x,y];
-   },ink(.28+.72*rnd()),1.4,.76);
+   },pickInk("流線",ink(.28+.72*rnd())),1.4,.76);
   }break;
  }
  case 9:
@@ -157,18 +157,18 @@ function plumeFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
    path(215,u=>{
     const a=T*v+u*11-t*(2+v*.12),r=n+275*(u-.24)**2+59*u**3;
     return [450+r*cos(a)+60*A*sin(6*u-t),484-412*u+r*.28*sin(a)+14*A*cos(7*u+v*9-t)];
-   },ink(.59+.36*cos(v*T)),1.4,.43);
+   },pickInk("渦の帯",ink(.59+.36*cos(v*T))),1.4,.43);
   }break;
  case 10:
   for(let j=0;j<n;j++){
    const X=(j+.5)*900/n,h=190+145*rnd();
    for(let k=0;k<39;k++){
     const v=k/39-.5;
-    path(90,u=>[X+v*(25+99*u)+u*72*A*sin(9*u-t*2+j+v*3),382-h*u+33*u*sin(u*8+j+v-t)],ink(.55+.65*v),1.7,.39);
+    path(90,u=>[X+v*(25+99*u)+u*72*A*sin(9*u-t*2+j+v*3),382-h*u+33*u*sin(u*8+j+v-t)],pickInk("湯気",ink(.55+.65*v)),1.7,.39);
    }
    for(let k=0;k<78;k++){
     const y=389+2*k,x=X+48*A*sin(t*2+j+k*.39)*k/78+34*rnd();
-    path(1,u=>[x+u*(24+randHeight(k)),y],C[2],1.7,.83*(1-k/78));
+    path(1,u=>[x+u*(24+randHeight(k)),y],pickInk("反射",C[2]),1.7,.83*(1-k/78));
    }
   }break;
  case 11:
@@ -177,7 +177,7 @@ function plumeFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
    path(7,v=>{
     const q=u-v*.038,b=a+min(0,q-.62)*10,R=r*(.2+min(q,.62)*.8/.62),d=max(0,q-.62)*10*r;
     return [450+R*cos(b)-d*sin(b),270+R*sin(b)+d*cos(b)];
-   },ink(.23+.77*u),.6+1.65*rnd(),.86);
+   },pickInk("粒子の軌跡",ink(.23+.77*u)),.6+1.65*rnd(),.86);
   }break;
  }
  g.restore();

@@ -1,3 +1,4 @@
+import { atlasRoleShader } from '../role-gl.js';
 // A single lazily created WebGL2 context, shared by the studio, previews and exports.
 // Every scene is a pure function of its frame, controls, palette and seed.
 const atlasVertexSource = `#version 300 es
@@ -37,7 +38,7 @@ function atlasProgram(gl,source){
     program=gl.createProgram();gl.attachShader(program,vertex);gl.attachShader(program,fragment);gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
     const uniforms={};
-    for(const name of ['res','mouse','mouseUV','t','A','B','pressed','frame','paletteMode','atlasPalette[0]','atlasSeed'])uniforms[name]=gl.getUniformLocation(program,name);
+    for(const name of ['res','mouse','mouseUV','t','A','B','pressed','frame','paletteMode','atlasPalette[0]','atlasSeed','atlasRole[0]'])uniforms[name]=gl.getUniformLocation(program,name);
     const result={program,uniforms};atlasPrograms.set(source,result);
     while(atlasPrograms.size>atlasProgramLimit){
       const oldest=atlasPrograms.keys().next().value;
@@ -53,10 +54,12 @@ function atlasUnavailable(scene,message){
   ctx.fillStyle='#dbe8ef';ctx.font='20px sans-serif';ctx.textAlign='center';
   ctx.fillText(message,width/2,height/2);
 }
-export function drawWebglAtlas(source,scene){
+export function drawWebglAtlas(source,scene,n){
   const {ctx,width,height,values,seed,palette,frame}=scene;
   const gl=atlasContext();
   if(!gl||gl.isContextLost()){atlasUnavailable(scene,'WebGL2 を利用できません');return}
+  const edited=scene.roles?.some(Boolean);
+  if(edited)source=atlasRoleShader(n,source);
   if(atlasFailed.has(source)){atlasUnavailable(scene,'シェーダーの描画に失敗しました');return}
   try{
     // Match the output resolution for thumbnails; full-resolution PNG/GIF/studio.
@@ -72,6 +75,15 @@ export function drawWebglAtlas(source,scene){
     gl.uniform1f(u.t,time);gl.uniform1f(u.A,values[0]);gl.uniform1f(u.B,values[1]);
     gl.uniform1f(u.pressed,0);gl.uniform1i(u.frame,frame);gl.uniform1i(u.paletteMode,0);
     gl.uniform1f(u.atlasSeed,Math.abs(seed-42)%10000*.01);gl.uniform3fv(u['atlasPalette[0]'],rgb);
+    if(edited){
+      const colors=new Float32Array(20);
+      scene.roles.forEach((hex,i)=>{
+        if(!hex)return;
+        colors.set([1,3,5].map(j=>parseInt(hex.slice(j,j+2),16)/255),4*i);
+        colors[4*i+3]=1;
+      });
+      gl.uniform4fv(u['atlasRole[0]'],colors);
+    }
     gl.drawArrays(gl.TRIANGLES,0,3);
     ctx.drawImage(atlasSurface,0,0,width,height);
   }catch(error){atlasFailed.add(source);console.error('Form Atlas WebGL2:',error);atlasUnavailable(scene,'シェーダーの描画に失敗しました')}

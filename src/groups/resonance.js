@@ -21,12 +21,12 @@ export const study_resonance={
   draw:scene=>resonanceFrame(id,scene)
  }))
 };
-function resonanceFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
+function resonanceFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[n,speed,amp],palette:C,d3}){
  const {cos,sin,abs,PI,exp,hypot,min,max,pow}=Math,T=2*PI,t=frame*speed/3200+seed*.73,A=amp/100;
  const bg='#050917',ramp=d3.interpolateRgbBasis([bg,...C]);
  const tones=Array.from({length:101},(_,i)=>ramp(i/100));
  const ink=u=>tones[Math.round(100*min(1,max(0,u)))];
- g.save();g.fillStyle=bg;g.fillRect(0,0,900,540);g.translate(450,270);
+ g.save();g.fillStyle=pickInk("地色",bg);g.fillRect(0,0,900,540);g.translate(450,270);
  function line(color,w=1,alpha=1){g.strokeStyle=color;g.lineWidth=w;g.globalAlpha=alpha;g.stroke()}
  function dot(x,y,r,color){g.globalAlpha=1;g.beginPath();g.arc(x,y,r,0,T);g.fillStyle=color;g.fill()}
  function wave(fn,color,w=1,alpha=1){
@@ -38,7 +38,7 @@ function resonanceFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3})
  case 0:
   for(let j=0;j<n;j++){
    const u=j/(n-1),p=3.8*u+t;
-   wave(x=>A*cos(x*PI/820)*(110*sin(.012*x+p)+58*cos(.021*x-t*.65-u*3))+65*(u-.5),ink(.29+.71*u),1,.84);
+   wave(x=>A*cos(x*PI/820)*(110*sin(.012*x+p)+58*cos(.021*x-t*.65-u*3))+65*(u-.5),pickInk("波",ink(.29+.71*u)),1,.84);
   }break;
  case 1:
   for(let j=0;j<38;j++){
@@ -48,17 +48,17 @@ function resonanceFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3})
     const a=T*k/720;
     g.lineTo((290+32*A*cos(3*a+t))*sin(3*a+t*.25+u*.75),(135+49*A)*cos(n*a-u*.4));
    }
-   line(ink(.3+.7*u),1,.63);
+   line(pickInk("波",ink(.3+.7*u)),1,.63);
   }break;
  case 2:
-  for(let j=0;j<48;j++)wave(x=>135*A*sin(n*PI*(x+410)/820)*cos(t*2-j*.055),ink(1-j/62),1.4,1-j/55);
-  for(let j=0;j<=n;j++)dot(-410+820*j/n,0,4,C[3]);
+  for(let j=0;j<48;j++)wave(x=>135*A*sin(n*PI*(x+410)/820)*cos(t*2-j*.055),pickInk("波",ink(1-j/62)),1.4,1-j/55);
+  for(let j=0;j<=n;j++)dot(-410+820*j/n,0,4,pickInk("節",C[3]));
   break;
  case 3:{
   const a=x=>sin(.16*x-t*4),b=x=>sin(.16*x*(1+n/100)-t*4*(1+n/100));
-  wave(x=>-163+36*A*a(x),C[1],2);wave(x=>-46+36*A*b(x),C[2],2);
-  wave(x=>115+44*A*(a(x)+b(x)),C[3],2);
-  for(const h of [-1,1])wave(x=>115+h*88*A*cos((.16*x-t*4)*n/200),C[2],1,.8);
+  wave(x=>-163+36*A*a(x),pickInk("波",C[1]),2);wave(x=>-46+36*A*b(x),pickInk("包絡線",C[2]),2);
+  wave(x=>115+44*A*(a(x)+b(x)),pickInk("包絡線",C[3]),2);
+  for(const h of [-1,1])wave(x=>115+h*88*A*cos((.16*x-t*4)*n/200),pickInk("包絡線",C[2]),1,.8);
   break;
  }
  case 4:{
@@ -66,16 +66,16 @@ function resonanceFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3})
   for(let j=0;j<48;j++){
    const age=(j+(t*7%1))/7,q=t-age;
    g.beginPath();g.arc(source(q),rise(q),age*188,0,T);
-   line(ink(1-age/8),2.2,1-age/7);
+   line(pickInk("波面",ink(1-age/8)),2.2,1-age/7);
   }
-  dot(source(t),rise(t),8,C[3]);break;
+  dot(source(t),rise(t),8,pickInk("音源",C[3]));break;
  }
  case 5:
   for(let x=-450;x<450;x+=4)for(let y=-270;y<270;y+=4){
    const f=d=>sin(.089*hypot(x+d,y)-t*3);
-   g.fillStyle=ink(.045+.45*A*abs(f(n/2)+f(-n/2)));g.fillRect(x,y,4,4);
+   g.fillStyle=pickInk("波面",ink(.045+.45*A*abs(f(n/2)+f(-n/2))));g.fillRect(x,y,4,4);
   }
-  for(const x of [-n/2,n/2])dot(x,0,6,C[3]);
+  for(const x of [-n/2,n/2])dot(x,0,6,pickInk("音源",C[3]));
   break;
  case 6:{
   const sums=new Float32Array(411);
@@ -85,7 +85,7 @@ function resonanceFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3})
     const k=(x+410)/2;
     sums[k]+=sin(j*(x*.021-t)+.5*sin(t*j*.2))/j;
     return 310*(u-.5)+35*A*sums[k];
-   },ink(.26+.74*u),1.7);
+   },pickInk("倍音",ink(.26+.74*u)),1.7);
   }break;
  }
  case 7:
@@ -94,16 +94,16 @@ function resonanceFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3})
    let peak=0;
    for(let k=0;k<16;k++)peak=max(peak,level(t-k*.055)-k*.27);
    for(let k=0;k<36;k++){
-    g.fillStyle=k<level(t)?ink(.3+k/43):'#11182a';g.fillRect(x,204-12*k,690/n,8);
+    g.fillStyle=pickInk("表示面",k<level(t)?ink(.3+k/43):'#11182a');g.fillRect(x,204-12*k,690/n,8);
    }
-   g.fillStyle=C[3];g.fillRect(x,193-12*peak,690/n,3);
+   g.fillStyle=pickInk("残光",C[3]);g.fillRect(x,193-12*peak,690/n,3);
   }break;
  case 8:
   for(let x=-450;x<450;x+=4){
    const q=t+x/90,h=(405+56*A*sin(q)+23*A*cos(q*2.4))/n;
    for(let j=1;j<=n;j++)for(let k=-6;k<=6;k++){
     const u=exp(-k*k/10)*(.72+.24*cos(q*3+j)+.04*sin(q*55));
-    g.fillStyle=ink(u);g.fillRect(x,234-j*h+k*3,4,3.2);
+    g.fillStyle=pickInk("声紋",ink(u));g.fillRect(x,234-j*h+k*3,4,3.2);
    }
   }break;
  case 9:
@@ -112,16 +112,16 @@ function resonanceFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3})
    const u=k/(n*260),a=T*k/260+t,r=48+181*u+4*A*sin(a*27-t*27)*cos(a*5-t*5);
    g.lineTo(r*cos(a),r*sin(a));
   }
-  line(C[2],1.3);dot(0,0,30,C[0]);dot(0,0,6,C[3]);
+  line(pickInk("音溝",C[2]),1.3);dot(0,0,30,pickInk("回転軸",C[0]));dot(0,0,6,pickInk("回転軸",C[3]));
   {const x=138+4*A*sin(-t*27)*cos(-t*5);
-   g.beginPath();g.moveTo(340,-190);g.lineTo(280,-32);g.lineTo(x,0);line(C[1],7);dot(x,0,7,C[3])}
+   g.beginPath();g.moveTo(340,-190);g.lineTo(280,-32);g.lineTo(x,0);line(pickInk("針",C[1]),7);dot(x,0,7,pickInk("針",C[3]))}
   break;
  case 10:
   for(let j=0;j<480;j++){
    const a=T*j/480,h=.5+.28*cos(a*n-t)+.22*sin(3*n*a+2*t);
    const r=105-42*A*h,R=132+86*A*h;
-   g.beginPath();g.moveTo(r*cos(a),r*sin(a));g.lineTo(R*cos(a),R*sin(a));line(ink(.24+.76*h),1.5);
-   dot((R+9)*cos(a),(R+9)*sin(a),1.5,C[3]);
+   g.beginPath();g.moveTo(r*cos(a),r*sin(a));g.lineTo(R*cos(a),R*sin(a));line(pickInk("音冠",ink(.24+.76*h)),1.5);
+   dot((R+9)*cos(a),(R+9)*sin(a),1.5,pickInk("光点",C[3]));
   }break;
  case 11:
   for(let j=0;j<n;j++){
@@ -131,7 +131,7 @@ function resonanceFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3})
     const a=T*k/360,r=s*(1+A*(.09*sin(7*a+t-8*u)+.04*cos(19*a-t)));
     g.lineTo(425*r*cos(a)+52*sin(t+u*4),235*r*sin(a));
    }
-   line(ink(.25+.75*u),1+2*u,min(1,(1-u)*9,u*18));
+   line(pickInk("反響線",ink(.25+.75*u)),1+2*u,min(1,(1-u)*9,u*18));
   }break;
  }
  g.restore();

@@ -22,7 +22,7 @@ export const study_wagara={
   }))
 };
 
-function wagaraFrame(id,{ctx:g,frame,seed,values:[v,size,speed],palette:C,d3}){
+function wagaraFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[v,size,speed],palette:C,d3}){
   const {PI,cos,sin,sqrt,abs,ceil}=Math,T=2*PI,S=size/100,t=frame*speed/4100;
   const ink=d3.interpolateRgb('#05091c',C[0])(.46),tone=d3.interpolateRgbBasis([ink,...C]);
   let z=seed;
@@ -50,17 +50,17 @@ function wagaraFrame(id,{ctx:g,frame,seed,values:[v,size,speed],palette:C,d3}){
   function wheel(x,y,r,n,a=0){
     return Array.from({length:n},(_,i)=>[x+r*cos(a+T*i/n),y+r*sin(a+T*i/n)]);
   }
-  g.save();g.fillStyle=ink;g.fillRect(0,0,900,540);g.translate(450,270);g.scale(S,S);
+  g.save();g.fillStyle=pickInk("地色",ink);g.fillRect(0,0,900,540);g.translate(450,270);g.scale(S,S);
   g.lineJoin='round';
   switch(id){
     case 0:
       tiles(146,42,true,(x,y,i,j,b)=>{
         y+=8*sin(b);x+=9*cos(t+j*.42);
         const c=tone(.16+.12*sin(b)),r=84;
-        circle(x,y,r,c);
+        circle(x,y,r,pickInk('波の面',c));
         for(let k=0;k<v;k++){
           g.beginPath();g.arc(x,y,r-(k+.32)*62/v,PI,T);
-          paint(null,tone(.68+.26*cos(b+k*.47)),25/v);
+          paint(null,pickInk('波の弧',tone(.68+.26*cos(b+k*.47))),25/v);
         }
       });break;
     case 1:case 7:{
@@ -72,11 +72,11 @@ function wagaraFrame(id,{ctx:g,frame,seed,values:[v,size,speed],palette:C,d3}){
           if(id===1){
             const u=[X+3*sin(b),Y+3*cos(b)];
             for(let f=0;f<3;f++)
-              poly([tri[f],tri[(f+1)%3],u],tone(.24+.16*cos(b+f*2+k)),C[3],v);
+              poly([tri[f],tri[(f+1)%3],u],pickInk("麻の葉",tone(.24+.16*cos(b+f*2+k))),pickInk("線",C[3]),v);
           }else{
             const f=1-v/100;
             poly(tri.map(([a,d])=>[X+(a-X)*f,Y+(d-Y)*f]),
-              tone((k?.21:.7)+.17*cos(b*1.4+k)));
+              pickInk("鱗",tone((k?.21:.7)+.17*cos(b*1.4+k))));
           }
         }
       });break;
@@ -89,13 +89,13 @@ function wagaraFrame(id,{ctx:g,frame,seed,values:[v,size,speed],palette:C,d3}){
             const a=k*PI/2;
             g.beginPath();g.arc(x,y,r,a,a+PI/2);
             g.arc(x+r*(cos(a)-sin(a)),y+r*(sin(a)+cos(a)),r,a+PI,a+PI*1.5);
-            paint(tone(.34+.22*sin(b+k*1.57)));
+            paint(pickInk("七宝",tone(.34+.22*sin(b+k*1.57))));
           }
         }
       });
       tiles(r,r,false,(x,y,i,j,b)=>{
-        if((i+j)%2===0)circle(x,y,r,null,tone(.82+.17*sin(b)),v);
-        else circle(x,y,v*.9,C[3]);
+        if((i+j)%2===0)circle(x,y,r,null,pickInk("輪郭",tone(.82+.17*sin(b))),v);
+        else circle(x,y,v*.9,pickInk("七宝",C[3]));
       });break;
     }
     case 3:{
@@ -103,7 +103,7 @@ function wagaraFrame(id,{ctx:g,frame,seed,values:[v,size,speed],palette:C,d3}){
       const p=(i,j)=>[w*(i-.5+v*.01*sin(t+j*.74+phase)),w*(j-.5+v*.01*cos(t+i*.66))];
       tiles(w,w,false,(x,y,i,j,b)=>{
         const c=(i+j)%2?tone(.34+.09*cos(b)):C[3];
-        poly([p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1)],c,c,.65);
+        poly([p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1)],pickInk((i+j)%2?'暗い升':'明るい升',c),pickInk((i+j)%2?'暗い升':'明るい升',c),.65);
       });break;
     }
     case 4:{
@@ -114,22 +114,22 @@ function wagaraFrame(id,{ctx:g,frame,seed,values:[v,size,speed],palette:C,d3}){
         for(const side of [-1,1]){
           const X=x+side*(w/2-1);
           poly([[x+side*2,y],[X,y+d],[X,y+d+h*.75],[x+side*2,y+h*.75]],
-            side===s?C[3]:tone(.62+.12*sin(t+phase-i*.59-y*.007)));
+            pickInk("矢羽",side===s?C[3]:tone(.62+.12*sin(t+phase-i*.59-y*.007))));
         }
-        line([x,y],[x,y+h],C[2],1.5);
+        line([x,y],[x,y+h],pickInk("軸",C[2]),1.5);
       });break;
     }
     case 5:{
       const r=65;
       tiles(sqrt(3)*r,1.5*r,true,(x,y,i,j,b)=>{
-        poly(wheel(x,y,r,6,PI/6),tone(.22+.09*cos(b)),C[3],2.5);
-        poly(wheel(x,y,r-6,6,PI/6),null,C[2],1);
+        poly(wheel(x,y,r,6,PI/6),pickInk("亀甲",tone(.22+.09*cos(b))),pickInk("亀甲",C[3]),2.5);
+        poly(wheel(x,y,r-6,6,PI/6),null,pickInk("花菱",C[2]),1);
         const d=r*v*.01*(.83+.17*sin(b));
         for(let k=0;k<4;k++){
           const a=k*PI/2,X=d*cos(a),Y=d*sin(a);
-          poly([[x,y],[x+X*.52-Y*.35,y+Y*.52+X*.35],[x+X,y+Y],[x+X*.52+Y*.35,y+Y*.52-X*.35]],C[3]);
+          poly([[x,y],[x+X*.52-Y*.35,y+Y*.52+X*.35],[x+X,y+Y],[x+X*.52+Y*.35,y+Y*.52-X*.35]],pickInk("花菱",C[3]));
         }
-        circle(x,y,5,C[2]);
+        circle(x,y,5,pickInk("花菱",C[2]));
       });break;
     }
     case 6:
@@ -142,7 +142,7 @@ function wagaraFrame(id,{ctx:g,frame,seed,values:[v,size,speed],palette:C,d3}){
         }
         for(let k=-4;k<=4;k++){
           const Y=(PI/2+T*k-((t+phase)%T))/.036;
-          poly([[x,Y-30],[x+15,Y],[x,Y+30],[x-15,Y]],tone(.58+.16*sin(b)),C[3]);
+          poly([[x,Y-30],[x+15,Y],[x,Y+30],[x-15,Y]],pickInk("波形",tone(.58+.16*sin(b))),pickInk("輪郭",C[3]));
         }
       });break;
     case 8:
@@ -156,27 +156,27 @@ function wagaraFrame(id,{ctx:g,frame,seed,values:[v,size,speed],palette:C,d3}){
           const p=corners[k],q=corners[(k+1)%4];
           g.quadraticCurveTo(...p,(p[0]+q[0])/2,(p[1]+q[1])/2);
         }
-        paint(tone(.77+.15*cos(b)),C[1],2);
-        circle(x,y,3.9+1.4*sin(b),ink);
+        paint(pickInk("鹿の子",tone(.77+.15*cos(b))),C[1],2);
+        circle(x,y,3.9+1.4*sin(b),pickInk("中心",ink));
       });break;
     case 9:
       tiles(162,142,true,(x,y,i,j,b)=>{
         const a=t*(j%2?1:-1)*.52+phase;
-        circle(x,y,76,C[0],C[3],2);
-        circle(x,y,65,ink,C[2],3);
-        for(const p of wheel(x,y,64,v,a))line([x,y],p,C[3],4);
-        for(const p of wheel(x,y,71,v,a*.36))circle(...p,2.4,C[3]);
-        circle(x,y,17,C[0],C[3],3);circle(x,y,6,C[2]);
+        circle(x,y,76,pickInk("車輪",C[0]),pickInk("車輪",C[3]),2);
+        circle(x,y,65,pickInk("車輪",ink),pickInk("車輪",C[2]),3);
+        for(const p of wheel(x,y,64,v,a))line([x,y],p,pickInk("輻",C[3]),4);
+        for(const p of wheel(x,y,71,v,a*.36))circle(...p,2.4,pickInk("軸",C[3]));
+        circle(x,y,17,pickInk("軸",C[0]),pickInk("軸",C[3]),3);circle(x,y,6,pickInk("軸",C[2]));
       });break;
     case 10:
       tiles(136,119,true,(x,y,i,j,b)=>{
         const r=53*(.87+.13*cos(b)),a=PI*1.5+.13*sin(b);
-        for(const p of wheel(x,y,r*v*.01,5,a))circle(...p,r*.32,tone(.75+.2*sin(b)),ink,1.8);
-        circle(x,y,r*.17,C[2],ink,1.8);
+        for(const p of wheel(x,y,r*v*.01,5,a))circle(...p,r*.32,pickInk("梅の花",tone(.75+.2*sin(b))),pickInk("梅の花",ink),1.8);
+        circle(x,y,r*.17,pickInk("花芯",C[2]),pickInk("花芯",ink),1.8);
       });break;
     case 11:
       tiles(198,167,true,(x,y,i,j,b)=>{
-        circle(x,y,99,ink,C[1],1);
+        circle(x,y,99,pickInk("花弁",ink),pickInk("花弁",C[1]),1);
         for(let k=0;k<3;k++){
           const r=(90-k*21)*(.91+.09*sin(b-k));
           for(let q=0;q<v;q++){
@@ -185,10 +185,10 @@ function wagaraFrame(id,{ctx:g,frame,seed,values:[v,size,speed],palette:C,d3}){
             g.beginPath();g.moveTo(x,y);
             g.quadraticCurveTo(x+.88*X-Y*w,y+.88*Y+X*w,x+X,y+Y);
             g.quadraticCurveTo(x+.88*X+Y*w,y+.88*Y-X*w,x,y);
-            paint(tone(.44+.19*k+.13*sin(a+b)),ink,1);
+            paint(pickInk("花弁",tone(.44+.19*k+.13*sin(a+b))),ink,1);
           }
         }
-        circle(x,y,10,C[3],ink,2);
+        circle(x,y,10,pickInk("中心",C[3]),pickInk("中心",ink),2);
       });break;
   }
   g.restore();

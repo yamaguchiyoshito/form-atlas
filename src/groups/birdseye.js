@@ -21,7 +21,7 @@ export const study_birdseye={
   draw:scene=>birdFrame(id,scene)
  }))
 };
-function birdFrame(id,{ctx:g,frame,seed,values:[n,speed,angle],palette:C,d3}){
+function birdFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[n,speed,angle],palette:C,d3}){
  const {PI,cos,sin,abs,min,max,hypot,floor}=Math,T=2*PI,t=frame*speed/4000;
  const frac=x=>x-floor(x),rand=i=>frac(sin(i*71.47+seed*.31)*4378.32);
  const [a,b,c,d]=C,ink='#070c19',light='#fff7d7';
@@ -53,44 +53,44 @@ function birdFrame(id,{ctx:g,frame,seed,values:[n,speed,angle],palette:C,d3}){
   const X=si<0?-1:1,Z=co<0?-1:1;
   function wall(dx,dz,shade){
    const P=(u,H)=>project(x+X*(w/2-u*dx),z+Z*(l/2-u*dz),y+H);
-   face([P(0,0),P(1,0),P(1,h),P(0,h)],tone(shade));
+   face([P(0,0),P(1,0),P(1,h),P(0,h)],pickInk("壁",tone(shade)));
    if(!windows||h<17||abs(dx*co-dz*si)<5)return;
    const count=max(1,floor((dx+dz)/10));
    for(let j=0;j<count;j++)for(let H=h-8;H>4;H-=11){
     const pulse=cos(t*1.6-x*.017-z*.02+H*.037+j*.35);
     if(rand(x+z*7+H*.13+j*4)+.29*pulse>.44)
-     line(P((j+.24)/count,H),P((j+.72)/count,H),pulse>.38?light:d,2,.75)
+     line(P((j+.24)/count,H),P((j+.72)/count,H),pickInk("窓の灯り",pulse>.38?light:d),2,.75)
    }
   }
   wall(w,0,v*.7);wall(0,l,v*.41);
-  rect(x,z,w,l,y+h,tone(v+.16));
-  if(windows&&min(w,l)>19)rect(x,z,w*.69,l*.69,y+h,tone(v+.08))
+  rect(x,z,w,l,y+h,pickInk("屋上",tone(v+.16)));
+  if(windows&&min(w,l)>19)rect(x,z,w*.69,l*.69,y+h,pickInk("屋上の内側",tone(v+.08)))
  }
  const polar=(r,p)=>[r*cos(p),r*sin(p)];
  function wheel(r,k,w=1){
   g.beginPath();g.ellipse(0,0,r,r*.56,0,0,T);g.strokeStyle=k;g.globalAlpha=1;g.lineWidth=w;g.stroke()
  }
- g.save();g.fillStyle=ink;g.fillRect(0,0,900,540);g.translate(450,270+origin);g.scale(scale,scale);
+ g.save();g.fillStyle=pickInk("背景",ink);g.fillRect(0,0,900,540);g.translate(450,270+origin);g.scale(scale,scale);
  const halo=g.createRadialGradient(0,0,0,0,0,507);halo.addColorStop(0,tone(.29));halo.addColorStop(1,ink);
- g.fillStyle=halo;g.fillRect(-550,-440,1100,880);
+ g.fillStyle=pickInk("背景",halo);g.fillRect(-550,-440,1100,880);
  for(let j=0;j<310;j++){
   const x=980*(rand(j)-.5),y=570*(rand(-j-2)-.5);
-  line([x,y],[x+2+10*rand(j+3),y],b,1,.13+.11*sin(t+j))
+  line([x,y],[x+2+10*rand(j+3),y],pickInk("背景の光",b),1,.13+.11*sin(t+j))
  }
  switch(id){
  case 0:{
   const rim=i=>polar(i%2?208:312,i*PI/n);
-  face(Array.from({length:n*2},(_,i)=>project(...rim(i))),tone(.32));
+  face(Array.from({length:n*2},(_,i)=>project(...rim(i))),pickInk("城内",tone(.32)));
   for(let i=0;i<n*2;i++){
    const p=project(...rim(i)),q=project(...rim(i+1));
-   line(p,q,c,6);const f=frac(t*.35+i*.12);lamp([p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f]);
+   line(p,q,pickInk("城壁",c),6);const f=frac(t*.35+i*.12);lamp([p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f]);
    if(i%2===0){
-    line([0,0],p,b,2);
+    line([0,0],p,pickInk("放射路",b),2);
     block(...polar(273,i*PI/n),24,24,33,0,.7)
    }
   }
   for(const r of [77,126,172]){
-   wheel(r-19,a,3);
+   wheel(r-19,pickInk("環状路",a),3);
    for(let j=0;j<n;j++){
     const m=max(1,floor(T*r/(n*34)));
     for(let k=0;k<m;k++)house(...polar(r,T*(j+(k+.5)/m)/n),20,20,21+49*rand(r+j*13+k))
@@ -101,11 +101,11 @@ function birdFrame(id,{ctx:g,frame,seed,values:[n,speed,angle],palette:C,d3}){
   const step=586/(n+1);
   for(let j=0;j<=n;j++){
    const x=(j-n/2)*step;
-   rect(x,0,step*.7,378,0,tone(.38));
+   rect(x,0,step*.7,378,0,pickInk("岸",tone(.38)));
    for(let k=-4;k<=4;k++)house(x,k*40,step*.54,32,21+88*rand(7*j+k));
    if(j<n){
     const X=x+step/2,z=(frac(t*.14+j*.36)-.5)*402*(j%2?1:-1);
-    line(project(X,-190),project(X,190),b,1,.6);
+    line(project(X,-190),project(X,190),pickInk("運河の線",b),1,.6);
     block(X,z,8,21,6,0,.82,false)
    }
   }break}
@@ -120,7 +120,7 @@ function birdFrame(id,{ctx:g,frame,seed,values:[n,speed,angle],palette:C,d3}){
    }
   }break;
  case 3:
-  for(let r=26;r<n;r+=21)wheel(r,c,1.4);
+  for(let r=26;r<n;r+=21)wheel(r,pickInk("広場の輪",c),1.4);
   for(let j=0;j<5;j++){
    const r=n+j*(275-n)/4,m=floor(T*r/34);
    for(let i=0;i<m;i++){
@@ -128,7 +128,7 @@ function birdFrame(id,{ctx:g,frame,seed,values:[n,speed,angle],palette:C,d3}){
     if(abs(sin(p))>.11)house(...polar(r,p),21,21,13+j*(23+8*cos(4*p-t)))
    }
   }
-  lamp(project(...polar(n*.72,t)),5);break;
+  lamp(project(...polar(n*.72,t)),5,pickInk("光点",light));break;
  case 4:
   for(const s of [-1,1])for(let j=-6;j<=6;j++){
    const x=j*49;
@@ -145,7 +145,7 @@ function birdFrame(id,{ctx:g,frame,seed,values:[n,speed,angle],palette:C,d3}){
  case 5:
   for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
    const x=i*97,z=j*97,h=13+n*(.5+.5*sin(t*1.8-i*.91-j*.95));
-   rect(x,z,83,83,0,ink);block(x,z,83,83,14,h,.36,false);
+   rect(x,z,83,83,0,pickInk("街区の影",ink));block(x,z,83,83,14,h,.36,false);
    for(const s of [-1,1])for(const q of [-1,1])house(x+s*18,z+q*18,29,29,22+rand(x*s+z*q+13*s)*72,h+14)
   }break;
  case 6:{
@@ -158,11 +158,11 @@ function birdFrame(id,{ctx:g,frame,seed,values:[n,speed,angle],palette:C,d3}){
   }break}
  case 7:{
   const step=602/n;
-  rect(0,-174,620,92,0,b);
+  rect(0,-174,620,92,0,pickInk("岸壁",b));
   for(let j=-7;j<=7;j++)house(40*j,-175,34,65,34+64*rand(j));
   for(let j=0;j<n;j++){
    const x=(j-(n-1)/2)*step,L=248+102*rand(11+j);
-   rect(x,-129+L/2,step*.52,L,0,c);
+   rect(x,-129+L/2,step*.52,L,0,pickInk("桟橋",c));
    for(let z=-94;z<L-149;z+=46)house(x,z,step*.41,39,22+12*rand(j+z));
    const Z=65+139*sin(t*.53+3*j);
    block(x+step*.38,Z,step*.15,55,10,0,.78,false)
@@ -170,7 +170,7 @@ function birdFrame(id,{ctx:g,frame,seed,values:[n,speed,angle],palette:C,d3}){
  case 8:
   for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
    const w=(94-n)/2,x=108*i,z=108*j,h=24+14*rand(i+5*j);
-   rect(x,z,94,94,0,tone(.49+.24*sin(t*1.6-i-j*.78)));
+   rect(x,z,94,94,0,pickInk("中庭",tone(.49+.24*sin(t*1.6-i-j*.78))));
    for(const s of [-1,1]){
     block(x+s*(47-w/2),z,w,n,h,0,.44+.1*s);
     block(x,z+s*(47-w/2),94,w,h,0,.51+.11*s)
@@ -179,10 +179,10 @@ function birdFrame(id,{ctx:g,frame,seed,values:[n,speed,angle],palette:C,d3}){
  case 9:{
   const reach=226;
   for(const s of [-1,1]){
-   line(project(-reach,-reach*s),project(reach,reach*s),a,n*.69);
+   line(project(-reach,-reach*s),project(reach,reach*s),pickInk("大通り",a),n*.69);
    for(let j=0;j<14;j++){
     const x=2*reach*(frac(t*.14+j/14)-.5)*s;
-    lamp(project(x,x*s),3,j%2?d:light)
+    lamp(project(x,x*s),3,pickInk("車の灯り",j%2?d:light))
    }
   }
   for(let i=-8;i<=8;i++)for(let j=-8;j<=8;j++){
@@ -193,7 +193,7 @@ function birdFrame(id,{ctx:g,frame,seed,values:[n,speed,angle],palette:C,d3}){
   const offset=121+n*.5;
   for(const s of [-1,1]){
    const x=s*offset;
-   face(Array.from({length:48},(_,j)=>project(x+121*cos(j*T/48),181*sin(j*T/48))),tone(.36));
+   face(Array.from({length:48},(_,j)=>project(x+121*cos(j*T/48),181*sin(j*T/48))),pickInk("島",tone(.36)));
    for(let i=-3;i<=3;i++)for(let j=-4;j<=4;j++){
     if((i/3.22)**2+(j/4.91)**2>1||(!j&&s*i<0))continue;
     const X=x+i*31;
@@ -204,7 +204,7 @@ function birdFrame(id,{ctx:g,frame,seed,values:[n,speed,angle],palette:C,d3}){
    const x=(i-8.5)*n/18;
    block(x,0,n/18+.4,24,6,13,.6+.21*cos(t*2-x*.011),false)
   }
-  for(const s of [-1,1])line(project(-n/2,s*10,22),project(n/2,s*10,22),d,1.5);
+  for(const s of [-1,1])line(project(-n/2,s*10,22),project(n/2,s*10,22),pickInk("橋の縁",d),1.5);
   break}
  case 11:
   for(let i=-10;i<=10;i++)for(let j=-10;j<=10;j++){

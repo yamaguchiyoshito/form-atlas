@@ -35,13 +35,13 @@ function ruleScene(id,K){
     }
     traffic[next]++;r=next;
     const [X,Y]=points.at(-1),x=44*j-396,y=(r-6)*32+4*sin(phase);
-    line(X,Y,x,y,tone(.35+.59*i/(2*n)),id===0?1.7:2.3,.35);
+    line(X,Y,x,y,K.shade(1,.35+.59*i/(2*n)),id===0?1.7:2.3,.35);
     points.push([x,y])
    }
    const s=frac(.18*t+rand(i+76))*18,j=floor(s),[x,y]=points[j];
-   dot(x+44*(s-j),y+(points[j+1][1]-y)*(s-j),3,paper)
+   dot(x+44*(s-j),y+(points[j+1][1]-y)*(s-j),3,K.role(2,paper))
   }
-  for(let i=0;i<rows;i++)dot(402,(i-6)*32,2+1.45*Math.sqrt(roads[18][i]),tone(.92));
+  for(let i=0;i<rows;i++)dot(402,(i-6)*32,2+1.45*Math.sqrt(roads[18][i]),K.role(3,tone(.92)));
   return
  }
  if(id===2){
@@ -51,9 +51,9 @@ function ruleScene(id,K){
    target+=.68*a*(mean-target);
    Y=Y.map((y,i)=>{
     const z=y+.042*(target-y)+3.65*cos(j*.099+p+i*.043)+2*sin(j*.15+i);
-    line(x,y,x+7.5,z,tone(.32+.61*i/n),1.7,.71);return z
+    line(x,y,x+7.5,z,K.shade(1,.32+.61*i/n),1.7,.71);return z
    });
-   if(j%4===0)dot(x,target,3,paper)
+   if(j%4===0)dot(x,target,3,K.role(2,paper))
   }return
  }
  if(id===3){
@@ -64,9 +64,9 @@ function ruleScene(id,K){
    for(let i=0;i<n;i++)widths[i]=.92*widths[i]+.08*(.12+a*n*demand[i]/sum)
   }
   for(let i=0;i<n;i++){
-   const f=(i+.5)/n,q=f*T,r=196+23*sin(3*q+p),k=tone(.3+.64*f);
+   const f=(i+.5)/n,q=f*T,r=196+23*sin(3*q+p),k=K.shade(1,.3+.64*f);
    const fn=s=>polar(47+(r-47)*s,q+.67*sin(s*2+p));
-   path(36,fn,k,1.6+min(19,widths[i]*3.6),.78);dot(...fn(1),5,k);dot(...fn(frac(p*.6+f)),3,paper)
+   path(36,fn,k,1.6+min(19,widths[i]*3.6),.78);dot(...fn(1),5,K.shade(2,.3+.64*f));dot(...fn(frac(p*.6+f)),3,K.role(3,paper))
   }return
  }
  if(id===5){
@@ -77,15 +77,15 @@ function ruleScene(id,K){
     const d=angle[(i+1)%n]-q;
     links[i]+=.12*((1+cos(d))*.5-links[i]);
     const next=q+.08+.1*rand(i)+a*links[i]*.4*sin(d);
-    if(j%2===0)dot(...polar(44+3.4*j,next),2.6,tone(.4+.57*i/n),.33+j*.01);
+    if(j%2===0)dot(...polar(44+3.4*j,next),2.6,K.shade(1,.4+.57*i/n),.33+j*.01);
     return next
    })
   }
-  angle.forEach((q,i)=>{const k=tone(.34+.62*i/n);line(...polar(206,q),...polar(222,q),k,3);dot(...polar(226,q),5,k)});return
+  angle.forEach((q,i)=>{const k=K.shade(2,.34+.62*i/n);line(...polar(206,q),...polar(222,q),k,3);dot(...polar(226,q),5,k)});return
  }
  const ink=new Float32Array(96*60);
  for(let i=0;i<n;i++){
-  const f=(i+.5)/n,q=f*T,k=tone(.32+.64*f),y0=380*f-190;
+  const f=(i+.5)/n,q=f*T,k=K.shade(1,.32+.64*f),y0=380*f-190;
   let x=0,y=0,speed=0,memory=0,theta=q,threshold=1,charge=rand(i);
   if(id===4){x=sin(p+q);speed=.13*cos(p+q)}
   if(id===11){x=295*cos(q);y=149*sin(q);theta+=p}
@@ -131,7 +131,7 @@ function ruleScene(id,K){
   }
   if(points.length){
    path(144,s=>points[Math.round(144*s)],k,id===11?2.5:1.9,.82);
-   dot(...points[floor(144*frac(f+t*.18))],3,paper)
+   dot(...points[floor(144*frac(f+t*.18))],3,K.role(2,paper))
   }
  }
 }

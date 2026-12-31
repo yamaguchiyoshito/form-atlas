@@ -1,14 +1,15 @@
 export function symbolAtlas(id,st,out,env){
+ const rc=st.roles??[];
  const {layer,cinema,ctx,pane,palettes,$,W,H,TAU}=env;
  const {sin,cos,sqrt,floor,abs,min,max,exp}=Math;
  const [a,b,d]=st.v,mode=id-432,live=out===ctx,base=layer(),work=layer(),g=work.getContext('2d'),power=d/100;
  cinema(264,{...st,v:[a,0,0,50]},base.getContext('2d'));
  const src=base.getContext('2d').getImageData(0,0,W,H).data,im=g.createImageData(W,H),z=im.data,cl=x=>min(1,max(0,x)),mix=(x,y,k)=>x+(y-x)*k;
  let drag=null;
- const mono=live&&env.monoMark,bg='#0a1220',off='#243147';
+ const mono=live&&env.monoMark,bg=rc[0]??'#0a1220',off=rc[2]??'#243147';
  function mark(t,x,y,size,r,v,w,parts){
  const L=(.2126*r+.7152*v+.0722*w)/255,hi=max(r,v,w),lo=min(r,v,w),delta=hi-lo,s=hi?delta/hi:0,
- col=mono?'#f6edcd':'rgb('+[r,v,w].map(x=>Math.round(47+.9*x)).join(',')+')';
+ col=mono?'#f6edcd':rc[1]??'rgb('+[r,v,w].map(x=>Math.round(47+.9*x)).join(',')+')';
  t.save();t.translate(x,y);t.scale(size/100,size/100);t.lineCap='round';t.lineJoin='round';t.fillStyle=col;t.strokeStyle=col;
  function disk(x,y,R,c=col){t.fillStyle=c;t.beginPath();t.arc(x,y,R,0,TAU);t.fill()}
  function line(x,y,u,v,h,c=col){t.strokeStyle=c;t.lineWidth=h;t.beginPath();t.moveTo(x,y);t.lineTo(u,v);t.stroke()}
@@ -29,7 +30,7 @@ export function symbolAtlas(id,st,out,env){
  if(!delta)disk(0,0,8+31*L);
  else{t.rotate(TAU/6*(hi===r?(v-w)/delta:hi===v?2+(w-r)/delta:4+(r-v)/delta));let k=15+30*L;line(0,k,0,-k,9);line(-13,-k+14,0,-k,8);line(13,-k+14,0,-k,8)}
  }else if(mode===5){
- [r,v,w].forEach((m,j)=>{let h=42*m/255;t.fillStyle=mono?col:['#ff7366','#6fdfab','#739dff'][j];t.beginPath();t.ellipse(0,-4-h/2,4+h*.23,h/2,0,0,TAU);t.fill();t.rotate(TAU/3)});disk(0,0,5)
+ [r,v,w].forEach((m,j)=>{let h=42*m/255;t.fillStyle=mono?col:rc[j+1]??['#ff7366','#6fdfab','#739dff'][j];t.beginPath();t.ellipse(0,-4-h/2,4+h*.23,h/2,0,0,TAU);t.fill();t.rotate(TAU/3)});disk(0,0,5)
  }else if(mode===6){
  for(let i=0;i<4;i++)disk(i%2?23:-23,i>1?23:-23,22*sqrt(parts?.[i]??L))
  }else if(mode===7){

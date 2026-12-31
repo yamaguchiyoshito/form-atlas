@@ -29,7 +29,7 @@ function paradoxScene(id,K){
     const progress=frac(t*.12+.04)*4*n-j*n-i;
     if(progress>=0&&progress<1){
      const xx=L+(X-x)*progress/n,yy=B-h-14+(Y-y-78*a)*progress/n;
-     line(xx,yy+3,xx,yy-6,bg,5);dot(xx,yy-10,8,paper)
+     line(xx,yy+3,xx,yy-6,K.role(3,bg),5);dot(xx,yy-10,8,K.role(4,paper))
     }
    }
   }return
@@ -41,11 +41,11 @@ function paradoxScene(id,K){
   };
   for(let i=0;i<8*n;i++){
    const f=i/(8*n),b=(i+1)/(8*n);
-   poly([point(f,-1),point(f,1),point(b,1),point(b,-1)],tone(.44+.28*sin(f*T+p)));
-   if(i%2===0)line(...point(f,-1),...point(f,1),bg,2)
+   poly([point(f,-1),point(f,1),point(b,1),point(b,-1)],K.shade(1,.44+.28*sin(f*T+p)));
+   if(i%2===0)line(...point(f,-1),...point(f,1),K.role(2,bg),2)
   }
-  for(const d of [-1,1])path(160,s=>point(s,d),paper,2);
-  dot(...point(frac(t*.057)*2,1),8,paper);return
+  for(const d of [-1,1])path(160,s=>point(s,d),K.role(3,paper),2);
+  dot(...point(frac(t*.057)*2,1),8,K.role(4,paper));return
  }
  if(id===7){
   const P=Array.from({length:3},(_,i)=>polar(204+38*a,T*i/3-PI/2));
@@ -53,10 +53,10 @@ function paradoxScene(id,K){
    const [x,y]=P[j],[X,Y]=P[(j+1)%3],w=28+48*a;
    beam(x,y,X,Y,w,.42+.2*j);
    const dx=(Y-y)*.0013*w,dy=(x-X)*.0013*w;
-   line(x+dx,y+dy,X+dx,Y+dy,tone(.23+j*.16),w*.23);
+   line(x+dx,y+dy,X+dx,Y+dy,K.shade(2,.23+j*.16),w*.23);
    for(let i=0;i<n;i++){
     const f=frac(i/n+t*.134);
-    dot(x+f*(X-x),y+f*(Y-y),4,paper)
+    dot(x+f*(X-x),y+f*(Y-y),4,K.role(3,paper))
    }
   }
   const [x,y]=P[0],[X,Y]=P[1];
@@ -67,55 +67,55 @@ function paradoxScene(id,K){
   let pos=[-270,202];
   for(let i=0;i<n;i++){
    const X=(i===n-1?270:237*a*sin(p+i*2)),Y=202-(i+1)*408/n;
-   beam(...pos,X,Y,9,.73);block(X-18,Y+6,31,12,.36,i,false);
+   beam(...pos,X,Y,9,.73);block(X-18,Y+6,31,12,.36,i,false,2,2);
    pos=[X,Y]
   }return
  }
  if(id===3||id===8){
   for(let j=0;j<4;j++)at(0,0,j*PI/2,()=>{
-   if(id===3)box(-208,-208,204,204,bg);
+   if(id===3)box(-208,-208,204,204,K.role(1,bg));
    for(let i=0;i<n;i++){
     const x=(i+.5)/n;
     if(id===3){
-     const X=x*192-202;box(X,-39,130/n,33,tone(.4+.4*x));
-     dot(X,-47-141*a*abs(sin(p+4*x)),5,paper)
+     const X=x*192-202;box(X,-39,130/n,33,K.shade(2,.4+.4*x));
+     dot(X,-47-141*a*abs(sin(p+4*x)),5,K.role(3,paper))
     }else{
      const X=x*386-193,Y=-219+99*a*(.5+.5*sin(p+7*x));
-     poly([[X,-227],[X+386/n,-227],[(X+386/n)*.46,Y],[X*.46,Y]],tone(.27+.5*rand(i+j*100)));
-     line(X*.46,Y,X*.46,-89,tone(.76),3)
+     poly([[X,-227],[X+386/n,-227],[(X+386/n)*.46,Y],[X*.46,Y]],K.shade(1,.27+.5*rand(i+j*100)));
+     line(X*.46,Y,X*.46,-89,K.role(2,tone(.76)),3)
     }
    }
   });return
  }
  for(let i=0;i<n;i++){
-  const f=i/n,q=p+T*f,k=tone(.3+.6*f),x=780*f-390;
+  const f=i/n,q=p+T*f,k=K.shade(1,.3+.6*f),x=780*f-390;
   switch(id){
    case 1:{const w=67+294*f,h=225-151*f,Y=25*a*sin(q);
-    if(i===0)box(-w,Y-h,w*2,2*h,bg);
+    if(i===0)box(-w,Y-h,w*2,2*h,K.role(3,bg));
     const inner=67+294*(i-1)/n;
     if(i>0)for(const d of [-1,1]){
-     poly([[d*inner,Y-h-151/n],[d*w,Y-h],[d*w,Y+h],[d*inner,Y+h+151/n]],tone(.11+.19*f));
+     poly([[d*inner,Y-h-151/n],[d*w,Y-h],[d*w,Y+h],[d*inner,Y+h+151/n]],K.shade(2,.11+.19*f));
      line(d*inner,Y-h-151/n,d*w,Y-h,k,2);line(d*inner,Y+h+151/n,d*w,Y+h,k,2)
     }
-    dot(0,Y,5+f*3,paper,.46);
+    dot(0,Y,5+f*3,K.role(4,paper),.46);
     for(const d of [-1,1])line(d*w,Y-h,d*w,Y+h,k,6);
     line(-w,Y-h,w,Y-h,k,6);line(-w,Y+h,w,Y+h,k,6);break}
    case 4:for(const d of [-1,1])at(x,261*d,d>0?0:PI,()=>block(-320/n,0,670/n,75+a*(94+66*sin(q+d)),.18+.2*f,i));break;
    case 5:{const r=.055+1.3*frac(f+t*.093)**2,X=125*a*sin(p)*(1-r);
     for(const d of [-1,1])beam(X+d*248*r,224*r,X+d*248*r,-224*r,r*12,.65);
-    beam(X-250*r,-224*r,X+250*r,-224*r,r*15,.85);break}
+    beam(X-250*r,-224*r,X+250*r,-224*r,r*15,.85,2);break}
    case 9:{const r=.86**i,X=126*a*cos(p)*f,Y=84*a*sin(p)*f;
-    box(X-304*r,Y-213*r,608*r,426*r,k);box(X-276*r,Y-190*r,552*r,380*r,bg);
-    for(let j=0;j<12;j++)box(X+r*(j*49-275),Y-208*r,r*33,r*14,paper);break}
+    box(X-304*r,Y-213*r,608*r,426*r,k);box(X-276*r,Y-190*r,552*r,380*r,K.role(2,bg));
+    for(let j=0;j<12;j++)box(X+r*(j*49-275),Y-208*r,r*33,r*14,K.role(3,paper));break}
    case 10:{const X=112*a*sin(q),b=x*.78;
     beam(b-X,171,b+X,-171,216/n,.45+.36*f);
-    dot(b-X,171,134/n,paper,1,7);dot(b+X,-171,134/n,paper,1,7);break}
+    dot(b-X,171,134/n,K.role(2,paper),1,7);dot(b+X,-171,134/n,K.role(2,paper),1,7);break}
    case 11:{
     const h=378*f-181,r=p*a+f*4;
     const point=(s,z)=>[199*cos(r+s*PI/2),h+56*sin(r+s*PI/2)+z];
     for(let l=0;l<4;l++)if(sin(r+(l+.5)*PI/2)>0)
-     poly([point(l,0),point(l+1,0),point(l+1,190/n),point(l,190/n)],tone(.23+.13*l));
-    poly([0,1,2,3].map(s=>point(s,0)),k);line(...point(0,0),...point(1,0),paper,2);break}
+     poly([point(l,0),point(l+1,0),point(l+1,190/n),point(l,190/n)],K.shade(2,.23+.13*l));
+    poly([0,1,2,3].map(s=>point(s,0)),k);line(...point(0,0),...point(1,0),K.role(3,paper),2);break}
   }
  }
 }

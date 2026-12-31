@@ -21,7 +21,7 @@ export const study_garden={
   draw:scene=>gardenFrame(id,scene)
  }))
 };
-function gardenFrame(id,{ctx:g,frame,seed,values:[n,speed,light],art:R,palette:C,d3}){
+function gardenFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[n,speed,light],art:R,palette:C,d3}){
  const {PI,sin,cos,sqrt,min,max,abs,pow}=Math,T=2*PI,L=light/100;
  let z=seed;
  const rnd=()=> (z=Math.imul(z,1664525)+1013904223>>>0)/4294967296;
@@ -38,14 +38,14 @@ function gardenFrame(id,{ctx:g,frame,seed,values:[n,speed,light],art:R,palette:C
   const d=g.createRadialGradient(x,y,0,x,y,r);d.addColorStop(0,c);d.addColorStop(1,'transparent');oval(x,y,r,r,d,L*a);
  }
  function sky(h=540){
-  const d=g.createLinearGradient(0,0,0,h);d.addColorStop(0,R?C[0]:bg);d.addColorStop(1,R?C[1]:ink(.58*L));rect(0,0,900,h,d);
+  const d=g.createLinearGradient(0,0,0,h);d.addColorStop(0,R?C[0]:bg);d.addColorStop(1,R?C[1]:ink(.58*L));rect(0,0,900,h,pickInk("空",d));
  }
- function moon(x,y,r){glow(x,y,r*(R?1+2.7*R.t:2.2),C[2],R?R.t:.58);oval(x,y,r,r,C[3],L)}
+ function moon(x,y,r){glow(x,y,r*(R?1+2.7*R.t:2.2),pickInk("月",C[2]),R?R.t:.58);oval(x,y,r,r,pickInk("月",C[3]),L)}
  function hills(y){
   for(let j=0;j<3;j++){
    g.beginPath();g.moveTo(0,580);
    for(let x=0;x<=900;x+=4)g.lineTo(x,y+37*j+32*sin(x*.012+3*j)+13*cos(.031*x+seed+j)+3*sin(.099*x));
-   g.lineTo(900,580);fill(R?d3.interpolateRgb(C[0],bg)(.45+j*.2):ink(.29-.11*j));
+   g.lineTo(900,580);fill(pickInk("山並み",R?d3.interpolateRgb(C[0],bg)(.45+j*.2):ink(.29-.11*j)));
   }
  }
  g.save();g.lineCap='round';g.lineJoin='round';rect(0,0,900,540,bg);
@@ -68,19 +68,19 @@ function gardenFrame(id,{ctx:g,frame,seed,values:[n,speed,light],art:R,palette:C
   for(let j=0;j<5;j++)line(177,452+j*14,723,452+j*14,ink(.12+.032*j),7);
   break;
  case 1:
-  sky(320);hills(216);rect(0,335,900,205,ink(.09));
+  sky(320);hills(216);rect(0,335,900,205,pickInk("水面",ink(.09)));
   for(let j=0;j<185;j++){
    const x=900*rnd(),y=340+rnd()*200;
-   line(x,y,x+rnd()*72,y,C[1],1.4,.22);
+   line(x,y,x+rnd()*72,y,pickInk("水面",C[1]),1.4,.22);
   }
   for(let j=0;j<n;j++){
    const x=900*rnd()+43*cos(t+j),y=78+250*rnd()+25*sin(t*1.5+j),b=.12+.88*pow(.5+.5*sin(t*(2+rnd())+j),3);
-   glow(x,y,31,C[2],b);oval(x,y,2.6,2.6,C[3],b*L);
+   glow(x,y,31,pickInk("蛍",C[2]),b);oval(x,y,2.6,2.6,pickInk("蛍",C[3]),b*L);
    const Y=343+(335-y)*.57;
-   for(let k=0;k<6;k++){const X=x+10*sin(t*3+k+j);line(X-7,Y+4*k,X+7,Y+4*k,C[2],2,b*.51*L)}
+   for(let k=0;k<6;k++){const X=x+10*sin(t*3+k+j);line(X-7,Y+4*k,X+7,Y+4*k,pickInk("反射",C[2]),2,b*.51*L)}
   }
   for(let j=0;j<160;j++){
-   const x=rnd()*900;line(x,548,x+24*sin(t+j),540-rnd()*86,bg,4);
+   const x=rnd()*900;line(x,548,x+24*sin(t+j),540-rnd()*86,pickInk("岸辺の草",bg),4);
   }break;
  case 2:
   sky();moon(450,268,186);
@@ -89,77 +89,77 @@ function gardenFrame(id,{ctx:g,frame,seed,values:[n,speed,light],art:R,palette:C
    const a=Math.atan2(334*cos(2*p+j*.72),308*cos(p));
    g.save();g.translate(x,y);g.rotate(a);
    const h=16*sin(t*6+j),c=j%2?C[0]:bg;
-   poly([[-r*.42,0],[-r*1.65,h-14],[-r*1.31,h],[-r*1.65,h+14]],c);
-   oval(0,0,r,r*.38,c);pen(C[2],1.4,.66);oval(r*.32,-1,r*.34,r*.23,C[1]);
-   oval(-r*.27,4,r*.22,r*.15,C[2]);oval(.74*r,-5,2,2,C[3]);
+   poly([[-r*.42,0],[-r*1.65,h-14],[-r*1.31,h],[-r*1.65,h+14]],pickInk("鯉",c));
+   oval(0,0,r,r*.38,pickInk("鯉",c));pen(pickInk("模様",C[2]),1.4,.66);oval(r*.32,-1,r*.34,r*.23,pickInk("模様",C[1]));
+   oval(-r*.27,4,r*.22,r*.15,pickInk("模様",C[2]));oval(.74*r,-5,2,2,pickInk("鯉",C[3]));
    const u=frac(t*1.7+j*.23);
-   g.beginPath();g.ellipse(-r*(1.35+u),h*.45,6+u*33,6+u*32,0,0,T);pen(C[2],1.7,1-u);g.restore();
+   g.beginPath();g.ellipse(-r*(1.35+u),h*.45,6+u*33,6+u*32,0,0,T);pen(pickInk("波紋",C[2]),1.7,1-u);g.restore();
   }break;
  case 3:{
   sky(233);hills(125);
   const path=u=>450+158*sin(5.8*u+.4)*(.4+u);
-  for(let k=0;k<25;k++){const u=k/24;oval(path(u)+12*cos(PI*k),207+326*u*u,18+56*u,2+10*u,ink(.26+.06*sin(k)))}
+  for(let k=0;k<25;k++){const u=k/24;oval(path(u)+12*cos(PI*k),207+326*u*u,18+56*u,2+10*u,pickInk("飛び石",ink(.26+.06*sin(k))))}
   for(let j=0;j<n;j++)for(const side of [-1,1]){
    const u=(j+.45)/n,x=path(u)+side*(59+157*u),y=213+325*u*u,s=.22+u,b=.53+.43*sin(t*2-u*6);
    g.save();g.translate(x,y);g.scale(s,s);
-   rect(-9,-92,18,92,C[0]);rect(-25,-9,50,9,ink(.21));rect(-28,-84,56,10,ink(.24));
-   rect(-21,-122,42,38,ink(.31));rect(-16,-118,32,29,C[3],b*L);
-   poly([[-44,-120],[0,-148],[44,-120]],ink(.25));oval(0,-150,7,7,C[1]);glow(0,-102,80,C[2],b);g.restore();
+   rect(-9,-92,18,92,pickInk("灯籠",C[0]));rect(-25,-9,50,9,pickInk("灯籠",ink(.21)));rect(-28,-84,56,10,pickInk("灯籠",ink(.24)));
+   rect(-21,-122,42,38,pickInk("灯籠",ink(.31)));rect(-16,-118,32,29,pickInk("灯火",C[3]),b*L);
+   poly([[-44,-120],[0,-148],[44,-120]],pickInk("灯籠",ink(.25)));oval(0,-150,7,7,pickInk("灯籠",C[1]));glow(0,-102,80,pickInk("灯火",C[2]),b);g.restore();
   }break;
  }
  case 4:
-  sky();for(let j=0;j<65;j++)oval(900*rnd(),540*rnd(),42,42,C[j%3],.086);
+  sky();for(let j=0;j<65;j++)oval(900*rnd(),540*rnd(),42,42,pickInk("光のぼけ",C[j%3]),.086);
   for(let j=0;j<n;j++){
    const r=min(62,335/n),y=100+152*rnd(),p=.28*sin(t*2-j*.72);
-   g.save();g.translate(900*(j+.5)/n,0);g.rotate(p*.29);line(0,0,0,y,C[3],1.4);
+   g.save();g.translate(900*(j+.5)/n,0);g.rotate(p*.29);line(0,0,0,y,pickInk("吊り糸",C[3]),1.4);
    g.translate(0,y);g.rotate(p);
-   g.beginPath();g.arc(0,0,r,PI,T);g.lineTo(r,r*.32);g.lineTo(-r,r*.32);g.closePath();fill(C[2],.27);pen(C[3],2,L);
-   oval(0,r*.32,r,r*.21,C[1],.6);pen(C[3],1.4,L);oval(-r*.47,-r*.48,5,9,C[3],L,.56);
-   line(0,0,0,73,C[3],1);oval(0,r*.43,6,8,C[2]);g.translate(0,73);g.rotate(.48*sin(t*2-j*.72-.8));
-   rect(-r*.32,0,r*.64,109,C[j%3],.92);line(0,18,0,79,C[3],2,.58);g.restore();
+   g.beginPath();g.arc(0,0,r,PI,T);g.lineTo(r,r*.32);g.lineTo(-r,r*.32);g.closePath();fill(pickInk("風鈴",C[2]),.27);pen(pickInk("風鈴",C[3]),2,L);
+   oval(0,r*.32,r,r*.21,pickInk("風鈴",C[1]),.6);pen(pickInk("風鈴",C[3]),1.4,L);oval(-r*.47,-r*.48,5,9,pickInk("風鈴",C[3]),L,.56);
+   line(0,0,0,73,pickInk("吊り糸",C[3]),1);oval(0,r*.43,6,8,pickInk("風鈴",C[2]));g.translate(0,73);g.rotate(.48*sin(t*2-j*.72-.8));
+   rect(-r*.32,0,r*.64,109,pickInk("短冊",C[j%3]),.92);line(0,18,0,79,pickInk("短冊",C[3]),2,.58);g.restore();
   }break;
  case 5:
-  glow(450,270,295,C[0],.67);
+  glow(450,270,295,pickInk("背景光",C[0]),.67);
   for(let j=0;j<3;j++){
    const count=n-3*j,b=.5+.5*sin(t-j*.63);
    for(let k=0;k<count;k++){
     const a=T*k/count+j*.34+t*.08,r=(236-j*51)*(.54+.46*b),w=(.72+1.4/count)*r*PI/count;
     g.save();g.translate(450,270);g.rotate(a);g.beginPath();g.moveTo(0,0);
     g.quadraticCurveTo(-w*2,-r*.58,0,-r);g.quadraticCurveTo(w*2,-r*.58,0,0);
-    fill(ink(.37+.17*j+.12*sin(a)),.88);pen(C[3],1.3,L*.77);line(0,0,0,-r*.93,C[3],.92,.43*L);g.restore();
+    fill(pickInk("花弁",ink(.37+.17*j+.12*sin(a))),.88);pen(pickInk("花弁",C[3]),1.3,L*.77);line(0,0,0,-r*.93,pickInk("花脈",C[3]),.92,.43*L);g.restore();
    }
   }
-  for(let k=0;k<65;k++){const a=k*2.4+t*.16,r=12+35*rnd();line(450,270,450+r*cos(a),270+r*sin(a),C[2],1.5);oval(450+r*cos(a),270+r*sin(a),2,2,C[3],L)}
+  for(let k=0;k<65;k++){const a=k*2.4+t*.16,r=12+35*rnd();line(450,270,450+r*cos(a),270+r*sin(a),pickInk("雄しべ",C[2]),1.5);oval(450+r*cos(a),270+r*sin(a),2,2,pickInk("花粉袋",C[3]),L)}
   break;
  case 6:
-  rect(0,0,900,540,C[0]);glow(467+124*sin(t*.39),258,689,C[3],1);
+  rect(0,0,900,540,pickInk("障子",C[0]));glow(467+124*sin(t*.39),258,689,pickInk("透過光",C[3]),1);
   for(let j=0;j<n;j++){
    const x=900*rnd(),y=520*rnd(),side=x<470?-1:1;
-   g.beginPath();g.moveTo(450+side*500,532);g.quadraticCurveTo(x+side*165,y+51,x,y);pen(bg,6,.66);
+   g.beginPath();g.moveTo(450+side*500,532);g.quadraticCurveTo(x+side*165,y+51,x,y);pen(pickInk("枝",bg),6,.66);
    for(let k=0;k<13;k++){
     const a=k*.49+.27*sin(t*2+j+k*.25),r=24+61*rnd();
-    oval(x+r*cos(a),y+r*sin(a),14+24*rnd(),7,bg,.72,a);
+    oval(x+r*cos(a),y+r*sin(a),14+24*rnd(),7,pickInk("葉",bg),.72,a);
    }
   }
-  for(let x=0;x<=900;x+=90)rect(x-4,0,8,540,bg);
-  for(let y=0;y<=540;y+=90)rect(0,y-4,900,8,bg);
-  rect(438,0,24,540,bg);break;
+  for(let x=0;x<=900;x+=90)rect(x-4,0,8,540,pickInk("桟",bg));
+  for(let y=0;y<=540;y+=90)rect(0,y-4,900,8,pickInk("桟",bg));
+  rect(438,0,24,540,pickInk("桟",bg));break;
  case 7:{
-  sky(322);moon(610,111,65);hills(246);rect(0,321,900,219,ink(.15));
+  sky(322);moon(610,111,65);hills(246);rect(0,321,900,219,pickInk("水面",ink(.15)));
   for(const side of [1,-1]){
    g.save();g.translate(0,321);g.scale(1,side);
    const arch=x=>-145*sqrt(max(0,1-((x-450)/319)**2));
    for(let i=0;i<=638;i++){
     const x=131+i,y=arch(x),d=side===1?0:n*sin(t*3+y*.42);
-    line(x+d,y,x+d,y-21,side===1?bg:C[0],2);
-    if(i%29===0)line(x+d,y-21,x+d,y-52,C[1],4);
-    line(x+d,y-52,x+d,y-56,C[2],2,L*.8);
+    line(x+d,y,x+d,y-21,pickInk("橋と映り込み",side===1?bg:C[0]),2);
+    if(i%29===0)line(x+d,y-21,x+d,y-52,pickInk("橋と映り込み",C[1]),4);
+    line(x+d,y-52,x+d,y-56,pickInk("橋と映り込み",C[2]),2,L*.8);
    }
    g.restore();
   }
-  rect(0,321,900,219,C[1],.24);
+  rect(0,321,900,219,pickInk("水面",C[1]),.24);
   for(let i=0;i<205;i++){
-   const x=900*rnd()+n*cos(t*2+i),y=322+215*rnd();line(x,y,x+43*rnd(),y,C[2],1.3,.32*L);
+   const x=900*rnd()+n*cos(t*2+i),y=322+215*rnd();line(x,y,x+43*rnd(),y,pickInk("さざ波",C[2]),1.3,.32*L);
   }break;
  }
  case 8:
@@ -168,23 +168,23 @@ function gardenFrame(id,{ctx:g,frame,seed,values:[n,speed,light],art:R,palette:C
    const x=900*rnd(),h=125+355*rnd(),p=t*1.6-x*.009;
    for(let k=0;k<36;k++){
     const u=k/36,w=3+13*(1-u);
-    oval(x+39*u*sin(p+u)+w*cos(k*2.4),h*u,w,w*.73,ink(.22+.58*rnd()),.9,k);
+    oval(x+39*u*sin(p+u)+w*cos(k*2.4),h*u,w,w*.73,pickInk("藤",ink(.22+.58*rnd())),.9,k);
    }
   }break;
  case 9:{
-  sky();oval(450,406,338,109,bg);oval(450,369,338,111,ink(.37));oval(450,369,286,87,ink(.12));
-  line(0,43,404,151,C[0],71);line(0,28,404,136,C[1],15);oval(404,151,21,37,C[2]);oval(404,151,15,29,bg);
+  sky();oval(450,406,338,109,pickInk("鉢",bg));oval(450,369,338,111,pickInk("鉢",ink(.37)));oval(450,369,286,87,pickInk("水面",ink(.12)));
+  line(0,43,404,151,pickInk("竹筒",C[0]),71);line(0,28,404,136,pickInk("竹筒",C[1]),15);oval(404,151,21,37,pickInk("竹筒",C[2]));oval(404,151,15,29,pickInk("竹筒",bg));
   const p=frac(t*1.37);
-  oval(409,166+197*p*p,6,9,C[3],L);
+  oval(409,166+197*p*p,6,9,pickInk("しずく",C[3]),L);
   for(let j=0;j<n;j++){
-   const u=(p+j)/n;g.beginPath();g.ellipse(409,368,236*u,68*u,0,0,T);pen(C[2],2.7,(1-u)*L);
+   const u=(p+j)/n;g.beginPath();g.ellipse(409,368,236*u,68*u,0,0,T);pen(pickInk("波紋",C[2]),2.7,(1-u)*L);
   }break;
  }
  case 10:
   sky();moon(450,250,113);
   for(let j=0;j<22;j++){
    const a=T*j/22,x=450+270*cos(a),y=270+178*sin(a);
-   line(450+624*cos(a),270+624*sin(a),x,y,bg,9);
+   line(450+624*cos(a),270+624*sin(a),x,y,pickInk("枝",bg),9);
    for(let k=0;k<n;k++){
     const X=x+226*rnd()-113,Y=y+190*rnd()-95,r=15+36*rnd(),p=rnd()*T+.35*sin(t+j+k);
     const pts=[[X,Y]];
@@ -192,19 +192,19 @@ function gardenFrame(id,{ctx:g,frame,seed,values:[n,speed,light],art:R,palette:C
      const b=p+(i-7)*.33,h=r*(i%2?1:.34)*(1-.051*abs(i-7));
      pts.push([X+h*cos(b),Y+h*sin(b)]);
     }
-    poly(pts,ink(.14+.69*rnd()),.92);line(X,Y,X+r*cos(p),Y+r*sin(p),C[3],.9,.54*L);
+    poly(pts,pickInk("紅葉",ink(.14+.69*rnd())),.92);line(X,Y,X+r*cos(p),Y+r*sin(p),pickInk("葉脈",C[3]),.9,.54*L);
    }
   }break;
  case 11:{
-  sky(161);hills(70);rect(0,173,900,367,bg);
+  sky(161);hills(70);rect(0,173,900,367,pickInk("水路",bg));
   const lamps=Array.from({length:n},()=>[frac(rnd()+t*.095),rnd()-.5,rnd()*T]).sort((a,b)=>a[0]-b[0]);
   for(const [u,d,p] of lamps){
    const y=179+395*u*u,x=450+d*(256+648*u)+34*sin(p+t),s=.19+u*u,b=.75+.19*cos(t*3+p);
    g.save();g.translate(x,y);g.scale(s,s);
    for(let j=0;j<19;j++){
-    const X=11*sin(j*2+t*3+p);line(X-23,j*6,X+23,j*6,C[2],4,(1-j/19)*b*L);
+    const X=11*sin(j*2+t*3+p);line(X-23,j*6,X+23,j*6,pickInk("反射",C[2]),4,(1-j/19)*b*L);
    }
-   rect(-32,-53,64,52,C[1]);rect(-28,-49,56,44,C[3],b*L);line(-37,0,37,0,C[0],6);glow(0,-26,76,C[2],b);g.restore();
+   rect(-32,-53,64,52,pickInk("灯籠",C[1]));rect(-28,-49,56,44,pickInk("灯火",C[3]),b*L);line(-37,0,37,0,pickInk("灯籠",C[0]),6);glow(0,-26,76,pickInk("灯火",C[2]),b);g.restore();
   }break;
  }
  }

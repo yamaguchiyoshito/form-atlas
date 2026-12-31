@@ -22,7 +22,7 @@ export const study_mineral={
   }))
 };
 
-function mineralFrame(id,{ctx:g,frame,seed,values:[v,speed,light],palette:C,d3}){
+function mineralFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[v,speed,light],palette:C,d3}){
   const {PI,sin,cos,min,max,abs,pow}=Math,T=2*PI,t=frame*speed/3800,L=light/100;
   let z=seed;
   const rand=()=> (z=Math.imul(z,1664525)+1013904223>>>0)/4294967296;
@@ -46,9 +46,9 @@ function mineralFrame(id,{ctx:g,frame,seed,values:[v,speed,light],palette:C,d3})
   }
   function glint(x,y,r){
     if(r<1)return;
-    glow(x,y,r*1.6,C[3],.79);
-    line([x-r,y],[x+r,y],C[3],1,.8);
-    line([x,y-1.6*r],[x,y+1.6*r],C[3],1,.88);
+    glow(x,y,r*1.6,pickInk("閃光",C[3]),.79);
+    line([x-r,y],[x+r,y],pickInk("閃光",C[3]),1,.8);
+    line([x,y-1.6*r],[x,y+1.6*r],pickInk("閃光",C[3]),1,.88);
   }
   function local(x,y,a,draw){
     g.save();g.translate(x,y);g.rotate(a);draw();g.restore();
@@ -61,15 +61,15 @@ function mineralFrame(id,{ctx:g,frame,seed,values:[v,speed,light],palette:C,d3})
         const u=top[j],q=top[j+1],f=.48+.25*sin(b+j*2.7+t);
         const grad=g.createLinearGradient(0,-s,0,0);
         grad.addColorStop(0,tone(f));grad.addColorStop(.76,tone(f*.47));grad.addColorStop(1,ink);
-        face([u,q,[q[0],0],[u[0],0]],grad,.94);
-        face([tip,u,q],tone(.89-f*.7+.21*sin(t+b+j)),.96);
-        line(u,[u[0],-s*.12],C[2],.9,.35);
-        line(u,tip,C[3],.9,.54);
+        face([u,q,[q[0],0],[u[0],0]],pickInk("側面",grad),.94);
+        face([tip,u,q],pickInk("先端",tone(.89-f*.7+.21*sin(t+b+j))),.96);
+        line(u,[u[0],-s*.12],pickInk("稜線",C[2]),.9,.35);
+        line(u,tip,pickInk("稜線",C[3]),.9,.54);
       }
       glint(...tip,18*pow(max(0,cos(t*1.6+b)),12));
     });
   }
-  g.save();g.fillStyle=ink;g.fillRect(0,0,900,540);g.translate(450,270);
+  g.save();g.fillStyle=pickInk("地色",ink);g.fillRect(0,0,900,540);g.translate(450,270);
   glow(0,0,480,C[0],.44);
   for(let i=0;i<132;i++){
     g.fillStyle=C[2];g.globalAlpha=.14+.12*cos(i+t);
@@ -93,7 +93,7 @@ function mineralFrame(id,{ctx:g,frame,seed,values:[v,speed,light],palette:C,d3})
         face(ring(168,a=>{
           const r=u*(267+32*sin(3*a+b)+19*cos(7*a+u*3)+9*cos(13*a)+5*sin(21*a+u*7));
           return [r*cos(a)*1.24+29*cos(u*4),r*sin(a)*.78];
-        }),tone(.46+.21*sin(39*u-t*1.6)+.13*cos(i*2.1)+.09*sin(u*97-t)));
+        }),pickInk("縞",tone(.46+.21*sin(39*u-t*1.6)+.13*cos(i*2.1)+.09*sin(u*97-t))));
       }break;
     }
     case 2:
@@ -105,10 +105,10 @@ function mineralFrame(id,{ctx:g,frame,seed,values:[v,speed,light],palette:C,d3})
           const top=pts.map(([x,y])=>[x+k,y-68*j/v]);
           for(let i=0;i<4;i++){
             const q=(i+1)%4;
-            face([pts[i],pts[q],top[q],top[i]],tone(.32+.17*sin(i+j*.52+t)));
+            face([pts[i],pts[q],top[q],top[i]],pickInk("階段面",tone(.32+.17*sin(i+j*.52+t))));
           }
-          face(top,tone(.55+.29*cos(j*.55+t*1.8)),1,C[2]);
-          face(top.map(([x,y])=>[x*.968,y*.968]),tone(.19+.12*sin(t+j)));
+          face(top,pickInk("階段面",tone(.55+.29*cos(j*.55+t*1.8))),1,pickInk("稜線",C[2]));
+          face(top.map(([x,y])=>[x*.968,y*.968]),pickInk("階段面",tone(.19+.12*sin(t+j))));
         }
       });break;
     case 3:{
@@ -117,9 +117,9 @@ function mineralFrame(id,{ctx:g,frame,seed,values:[v,speed,light],palette:C,d3})
         const x=(i-j)*w,y=(i+j-v+1)*h+64,b=sin(i*.64+j*.79-t*1.9);
         const H=49+39*b+rand()*43;
         const A=[x-w,y-H],B=[x,y-H+h],D=[x+w,y-H];
-        face([A,B,[x,y+h],[x-w,y]],tone(.19+.1*b),1,ink);
-        face([B,D,[x+w,y],[x,y+h]],tone(.42+.14*b),1,ink);
-        face([A,B,D,[x,y-H-h]],tone(.65+.22*cos(t*2+i-j)),1,ink);
+        face([A,B,[x,y+h],[x-w,y]],pickInk("前面",tone(.19+.1*b)),1,pickInk("稜線",ink));
+        face([B,D,[x+w,y],[x,y+h]],pickInk("側面",tone(.42+.14*b)),1,pickInk("稜線",ink));
+        face([A,B,D,[x,y-H-h]],pickInk("上面",tone(.65+.22*cos(t*2+i-j))),1,pickInk("稜線",ink));
       }break;
     }
     case 4:
@@ -132,30 +132,30 @@ function mineralFrame(id,{ctx:g,frame,seed,values:[v,speed,light],palette:C,d3})
       const R=213;
       const h=g.createRadialGradient(26,62,8,0,0,R);
       h.addColorStop(0,tone(.48));h.addColorStop(.77,tone(.22));h.addColorStop(.95,tone(.08));h.addColorStop(1,tone(.5));
-      face(ring(150,a=>polar(a,R)),h);g.clip();
+      face(ring(150,a=>polar(a,R)),pickInk("結晶",h));g.clip();
       if(id===5){
         for(let i=0;i<v;i++){
           const b=rand()*PI,x=rand()*396-198+32*sin(t)*cos(i),y=rand()*390-195;
           const dx=290*cos(b),dy=290*sin(b);
-          line([x-dx,y-dy],[x+dx,y+dy],tone(.59+.34*sin(i+t)),.6+rand()*2,.73);
+          line([x-dx,y-dy],[x+dx,y+dy],pickInk("針",tone(.59+.34*sin(i+t))),.6+rand()*2,.73);
         }
       }else{
         const x=83*sin(t),y=56*cos(t*1.3);
         for(let j=0;j<3;j++)local(x,y,j*PI/3+.13*sin(t),()=>{
           const beam=g.createLinearGradient(0,-v,0,v);
           beam.addColorStop(0,C[3]+'00');beam.addColorStop(.5,C[3]);beam.addColorStop(1,C[3]+'00');
-          g.globalAlpha=min(1,.66*L);g.fillStyle=beam;g.fillRect(-360,-v,720,2*v);
-          line([-330,0],[330,0],C[3],1.7,.9);
+          g.globalAlpha=min(1,.66*L);g.fillStyle=pickInk("石",beam);g.fillRect(-360,-v,720,2*v);
+          line([-330,0],[330,0],pickInk("星の筋",C[3]),1.7,.9);
         });
-        glow(x,y,73,C[3]);glint(x,y,22);
+        glow(x,y,73,pickInk("反射",C[3]));glint(x,y,22);
       }
       glow(-58+25*sin(t),-121,105,C[2],.7);
-      line([-96,-132],[-49,-146],C[3],5,.68);break;
+      line([-96,-132],[-49,-146],pickInk("針",C[3]),5,.68);break;
     }
     case 6:{
       function grow(x,y,a,len,depth,p){
         const u=min(1,max(0,p)),X=x+cos(a)*len*u,Y=y+sin(a)*len*u;
-        if(u>0)line([x,y],[X,Y],tone(.9-.12*depth),.7+depth*.61);
+        if(u>0)line([x,y],[X,Y],pickInk("結晶の枝",tone(.9-.12*depth)),.7+depth*.61);
         if(depth>0)for(let i=1;i<=3;i++)for(const side of [-1,1]){
           const f=.22*i;
           grow(x+len*f*cos(a),y+len*f*sin(a),a+side*(.77+.19*rand()),len*(.32+rand()*.13),depth-1,(p-f)*1.33);
@@ -163,11 +163,11 @@ function mineralFrame(id,{ctx:g,frame,seed,values:[v,speed,light],palette:C,d3})
       }
       const p=1.23+.7*sin(t*.86);
       for(let k=0;k<6;k++)grow(0,0,T*k/6,211,v-1,p);
-      glow(0,0,96,C[2],.53);break;
+      glow(0,0,96,pickInk("結晶の先",C[2]),.53);break;
     }
     case 7:case 10:{
       const opal=id===7;
-      if(opal){face(ring(120,a=>polar(a,313,.7)),ink);g.clip()}
+      if(opal){face(ring(120,a=>polar(a,313,.7)),pickInk("結晶",ink));g.clip()}
       const points=Array.from({length:v},(_,i)=>[
         (rand()-.5)*(opal?657:900)+(opal?0:31*sin(i+t)),
         (rand()-.5)*(opal?463:540)+(opal?0:34*cos(i*2+t))
@@ -177,22 +177,22 @@ function mineralFrame(id,{ctx:g,frame,seed,values:[v,speed,light],palette:C,d3})
         const [x,y]=points[i],cell=cells.cellPolygon(i);
         if(!cell)continue;
         const b=cos(t*1.6+x*.027+y*.014+rand()*2);
-        face(cell,tone(.38+.27*b+rand()*.19),1,opal?null:ink);
+        face(cell,pickInk("結晶",tone(.38+.27*b+rand()*.19)),1,pickInk("粒界",opal?null:ink));
         if(!opal){
-          for(let j=1;j<cell.length;j++)face([[x,y],cell[j-1],cell[j]],j%2?C[3]:ink,.14);
+          for(let j=1;j<cell.length;j++)face([[x,y],cell[j-1],cell[j]],pickInk("結晶粒",j%2?C[3]:ink),.14);
           glint(x,y,8*pow(max(0,b),18));
         }
       }
-      if(opal)glow(138*sin(t),-95,161,C[3],.69);
+      if(opal)glow(138*sin(t),-95,161,pickInk("結晶の先",C[3]),.69);
       break;
     }
     case 8:{
       const outer=ring(v,a=>polar(a+t*.23,224)),inner=ring(v,a=>polar(a+t*.23+PI/v,118));
       for(let i=0;i<v;i++){
         const j=(i+1)%v,b=T*i/v*3+t;
-        face([outer[i],outer[j],inner[i]],tone(.58+.31*cos(b)),1,C[1]);
-        face([inner[i],inner[j],outer[j]],tone(.48+.23*sin(b*2)),1,C[0]);
-        face([inner[i],inner[j],[0,0]],tone(.41+.22*cos(i*2+t)),1,C[1]);
+        face([outer[i],outer[j],inner[i]],pickInk("中心面",tone(.58+.31*cos(b))),1,pickInk("縁",C[1]));
+        face([inner[i],inner[j],outer[j]],pickInk("ファセット",tone(.48+.23*sin(b*2))),1,pickInk("縁",C[0]));
+        face([inner[i],inner[j],[0,0]],pickInk("ファセット",tone(.41+.22*cos(i*2+t))),1,pickInk("縁",C[1]));
         glint(...outer[i],22*pow(max(0,cos(b)),18));
       }break;
     }
@@ -203,8 +203,8 @@ function mineralFrame(id,{ctx:g,frame,seed,values:[v,speed,light],palette:C,d3})
           const [x,y]=polar(a+u*.68,236,.39);
           return [x+119*b,y+131-259*u+x*.18*b];
         });
-        face(points,tone(.42+.31*cos(t+u*4)),.38,C[2]);
-        line(points[0],points[1],C[3],1.6,.69);
+        face(points,pickInk("薄片",tone(.42+.31*cos(t+u*4))),.38,pickInk("境界",C[2]));
+        line(points[0],points[1],pickInk("反射",C[3]),1.6,.69);
       }break;
   }
   g.restore();

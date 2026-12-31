@@ -21,7 +21,7 @@ export const study_insects={
   draw:scene=>insectFrame(id,scene)
  }))
 };
-function insectFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3}){
+function insectFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[n,speed,zoom],palette:C,d3}){
  const {PI,sin,cos,exp,abs,min,max,sqrt,atan2,floor}=Math,T=2*PI,t=frame*speed/4000+seed*.093;
  const [a,b,c,d]=C,ink='#080c17',cream='#fff5d8',frac=x=>x-floor(x);
  const ramp=d3.interpolateRgbBasis([ink,...C,cream]);
@@ -38,20 +38,20 @@ function insectFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3}){
  function at(x,y,p,fn){g.save();g.translate(x,y);g.rotate(p);fn();g.restore()}
  function pair(fn){for(const s of [-1,1]){g.save();g.scale(s,1);fn(s);g.restore()}}
  function head(y,r){
-  oval(0,y,r,r*.82,ink);pair(()=>{oval(.73*r,y-.25*r,.3*r,.37*r,c);oval(.8*r,y-.35*r,.11*r,.11*r,cream)})
+  oval(0,y,r,r*.82,pickInk("頭",ink));pair(()=>{oval(.73*r,y-.25*r,.3*r,.37*r,pickInk("目",c));oval(.8*r,y-.35*r,.11*r,.11*r,pickInk("光点",cream))})
  }
  function antenna(y,r){
-  pair(()=>{const x=r*(.66+.1*sin(t*2));g.beginPath();g.moveTo(4,y);g.quadraticCurveTo(x*.4,y-r,x,y-r);pen(c,2);oval(x,y-r,4,6,d)})
+  pair(()=>{const x=r*(.66+.1*sin(t*2));g.beginPath();g.moveTo(4,y);g.quadraticCurveTo(x*.4,y-r,x,y-r);pen(pickInk("触角",c),2);oval(x,y-r,4,6,pickInk("触角",d))})
  }
  function legs(y,w){
   pair(()=>{for(let i=-1;i<=1;i++){
    const q=i*64+y;
-   line(12,q,w*.8,q+i*42,b,9);line(w*.8,q+i*42,w,q+i*79+8*sin(t+i),c,4)
+   line(12,q,w*.8,q+i*42,pickInk("脚",b),9);line(w*.8,q+i*42,w,q+i*79+8*sin(t+i),pickInk("脚",c),4)
   }})
  }
  g.save();g.translate(450,270);g.scale(zoom/100,zoom/100);
  const bg=g.createRadialGradient(0,0,0,0,0,512);bg.addColorStop(0,color(.23));bg.addColorStop(1,ink);
- g.fillStyle=bg;g.fillRect(-840,-510,1680,1020);g.lineJoin='round';g.lineCap='round';
+ g.fillStyle=pickInk("背景",bg);g.fillRect(-840,-510,1680,1020);g.lineJoin='round';g.lineCap='round';
  switch(id){
  case 0:case 11:{
   const moth=id===11,open=.75+.23*cos(1.6*t);
@@ -65,21 +65,21 @@ function insectFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3}){
      return [r*cos(p)*1.14,r*sin(p)*.85+(hind?12:-12)]
     }
     const tip=(u,f)=>edge(u).map(x=>x*f);
-    path(180,edge);g.lineTo(0,0);g.closePath();paint(moth?b:ink);pen(c,2);
+    path(180,edge);g.lineTo(0,0);g.closePath();paint(pickInk("翅",moth?b:ink));pen(pickInk("翅の縁",c),2);
     for(let j=0;j<12;j++){
      const u=j/12;
      path(16,v=>tip(u+.006+.071*v,.79));path(16,v=>tip(u+.077-.071*v,.14),false);
-     paint(moth?color(.4+.14*sin(j+t)):color(.68+.2*sin(j*.55+t)),.93);
-     oval(...tip(u+.042,.9),hind?6:9,4,j%3?d:c,1,atan2(...edge(u).reverse())+PI/2)
+     paint(pickInk("翅",moth?color(.4+.14*sin(j+t)):color(.68+.2*sin(j*.55+t))),.93);
+     oval(...tip(u+.042,.9),hind?6:9,4,pickInk("模様",j%3?d:c),1,atan2(...edge(u).reverse())+PI/2)
     }
     if(moth){
      const x=hind?131:238,y=hind?91:-118,r=n*(hind?.79:1);
-     for(const [f,k] of [[1,d],[.88,a],[.74,c],[.56,ink]])oval(x,y,r*f,r*f,k);
-     oval(x-3,y,r*.35,r*.24,cream);oval(x+3,y-r*.12,r*.31,r*.19,ink)
+     for(const [f,k] of [[1,d],[.88,a],[.74,c],[.56,ink]])oval(x,y,r*f,r*f,pickInk("模様",k));
+     oval(x-3,y,r*.35,r*.24,pickInk("模様",cream));oval(x+3,y-r*.12,r*.31,r*.19,pickInk("模様",ink))
     }
    }
   });
-  antenna(-65,98);oval(0,36,15,109,a);oval(0,-24,22,50,c);head(-72,19);break}
+  antenna(-65,98);oval(0,36,15,109,pickInk("胴",a));oval(0,-24,22,50,pickInk("胴",c));head(-72,19);break}
  case 1:case 10:{
   const lace=id===10;
   if(lace){g.translate(0,-20);g.rotate(-.96);g.scale(.90,.90)}
@@ -89,34 +89,34 @@ function insectFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3}){
     const angle=lace?(rear?1.35:.95)+.16*sin(phase):(rear?.36:-.25)+.17*sin(phase);
     at(6,rear?-26:-61,angle,()=>{
      const point=(u,v)=>[L*u,(v-.5)*(lace?151:83)*sqrt(max(0,sin(PI*u)))+21*sin(PI*u)];
-     path(80,u=>point(u,0));path(80,u=>point(1-u,1),false);paint(rear?b:c,.25);pen(d,2);
-     for(let k=1;k<6;k++){path(50,u=>point(u,k/6));pen(c,1.5,.8)}
+     path(80,u=>point(u,0));path(80,u=>point(1-u,1),false);paint(pickInk("薄翅",rear?b:c),.25);pen(pickInk("翅脈",d),2);
+     for(let k=1;k<6;k++){path(50,u=>point(u,k/6));pen(pickInk("翅脈",c),1.5,.8)}
      const m=lace?n:12;
      for(let j=1;j<=m;j++)for(let k=0;k<6;k++){
       const u=(j+.37*(k%2))/(m+1);
-      line(...point(u,k/6),...point(u+.24/(m+1),(k+1)/6),d,1.2,.57+.4*cos(8*u-t*2))
+      line(...point(u,k/6),...point(u+.24/(m+1),(k+1)/6),pickInk("翅脈",d),1.2,.57+.4*cos(8*u-t*2))
      }
     })
    }
   });
-  for(let j=0;j<12;j++)oval(0,7+18*j,14-.68*j,13,j%2?b:c);
-  oval(0,-46,28,58,b);head(-111,34);
+  for(let j=0;j<12;j++)oval(0,7+18*j,14-.68*j,13,pickInk("胴",j%2?b:c));
+  oval(0,-46,28,58,pickInk("胴",b));head(-111,34);
   if(lace)antenna(-123,122);break}
  case 2:{
   const f=.5+.5*cos(t*1.75);
   legs(27,171);head(-136,55);antenna(-142,67);
-  oval(0,33,132,170,ink);oval(0,-79,108,58,a);
+  oval(0,33,132,170,pickInk("胴",ink));oval(0,-79,108,58,pickInk("胴",a));
   pair(()=>{
    at(0,-87,-1.04*f,()=>{
-    oval(39,148,60,154,c,.43);
-    for(let j=1;j<7;j++)line(4,0,12*j,260-14*cos(j),d,1,.65)
+    oval(39,148,60,154,pickInk("後ろ翅",c),.43);
+    for(let j=1;j<7;j++)line(4,0,12*j,260-14*cos(j),pickInk("翅脈",d),1,.65)
    });
    at(0,-87,-.73*f,()=>{
-    path(80,u=>[145*sin(PI*u),140-145*cos(PI*u)]);g.closePath();paint(b);pen(d,2);
+    path(80,u=>[145*sin(PI*u),140-145*cos(PI*u)]);g.closePath();paint(pickInk("鞘翅",b));pen(pickInk("鞘翅",d),2);
     for(let j=0;j<n;j++){
-     const p=2.4*j,r=52*sqrt(j/n);oval(64+r*cos(p),136+1.76*r*sin(p),n>5?15:22,n>5?16:23,ink)
+     const p=2.4*j,r=52*sqrt(j/n);oval(64+r*cos(p),136+1.76*r*sin(p),n>5?15:22,n>5?16:23,pickInk("斑点",ink))
     }
-    oval(95,75,10,34,cream,.42,.48)
+    oval(95,75,10,34,pickInk("光沢",cream),.42,.48)
    })
   });break}
  case 3:{
@@ -124,35 +124,35 @@ function insectFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3}){
   pair(()=>{
    for(let i=0;i<110;i++){
     const u=i/110,h=178*sqrt(1-u*u),x=2+i;
-    line(x,31-h,x,31+h,color(.57+.39*sin(n*PI*u**1.6+t*1.7)),2)
+    line(x,31-h,x,31+h,pickInk("鞘翅",color(.57+.39*sin(n*PI*u**1.6+t*1.7))),2)
    }
-   oval(47,0,10,113,cream,.21);oval(80,9,3,88,d,.6)
+   oval(47,0,10,113,pickInk("光沢",cream),.21);oval(80,9,3,88,pickInk("光沢",d),.6)
   });
-  oval(0,-119,88,48,b);oval(0,-127,63,19,c,.55);break}
+  oval(0,-119,88,48,pickInk("胸部",b));oval(0,-127,63,19,pickInk("胸部",c),.55);break}
  case 4:{
   for(let i=-5;i<=5;i++)for(let j=-3;j<=3;j++){
-   const x=81*i,y=93.53*(j+.5*(i%2));path(6,u=>[x+51*cos(T*u),y+51*sin(T*u)]);pen(b,2,.3)
+   const x=81*i,y=93.53*(j+.5*(i%2));path(6,u=>[x+51*cos(T*u),y+51*sin(T*u)]);pen(pickInk("巣の壁",b),2,.3)
   }
   at(0,0,n*PI/180,()=>{
    const point=p=>[177*sin(p),91*sin(2*p)];
-   path(180,u=>point(u*T));pen(d,2,.67);
+   path(180,u=>point(u*T));pen(pickInk("飛跡",d),2,.67);
    at(...point(t),PI/2+atan2(182*cos(2*t),177*cos(t)),()=>{
-    at(0,0,.36*sin(t*24)*exp(-12*sin(t)**2),()=>{oval(0,16,21,36,d);
-    for(let i=0;i<3;i++)line(-17,4+12*i,17,4+12*i,ink,7)});
-    pair(()=>oval(30,10,18,39,c,.77,-.87+.19*sin(17*t)));head(-24,17)
+    at(0,0,.36*sin(t*24)*exp(-12*sin(t)**2),()=>{oval(0,16,21,36,pickInk("胴",d));
+    for(let i=0;i<3;i++)line(-17,4+12*i,17,4+12*i,pickInk("縞",ink),7)});
+    pair(()=>oval(30,10,18,39,pickInk("翅",c),.77,-.87+.19*sin(17*t)));head(-24,17)
    })
   });break}
  case 5:{
   head(147,89);
   pair(()=>{
    const point=u=>[26+296*u,125-290*sin(1.56*u)+41*sin(2*t+4*u)*u];
-   path(90,point);pen(c,5);
+   path(90,point);pen(pickInk("触角の軸",c),5);
    for(let j=1;j<=n;j++){
     const u=j/(n+1),[x,y]=point(u),[X,Y]=point(u+.005),p=atan2(Y-y,X-x);
     at(x,y,p,()=>{
      for(const s of [-1,1]){
       const h=s*91*sin(PI*u)**.65;
-      g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(8,h*.65,40*sin(PI*u),h);pen(s===1?d:b,2.5)
+      g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(8,h*.65,40*sin(PI*u),h);pen(pickInk("触角の枝",s===1?d:b),2.5)
      }
     })
    }
@@ -164,26 +164,26 @@ function insectFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3}){
    if((x/370)**2+(y/228)**2>1)continue;
    const q=exp(-((x-193*sin(t))**2+(y-92*cos(t))**2)/8300);
    const l=.57+.32*cos(x*.012+y*.007+t);
-   path(6,u=>[x+.94*n*sin(T*u),y+.94*n*cos(T*u)]);paint(color(l*(1-q)));pen(a,1);
-   oval(x-n*.24,y-n*.33,n*.27,n*.13,cream,.6*(1-q),-.4)
+   path(6,u=>[x+.94*n*sin(T*u),y+.94*n*cos(T*u)]);paint(pickInk("個眼",color(l*(1-q))));pen(pickInk("輪郭",a),1);
+   oval(x-n*.24,y-n*.33,n*.27,n*.13,pickInk("反射",cream),.6*(1-q),-.4)
   }break}
  case 7:{
   legs(86,166);
-  oval(0,107,100,130,b);line(0,17,0,237,ink,5);
+  oval(0,107,100,130,pickInk("胴",b));line(0,17,0,237,pickInk("胴の線",ink),5);
   pair(()=>{
    const f=.5+.5*sin(t*1.65);
    at(55,-68,.44*f,()=>{
     const jaw=u=>[57*sin(PI*u)-36*u,-161*u];
-    path(50,jaw);pen(c,18);path(50,u=>jaw(.65*u));pen(b,30);
+    path(50,jaw);pen(pickInk("大あご",c),18);path(50,u=>jaw(.65*u));pen(pickInk("大あご",b),30);
     for(let j=0;j<n;j++){
      const [x,y]=jaw(.18+.68*j/n);
-     shape([[x,y-8],[x-26-9*cos(j),y-19],[x,y+8]],c)
+     shape([[x,y-8],[x-26-9*cos(j),y-19],[x,y+8]],pickInk("大あご",c))
     }
    });
-   line(58,-12,134,-56,c,5);line(134,-56,156,-35,c,5);
-   oval(47,119,23,82,c,.37)
+   line(58,-12,134,-56,pickInk("触角",c),5);line(134,-56,156,-35,pickInk("触角",c),5);
+   oval(47,119,23,82,pickInk("光沢",c),.37)
   });
-  oval(0,26,108,53,a);head(-37,82);break}
+  oval(0,26,108,53,pickInk("胴",a));head(-37,82);break}
  case 8:{
   const pos=p=>[144*sin(p*.39),38*cos(.71*p)];
   const foot=(p,i)=>[i===-1?89:186+32*sin(3*p),i*122+50*cos(3*p+i)];
@@ -193,17 +193,17 @@ function insectFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3}){
     at(...pos(p),0,()=>pair(()=>{
      for(const i of [0,1]){
       const [x,y]=foot(p,i);
-      g.beginPath();g.ellipse(x,y,5+55*age,2+27*age,0,0,T);pen(c,2,.77*(1-age*100/n))
+      g.beginPath();g.ellipse(x,y,5+55*age,2+27*age,0,0,T);pen(pickInk("水紋",c),2,.77*(1-age*100/n))
      }
     }))
    }
    at(...pos(t),0,()=>{
     pair(()=>{for(const i of [-1,0,1]){
      const [x,y]=foot(t,i);
-     line(0,i*37,x*.54,y*.45-38,d,4);line(x*.54,y*.45-38,x,y,c,2);
-     oval(x,y,14,4,d,.55)
+     line(0,i*37,x*.54,y*.45-38,pickInk("脚",d),4);line(x*.54,y*.45-38,x,y,pickInk("脚",c),2);
+     oval(x,y,14,4,pickInk("足先",d),.55)
     }});
-    oval(0,8,16,95,b);head(-80,19);antenna(-87,34)
+    oval(0,8,16,95,pickInk("胴",b));head(-80,19);antenna(-87,34)
    })
   });break}
  case 9:{
@@ -214,8 +214,8 @@ function insectFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3}){
     at(x,y,.19*sin(p),()=>{
      g.beginPath();g.moveTo(0,-h);g.quadraticCurveTo(-n*.62,-.52*h,-n*.49,0);
      path(30,u=>[(u-.5)*.98*n,h*(.09*sin(PI*u)+.029*cos(10*PI*u))],false);
-     g.quadraticCurveTo(n*.62,-h*.52,0,-h);paint(color(.54+.36*sin(p)));pen(ink,1.2);
-     for(let k=-3;k<=3;k++)line(k*n*.065,-h*.55,k*n*.118,0,d,1,.42)
+     g.quadraticCurveTo(n*.62,-h*.52,0,-h);paint(pickInk("鱗粉",color(.54+.36*sin(p))));pen(pickInk("輪郭",ink),1.2);
+     for(let k=-3;k<=3;k++)line(k*n*.065,-h*.55,k*n*.118,0,pickInk("筋",d),1,.42)
     })
    }
   }break}

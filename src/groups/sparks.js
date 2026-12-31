@@ -21,7 +21,7 @@ export const study_sparks={
   draw:scene=>sparksFrame(id,scene)
  }))
 };
-function sparksFrame(id,{ctx:g,frame,seed,values:[n,speed,trail],palette:C,d3}){
+function sparksFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[n,speed,trail],palette:C,d3}){
  const {PI,cos,sin,min,max,sqrt,abs,exp,floor}=Math,T=PI*2;
  const frac=x=>x-floor(x),clip=x=>max(0,min(1,x)),ease=x=>1-(1-clip(x))**2;
  let z=seed;
@@ -53,20 +53,20 @@ function sparksFrame(id,{ctx:g,frame,seed,values:[n,speed,trail],palette:C,d3}){
   for(let i=0;i<count;i++){
    const p=T*i/count+phase,rho=r*(.55+.45*rnd()),c=ink(color+.25*rnd());
    const pos=q=>[x+rho*cos(p)*ease(q),y+rho*sin(p)*ease(q)+.46*r*q*q];
-   spark(pos,u,c,.33,2.05,a);
+   spark(pos,u,pickInk("火花",c),.33,2.05,a);
    if(reflect){
     const [X,Y]=pos(u),v=371+(371-Y)*.46;
     for(let k=0;k<3;k++){
      const dx=12*sin(v*1.3+t*4+k)+5*cos(v*5-t);
-     line(X+dx-5,v+k,X+dx+6,v+k,c,1.4,a*.46);
+     line(X+dx-5,v+k,X+dx+6,v+k,pickInk("反射",c),1.4,a*.46);
     }
    }
   }
-  glow(x,y,7,C[3],exp(-u*16));
+  glow(x,y,7,pickInk("中心光",C[3]),exp(-u*16));
   z=saved;
  }
- g.save();g.lineCap='round';g.fillStyle=bg;g.fillRect(0,0,900,540);
- for(let k=0;k<150;k++)dot(900*rnd(),540*rnd(),rnd()+.25,C[2],.12+.12*rnd());
+ g.save();g.lineCap='round';g.fillStyle=pickInk("夜空",bg);g.fillRect(0,0,900,540);
+ for(let k=0;k<150;k++)dot(900*rnd(),540*rnd(),rnd()+.25,pickInk("星",C[2]),.12+.12*rnd());
  g.globalCompositeOperation='lighter';
  switch(id){
  case 0:
@@ -75,17 +75,17 @@ function sparksFrame(id,{ctx:g,frame,seed,values:[n,speed,trail],palette:C,d3}){
    for(let i=0;i<count;i++){
     const p=i*2.399963+phase,h=i/count*2-1,r=(layer?124:239)*sqrt(1-h*h);
     const pos=q=>[450+r*ease(q)*cos(p),226+r*ease(q)*sin(p)+78*q*q];
-    spark(pos,u,ink((layer ? .68 : .31)+.31*rnd()),.36,2.1,a);
+    spark(pos,u,pickInk("火花",ink((layer ? .68 : .31)+.31*rnd())),.36,2.1,a);
    }
   }break;
  case 1:
   for(let i=0;i<n;i++){
    const u=frac(t*.24+.47+i/n*.21),p=i*2.4,r=215+165*rnd();
    const pos=q=>[450+r*cos(p)*ease(q),139+78*sin(p)*q-231*q+643*q*q];
-   spark(pos,u,ink(.48+.52*rnd()),.62,1.7,clip((1-u)*4));
+   spark(pos,u,pickInk("火花",ink(.48+.52*rnd())),.62,1.7,clip((1-u)*4));
    for(let k=0;k<6;k++){
     const q=max(0,u-rnd()*.004*trail),[x,y]=pos(q);
-    dot(x+rnd()*6,y+12*rnd(),1,C[3],sin(PI*u));
+    dot(x+rnd()*6,y+12*rnd(),1,pickInk("火の粉",C[3]),sin(PI*u));
    }
   }break;
  case 2:
@@ -94,54 +94,54 @@ function sparksFrame(id,{ctx:g,frame,seed,values:[n,speed,trail],palette:C,d3}){
    for(let i=0;i<96;i++){
     const a=i*T/96;
     spark(q=>{const r=260*ease(q),x=r*cos(a),y=r*sin(a)*cos(p*.76);
-     return [450+x*cos(p)-y*sin(p),270+.83*(x*sin(p)+y*cos(p))]},u,c,.16,1.9,clip(4*(1-u)));
+     return [450+x*cos(p)-y*sin(p),270+.83*(x*sin(p)+y*cos(p))]},u,pickInk("火花",c),.16,1.9,clip(4*(1-u)));
    }
   }break;
  case 3:
-  line(0,371,900,371,C[1],1,.63);
+  line(0,371,900,371,pickInk("岸辺",C[1]),1,.63);
   for(let j=0;j<110;j++){
-   const x=900*rnd(),h=5+29*rnd();line(x,369,x,369-h,C[0],8,.39);dot(x,369-h,1.3,C[3]);
+   const x=900*rnd(),h=5+29*rnd();line(x,369,x,369-h,pickInk("岸辺",C[0]),8,.39);dot(x,369-h,1.3,pickInk("岸の灯り",C[3]));
   }
   for(let j=0;j<n;j++){
    const x=98+704*j/(n-1),y=124+102*rnd(),radius=106+44*rnd(),u=frac(t*.34+j/n+.3);
-   if(u<.2)spark(q=>[x,365-(365-y)*ease(q*5)],u,C[3],.09,2);
+   if(u<.2)spark(q=>[x,365-(365-y)*ease(q*5)],u,pickInk("火花",C[3]),.09,2);
    else burst(x,y,radius,(u-.2)/.8,79,.28+.42*frac(j*.63),true);
   }break;
  case 4:
   for(let j=0;j<n;j++)for(let i=0;i<41;i++){
    const u=frac(i/41+t*.97),p=T*j/n+2.4*t-2.4*u,v=165+80*rnd();
-   spark(q=>[450+91*cos(p)-v*q*sin(p),250+91*sin(p)+v*q*cos(p)+67*q*q],u,ink(.96-.41*u),.27,1.95,1-u*u);
+   spark(q=>[450+91*cos(p)-v*q*sin(p),250+91*sin(p)+v*q*cos(p)+67*q*q],u,pickInk("火花",ink(.96-.41*u)),.27,1.95,1-u*u);
   }break;
  case 5:{
   const X=450+29*sin(t*1.7);
-  line(434,0,X,210,C[1],3,.72);glow(X,210,10,C[2]);dot(X,209,5,C[3]);
+  line(434,0,X,210,pickInk("持ち手",C[1]),3,.72);glow(X,210,10,pickInk("火種",C[2]));dot(X,209,5,pickInk("火種",C[3]));
   for(let i=0;i<n;i++){
    const p=T*rnd(),u=frac(t*.83+i/n),r=86+145*rnd();
    const pos=q=>[X+r*q*cos(p),210+r*q*sin(p)+131*q*q];
-   spark(pos,min(u,.62),C[2],.43,1.5,clip((.72-u)*5));
+   spark(pos,min(u,.62),pickInk("火花",C[2]),.43,1.5,clip((.72-u)*5));
    const [x,y]=pos(.62);
    for(let k=0;k<7;k++){
     const b=p+(k-3)*.39,v=89+140*rnd();
-    spark(q=>[x+q*v*cos(b),y+q*v*sin(b)+340*q*q],u-.62,C[3],.26,1.65,clip((1-u)*6));
+    spark(q=>[x+q*v*cos(b),y+q*v*sin(b)+340*q*q],u-.62,pickInk("枝先",C[3]),.26,1.65,clip((1-u)*6));
    }
   }break;
  }
  case 6:
   for(let j=0;j<n;j++){
    const x=46+808*rnd(),u=frac(t*(.31+.42*rnd())+rnd()),v=32*(rnd()-.5);
-   spark(q=>[x+v*q+9*sin(x+t)*q*q,66+412*q*q],u,ink(.32+.62*rnd()),.24,1.51,1-u*.41);
-   dot(x,485+12*sin(j+t),2,C[2],u**3);
+   spark(q=>[x+v*q+9*sin(x+t)*q*q,66+412*q*q],u,pickInk("火花",ink(.32+.62*rnd())),.24,1.51,1-u*.41);
+   dot(x,485+12*sin(j+t),2,pickInk("光点",C[2]),u**3);
   }break;
  case 7:
   for(let j=0;j<n;j++)for(let k=0;k<3;k++){
    const p=2.19*(j/(n-1)-.5),u=frac(t*.43+k/3+.15*cos(p*3));
-   spark(q=>[450+442*q*sin(p),503-672*q*cos(p)+244*q*q],u,C[k+1],.37,2.6,clip((1-u)*4));
+   spark(q=>[450+442*q*sin(p),503-672*q*cos(p)+244*q*q],u,pickInk("火花",C[k+1]),.37,2.6,clip((1-u)*4));
   }break;
  case 8:
   for(let i=0;i<n;i++){
    const p=T*i/n,u=frac(t*.31+.55+.07*cos(p*3));
    const pos=q=>[450+164*cos(p)*ease(q*2),244+157*sin(p)*ease(q*2)+71*q*q];
-   spark(pos,min(.5,u),C[2],.37,2,clip((.65-u)*6));
+   spark(pos,min(.5,u),pickInk("火花",C[2]),.37,2,clip((.65-u)*6));
    if(u>=.5)burst(...pos(.5),76,(u-.5)*2,36,.27+.44*frac(i*.35));
   }break;
  case 9:
@@ -150,12 +150,12 @@ function sparksFrame(id,{ctx:g,frame,seed,values:[n,speed,trail],palette:C,d3}){
    spark(q=>{
     const p=q<.76?q/.76:(q-.76)/.24;
     return [450+v*q,477-4*h*p*(1-p)*(q<.76?1:.12)];
-   },u,ink(.45+.55*rnd()),.095,1.48,clip((1-u)*5));
+   },u,pickInk("火花",ink(.45+.55*rnd())),.095,1.48,clip((1-u)*5));
   }break;
  case 10:
   for(let j=0;j<n;j++)for(let i=0;i<72;i++){
    const u=frac(i/72+t*.21),a=T*j/n+t*.64,r=228+26*rnd();
-   spark(q=>[450+r*q*cos(a+q*7),270+r*q*sin(a+q*7)],u,ink(.3+.67*frac(j*.28+u)),.038,1.55,clip((1-u)*6));
+   spark(q=>[450+r*q*cos(a+q*7),270+r*q*sin(a+q*7)],u,pickInk("火花",ink(.3+.67*frac(j*.28+u))),.038,1.55,clip((1-u)*6));
   }break;
  case 11:
   for(let j=0;j<n;j++){

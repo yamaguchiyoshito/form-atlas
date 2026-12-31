@@ -21,7 +21,7 @@ export const study_woodwork={
   draw:scene=>woodFrame(id,scene)
  }))
 };
-function woodFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3}){
+function woodFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[n,speed,zoom],palette:C,d3}){
  const {PI,sin,cos,abs,min,max,sqrt,exp,floor,ceil}=Math,T=2*PI,t=frame*speed/4000+seed*.093;
  const frac=x=>x-floor(x),rand=i=>frac(sin(79.1*i+seed)*3423),clamp=x=>max(0,min(1,x));
  const [a,b,c,d]=C,ink='#100e17',ivory='#fff1cf';
@@ -51,43 +51,43 @@ function woodFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3}){
  }
  g.save();g.translate(450,270);g.scale(zoom/100,zoom/100);g.lineJoin='round';
  const bg=g.createRadialGradient(0,0,0,0,0,496);bg.addColorStop(0,tone(.24));bg.addColorStop(1,ink);
- box(-840,-510,1680,1020,bg);
+ box(-840,-510,1680,1020,pickInk("背景",bg));
  switch(id){
  case 0:{
   for(let i=n;i>0;i--){
    const u=(i-1+frac(t*.86))/n,p=2.5*u+t*.39;
-   ring(218*u,p,tone(.53+.33*cos(16*u-t)),207/n);
-   ring(218*u,p,ink,1.3)
+   ring(218*u,p,pickInk("年輪",tone(.53+.33*cos(16*u-t))),207/n);
+   ring(218*u,p,pickInk("境界線",ink),1.3)
   }
   for(let j=0;j<76;j++){
    const q=T*rand(j),r=45+121*rand(j+3);
-   line(r*cos(q),r*sin(q),(r+31)*cos(q),(r+31)*sin(q),d,.75,.56)
+   line(r*cos(q),r*sin(q),(r+31)*cos(q),(r+31)*sin(q),pickInk("放射線",d),.75,.56)
   }break}
  case 1:{
   const X=130*sin(t*.68);
   clipBox(-388,-205,776,410,()=>{
-   box(-388,-205,776,410,a);
+   box(-388,-205,776,410,pickInk("木地",a));
    for(let j=-43;j<=43;j++){
     path(170,u=>{
      const x=780*u-390,y=j*5+2.5,dy=n*exp(-((x-X)**2)/(1.55*n*n));
      return [x,Math.sign(y)*sqrt(y*y+dy*dy)+4*sin(8*u+j*.14+t)]
-    });pen(tone(.58+.26*sin(j*.76)),2+rand(j))
+    });pen(pickInk("木目",tone(.58+.26*sin(j*.76))),2+rand(j))
    }
    at(X,0,0,()=>{
     for(let j=12;j>0;j--){
-     g.beginPath();g.ellipse(0,0,n*j/12,n*j/16,.09*sin(t),0,T);pen(tone(.3+.047*j),2.6)
+     g.beginPath();g.ellipse(0,0,n*j/12,n*j/16,.09*sin(t),0,T);pen(pickInk("節",tone(.3+.047*j)),2.6)
     }
    })
   });break}
  case 2:
   clipBox(-348,-226,696,452,()=>{
-   box(-348,-226,696,452,b);
+   box(-348,-226,696,452,pickInk("木地",b));
    for(let i=-18;i<82;i++){
     const Y=i*10+frac(t*.72)*10;
     path(130,u=>{
      const x=u*704-352,p=(x-37*sin(t+Y*.006))/(135+.12*Y);
      return [x,Y-n*exp(-(abs(p)**1.24))+7*sin(14*u+Y*.014)]
-    });pen(tone(.5+.31*cos(i*1.4-floor(t*.72)*1.4)),2+2*rand(i-floor(t*.72)))
+    });pen(pickInk("木目",tone(.5+.31*cos(i*1.4-floor(t*.72)*1.4))),2+2*rand(i-floor(t*.72)))
    }
   });break;
  case 3:{
@@ -99,30 +99,30 @@ function woodFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3}){
   }
   seam.push([-42,180]);
   for(const s of [-1,1])at(s*gap*.5,0,0,()=>{
-   polygon([[s*312,-180],...seam,[s*312,180]],a);g.clip();
-   grain(-313,-180,626,360,s>0?c:b)
+   polygon([[s*312,-180],...seam,[s*312,180]],pickInk("板",a));g.clip();
+   grain(-313,-180,626,360,pickInk("板",s>0?c:b))
   });break}
  case 4:{
   const crack=x=>14*sin(x*.018)+5*sin(x*.083);
   for(const s of [-1,1])at(0,0,0,()=>{
    path(240,u=>[760*u-380,crack(760*u-380)+s*(3+9*sin(PI*u))]);
-   g.lineTo(380,189*s);g.lineTo(-380,189*s);g.clip();grain(-380,-189,760,378,s===1?b:tone(.53))
+   g.lineTo(380,189*s);g.lineTo(-380,189*s);g.clip();grain(-380,-189,760,378,pickInk("板",s===1?b:tone(.53)))
   });
   for(let j=0;j<n;j++){
    const x=680*((j+.5)/n-.5),r=min(49,280/n),lift=60*max(0,sin(t*1.6-j*.8))**3;
    const P=[[-r,-63],[r,-63],[r*.44,0],[r,63],[-r,63],[-r*.44,0]];
    at(x,crack(x),0,()=>{
-    polygon(P,ink);g.translate(0,-lift);polygon(P,c);pen(ink,2);g.clip();g.rotate(PI/2);grain(-65,-51,130,102,d)
+    polygon(P,pickInk("千切りの溝",ink));g.translate(0,-lift);polygon(P,pickInk("千切り",c));pen(pickInk("縁",ink),2);g.clip();g.rotate(PI/2);grain(-65,-51,130,102,pickInk("千切り",d))
    })
   }break}
  case 5:{
   const w=380/n;
   for(let j=0;j<n;j++)for(const s of [-1,1])at((2*j+1)*w-380,0,0,()=>{
    const f=.59+.41*cos(t+j*.62);
-   g.scale(s*f,1);box(0,-208,w,416,tone(.29+.25*f));
+   g.scale(s*f,1);box(0,-208,w,416,pickInk("木地",tone(.29+.25*f)));
    clipBox(0,-208,w,416,()=>{
     for(let k=-9;k<44;k++){
-     path(90,u=>[w*(k/32+.16*cos(7*u+k*.09)+.05*sin(13*u)),416*u-208]);pen(tone(.44+.36*cos(.77*k)),w/63)
+     path(90,u=>[w*(k/32+.16*cos(7*u+k*.09)+.05*sin(13*u)),416*u-208]);pen(pickInk("木目",tone(.44+.36*cos(.77*k))),w/63)
     }
    })
   });break}
@@ -132,28 +132,28 @@ function woodFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3}){
   for(let j=0;j<n;j++)at(0,0,j*step,()=>{
    const w=r*sin(step/2);
    g.translate(gap,0);
-   polygon([[0,0],[95,-w],[190,0],[95,w]],b);g.clip();
+   polygon([[0,0],[95,-w],[190,0],[95,w]],pickInk("寄木の面",b));g.clip();
    for(const s of [-1,1]){
-    polygon([[0,0],[95,w*s],[190,0]],tone(.48+.15*s+.12*cos(j*3)));
+    polygon([[0,0],[95,w*s],[190,0]],pickInk("寄木の面",tone(.48+.15*s+.12*cos(j*3))));
     for(let k=1;k<11;k++){
      const v=k/11;
-     line(95*v,v*w*s,190-95*v,v*w*s,k%3?ink:d,.9,.56)
+     line(95*v,v*w*s,190-95*v,v*w*s,pickInk("木目",k%3?ink:d),.9,.56)
     }
    }
-   line(0,0,95,-w,ink,3);line(0,0,190,0,d,1.5)
+   line(0,0,95,-w,pickInk("輪郭",ink),3);line(0,0,190,0,pickInk("中心線",d),1.5)
   });break}
  case 7:{
   const w=756/n,m=max(2,Math.round(n*.56)),h=w*m;
   const X=320*sin(t*.78),back=g.createRadialGradient(X,0,0,X,0,540);
   back.addColorStop(0,ivory);back.addColorStop(.5,c);back.addColorStop(1,a);
-  box(-378,-h/2,756,h,back);
+  box(-378,-h/2,756,h,pickInk("背面の光",back));
   for(let i=0;i<n;i++)for(let j=0;j<m;j++){
    at(-378+(i+.5)*w,-h/2+(j+.5)*w,0,()=>{
     for(let k=0;k<4;k++)at(0,0,k*PI/2,()=>{
-     line(-w/2,-w/2,w/2,-w/2,ink,5);
-     line(0,0,w/2,w/2,ink,3);
-     line(0,-w/2,w/2,0,ink,3);
-     line(0,-w/2,0,0,b,2)
+     line(-w/2,-w/2,w/2,-w/2,pickInk("格子",ink),5);
+     line(0,0,w/2,w/2,pickInk("斜めの桟",ink),3);
+     line(0,-w/2,w/2,0,pickInk("斜めの桟",ink),3);
+     line(0,-w/2,0,0,pickInk("短い桟",b),2)
     })
    })
   }break}
@@ -162,9 +162,9 @@ function woodFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3}){
   for(let j=0;j<m;j++)for(let i=0;i<n;i++)at((i-(n-1)/2)*w,(j-(m-1)/2)*w,0,()=>{
    const p=i*.83-j*.66;
    clipBox(-w/2+1,-w/2+1,w-2,w-2,()=>{
-    box(-w/2,-w/2,w,w,tone(.36+.23*rand(i+31*j)));
+    box(-w/2,-w/2,w,w,pickInk("木口",tone(.36+.23*rand(i+31*j))));
     g.rotate(p+1.2*sin(t+p));g.translate(-w*.42,-w*.32);
-    for(let k=1;k<=18;k++)ring(w*k/13,p,tone(.54+.31*cos(k+p)),1.4)
+    for(let k=1;k<=18;k++)ring(w*k/13,p,pickInk("年輪",tone(.54+.31*cos(k+p))),1.4)
    })
   });break}
  case 9:{
@@ -174,7 +174,7 @@ function woodFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3}){
    path(100,u=>{
     const q=(2*u-1)*332/r;
     return [r*sin(q),r*cos(q)-R*(.5+.5*cos(bend))]
-   });pen(tone(.46+.39*rand(j)),7)
+   });pen(pickInk("曲げ木",tone(.46+.39*rand(j))),7)
   }break}
  case 10:{
   const pieces=[];
@@ -188,21 +188,21 @@ function woodFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3}){
   pieces.sort((l,r)=>l[0][2]-r[0][2]);
   const w=232/n;
   for(const [[x,y,z],[X,Y]] of pieces){
-   polygon([[x-w,y],[x+w,y],[X+w,Y],[X-w,Y]],tone(.51+.33*z));
-   line(x-w,y,X-w,Y,d,2);line(x+w,y,X+w,Y,a,2);
-   for(let j=-2;j<=2;j++)line(x+w*j*.33,y,X+w*j*.33,Y,ink,1,.34)
+   polygon([[x-w,y],[x+w,y],[X+w,Y],[X-w,Y]],pickInk("鉋屑",tone(.51+.33*z)));
+   line(x-w,y,X-w,Y,pickInk("左の縁",d),2);line(x+w,y,X+w,Y,pickInk("右の縁",a),2);
+   for(let j=-2;j<=2;j++)line(x+w*j*.33,y,X+w*j*.33,Y,pickInk("筋",ink),1,.34)
   }break}
  case 11:{
   const edge=320*sin(t*.68),radius=x=>116-(33+24*cos(x*T*n/640))*clamp((edge-x)/28);
-  for(const s of [-1,1]){box(319*s-34,-39,68,78,b);box(368*s-25,-104,50,208,a)}
+  for(const s of [-1,1]){box(319*s-34,-39,68,78,pickInk("回転軸",b));box(368*s-25,-104,50,208,pickInk("支柱",a))}
   for(let i=0;i<51;i++){
    const q=i*PI/51;
    path(250,u=>[640*u-320,radius(640*u-320)*cos(q)]);
-   pen(tone(.49+.24*sin(q+.6)+.13*cos(8*q+t*6)),8)
+   pen(pickInk("木材",tone(.49+.24*sin(q+.6)+.13*cos(8*q+t*6))),8)
   }
   const y=radius(edge);
-  polygon([[edge,y],[edge+30,y+49],[edge+12,226],[edge-30,226],[edge-12,y+48]],d);
-  line(edge,y,edge-12,y+48,ivory,3);break}
+  polygon([[edge,y],[edge+30,y+49],[edge+12,226],[edge-30,226],[edge-12,y+48]],pickInk("刃",d));
+  line(edge,y,edge-12,y+48,pickInk("刃",ivory),3);break}
  }
  g.restore()
 }

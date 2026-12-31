@@ -18,6 +18,8 @@ function globeScene(id,K){
  const {t,T,u,v:n,frac,polar,tone,dot,ring,path,line,poly,paper,bg}=K;
  const {cos,sin,abs,PI,atan2,asin,sqrt,hypot,min,max,round}=Math;
  const a=u/100,p=.57+t*.46,R=id===11?189:225,cx=id===11?-233:0;
+ // Surface shading and the unpainted area surrounding the globe are
+ // separate. Slot zero is dedicated to the globe itself in this family.
  const yaw=id===3?-.5*a*PI*.91+.18*sin(p):id===1?-.76+.34*sin(p):p;
  const tilt=(id===3||id===1) ? .57+.54*a : .36+.42*a;
  const cy=cos(yaw),sy=sin(yaw),ct=cos(tilt),st=sin(tilt);
@@ -42,25 +44,25 @@ function globeScene(id,K){
   for(const d of [-1,1])line(X,Y,X-7*cos(h+d*.54),Y-7*sin(h+d*.54),c,2,o)
  }
  function meridian(q){return s=>globePoint(q,PI*(s-.5))}
- for(let j=0;j<32;j++)dot(cx-j*.62,-j*.8,R-j*1.45,tone(.07+j*.004));
+ for(let j=0;j<32;j++)dot(cx-j*.62,-j*.8,R-j*1.45,K.shade(0,.07+j*.004));
  ring(cx,0,R+3,tone(.51),1.4);
  if([0,1,3,6,7,8,11].includes(id)){
-  for(let j=0;j<12;j++)trace(meridian(j*T/12),tone(.53),1,42,.46);
-  for(let j=-2;j<=2;j++)trace(s=>globePoint(s*T,j*PI/6),tone(.51),1,84,.48)
+  for(let j=0;j<12;j++)trace(meridian(j*T/12),K.role(1,tone(.53)),1,42,.46);
+  for(let j=-2;j<=2;j++)trace(s=>globePoint(s*T,j*PI/6),K.role(1,tone(.51)),1,84,.48)
  }
  if(id===1||id===3){
   const b=id===1?PI/2:a*PI*.91,A=[1,0,0],B=globePoint(b,0),C=[0,0,1];
   if(id===1){
    for(let j=1;j<n;j++){
     const f=j/n;
-    trace(s=>globePoint(b*f,s*PI/2),tone(.32+.53*f),1.5,36);
-    trace(s=>globePoint(b*s,f*PI/2),tone(.32+.53*f),1.4,36)
+    trace(s=>globePoint(b*f,s*PI/2),K.shade(2,.32+.53*f),1.5,36);
+    trace(s=>globePoint(b*s,f*PI/2),K.shade(2,.32+.53*f),1.4,36)
    }
   }else{
    // The north vector stays vertical on the equator, rotates with the
    // meridian to the pole and then travels down the initial meridian.
    for(let j=0;j<n;j++){
-    const q=frac(j/n+t*.072)*3,h=q%1,c=tone(.42+.55*j/n);
+    const q=frac(j/n+t*.072)*3,h=q%1,c=K.shade(3,.42+.55*j/n);
     if(q<1)arrow(globePoint(b*h,0),C,c,.16);
     else if(q<2)arrow(globePoint(b,h*PI/2),globePoint(b,(1+h)*PI/2),c,.16);
     else{
@@ -68,29 +70,29 @@ function globeScene(id,K){
      arrow(globePoint(0,m),[-sin(m)*cos(b),-sin(b),cos(m)*cos(b)],c,.16)
     }
    }
-   arrow(A,C,paper,.32);arrow(A,[0,-sin(b),cos(b)],tone(.65),.32)
+   arrow(A,C,K.role(3,paper),.32);arrow(A,[0,-sin(b),cos(b)],K.role(4,tone(.65)),.32)
   }
-  for(const [U,V] of [[A,B],[B,C],[C,A]]){trace(globeArc(U,V),paper,3);mark(U)}
+  for(const [U,V] of [[A,B],[B,C],[C,A]]){trace(globeArc(U,V),K.role(id===1?3:2,paper),3);mark(U,K.role(id===1?4:2,paper))}
   return
  }
  if(id===7){
   const b=PI*a,A=globePoint(-b/2,0),B=globePoint(b/2,0),arc=globeArc(A,B);
   const chord=s=>A.map((x,j)=>x+(B[j]-x)*s);
-  trace(arc,paper,4);trace(chord,tone(.73),3);
+  trace(arc,K.role(2,paper),4);trace(chord,K.role(3,tone(.73)),3);
   for(let j=0;j<=n;j++){
    const f=j/n;
-   line(...view(chord(f)).slice(0,2),...view(arc(f)).slice(0,2),tone(.53),1.6);
-   mark(arc(f),tone(.89),4);mark(chord(f),tone(.81),3)
+   line(...view(chord(f)).slice(0,2),...view(arc(f)).slice(0,2),K.role(4,tone(.53)),1.6);
+   mark(arc(f),K.role(2,tone(.89)),4);mark(chord(f),K.role(3,tone(.81)),3)
   }return
  }
  if(id===8){
   const b=a*PI/2;
   for(let j=0;j<n*35;j++){
    const q=globePoint(j*2.39996,asin(2*(j+.5)/(35*n)-1));
-   mark(q,tone(q[1]>0?.75:.39),2.7)
+   mark(q,K.role(q[1]>0?3:2,tone(q[1]>0?.75:.39)),2.7)
   }
-  trace(s=>[cos(T*s),0,sin(T*s)],paper,3.5,120);
-  for(const d of [-1,1]){const z=globePoint(d*b,0);mark(z,paper,9);mark(z,tone(d<0?.39:.75),6)}
+  trace(s=>[cos(T*s),0,sin(T*s)],K.role(4,paper),3.5,120);
+  for(const d of [-1,1]){const z=globePoint(d*b,0);mark(z,paper,9);mark(z,K.role(d<0?2:3,tone(d<0?.39:.75)),6)}
   return
  }
  if(id===9){
@@ -99,18 +101,18 @@ function globeScene(id,K){
    const vertex=(i,j)=>{const k=m-i-j,d=hypot(i,j,k);return [x*i/d,y*j/d,z*k/d]};
    for(let i=0;i<m;i++)for(let j=0;i+j<m;j++){
     const A=vertex(i,j),B=vertex(i+1,j),C=vertex(i,j+1);
-    for(const [U,V] of [[A,B],[B,C],[C,A]])trace(globeArc(U,V),tone(.4+.5*i/m),1.45,3)
+    for(const [U,V] of [[A,B],[B,C],[C,A]])trace(globeArc(U,V),K.shade(1,.4+.5*i/m),1.45,3)
    }
   }return
  }
  if(id===11){
   const map=([x,y,z])=>[217+67*atan2(y,x),-134*asin(max(-1,min(1,z)))];
   for(let i=-3;i<=3;i++){
-   line(217+i*67,-210,217+i*67,210,tone(.28),1);
-   line(7,70*i,427,70*i,tone(.28),1)
+   line(217+i*67,-210,217+i*67,210,K.role(3,tone(.28)),1);
+   line(7,70*i,427,70*i,K.role(3,tone(.28)),1)
   }
   for(let j=0;j<n;j++){
-   const f=j/n,k=tone(.36+.6*f);
+   const f=j/n,k=K.shade(2,.36+.6*f);
    const route=s=>[cos(T*s),sin(T*s)*cos(a*1.5),sin(T*s)*sin(a*1.5)];
    const fn=s=>{const [x,y,z]=route(s),q=f*T+p;return [x*cos(q)-y*sin(q),x*sin(q)+y*cos(q),z]};
    trace(fn,k,1.7,94);
@@ -122,23 +124,23 @@ function globeScene(id,K){
   }return
  }
  for(let j=0;j<n;j++){
-  const f=j/n,q=f*T,k=tone(.32+.65*f);
+  const f=j/n,q=f*T,k=K.shade(id===0?2:1,.32+.65*f);
   switch(id){
    case 0:{
     const A=globePoint(-1.13,a*.93),B=globePoint(1.33,(f-.5)*2.4),arc=globeArc(A,B);
-    trace(arc,k,2.3);mark(A);mark(B,k);mark(arc(frac(t*.16+f)),paper,3);break}
+    trace(arc,k,2.3);mark(A,K.role(3,paper));mark(B,K.shade(3,.32+.65*f));mark(arc(frac(t*.16+f)),K.role(4,paper),3);break}
    case 2:{
     const fn=s=>[cos(s*PI),sin(s*PI)*cos(q),sin(s*PI)*sin(q)];
-    trace(fn,k,1.7);for(let i=0;i<3;i++)mark(fn(frac(.16*t+.21+i*a*.42)),paper,4);break}
+    trace(fn,k,1.7);for(let i=0;i<3;i++)mark(fn(frac(.16*t+.21+i*a*.42)),K.role(2,paper),4);break}
    case 4:{
     const h=a*1.53;
     trace(s=>{const b=s*T;return [cos(q)*cos(b)-sin(q)*sin(b)*cos(h),sin(q)*cos(b)+cos(q)*sin(b)*cos(h),sin(b)*sin(h)]},k,2.2,108);break}
    case 5:trace(s=>{const z=(s-.5)*8;return globePoint(q+z*a*3,2*Math.atan(Math.exp(z))-PI/2)},k,2.3,160);break;
    case 6:{const b=PI*frac(f+p*.19);
-    trace(s=>[cos(b),sin(b)*cos(T*s),sin(b)*sin(T*s)],tone(.6+.35*cos(b*17*a)),2.7,92);break}
+    trace(s=>[cos(b),sin(b)*cos(T*s),sin(b)*sin(T*s)],K.shade(2,.6+.35*cos(b*17*a)),2.7,92);break}
    case 10:for(const d of [-1,1]){
     const h=d*.52*a;
-    trace(s=>[cos(h)*cos(T*s)*cos(q)-sin(q)*sin(h),cos(h)*cos(T*s)*sin(q)+cos(q)*sin(h),cos(h)*sin(T*s)],k,1.9,84)
+    trace(s=>[cos(h)*cos(T*s)*cos(q)-sin(q)*sin(h),cos(h)*cos(T*s)*sin(q)+cos(q)*sin(h),cos(h)*sin(T*s)],K.shade(d<0?1:2,.32+.65*f),1.9,84)
    }break
   }
  }

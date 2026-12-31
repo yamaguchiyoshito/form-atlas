@@ -22,12 +22,12 @@ export const study_perception={
   }))
 };
 
-function perceptionFrame(id,{ctx:g,frame,seed,values:[v,speed,guide],palette:C,d3}){
+function perceptionFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[v,speed,guide],palette:C,d3}){
   const {PI,cos,sin,sqrt}=Math,T=PI*2,t=frame*speed/3600+(seed-42)*.017;
   const ink='#070c1b',a=guide/100,mix=d3.interpolateRgb,scale=d3.interpolateRgbBasis(C);
   const field=g.createRadialGradient(450,270,0,450,270,530);
   field.addColorStop(0,mix(ink,C[0])(.34));field.addColorStop(1,ink);
-  g.save();g.fillStyle=field;g.fillRect(0,0,900,540);g.translate(450,270);
+  g.save();g.fillStyle=pickInk("地色",field);g.fillRect(0,0,900,540);g.translate(450,270);
   function line(x,y,X,Y,c,width=2,opacity=1){
     g.globalAlpha=opacity;g.strokeStyle=c;g.lineWidth=width;
     g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke();
@@ -51,7 +51,7 @@ function perceptionFrame(id,{ctx:g,frame,seed,values:[v,speed,guide],palette:C,d
   switch(id){
     case 0:{
       const r=219;
-      circle(0,0,r,C[1],1.5,.38);
+      circle(0,0,r,pickInk("円周",C[1]),1.5,.38);
       for(let i=0;i<v;i++){
         const b=i*PI/v;
         rule(-r*cos(b),-r*sin(b),r*cos(b),r*sin(b));
@@ -60,29 +60,29 @@ function perceptionFrame(id,{ctx:g,frame,seed,values:[v,speed,guide],palette:C,d
         const b=i*PI/v,c=i?C[2]:C[3];
         for(let j=8;j>=0;j--){
           const d=r*cos(t-b-j*.022),x=d*cos(b),y=d*sin(b);
-          if(j===0)glow(x,y,i?29:45,c);
-          circle(x,y,(i?8:12)*(1-j*.065),c,0,j?.24-j*.025:1);
+          if(j===0)glow(x,y,i?29:45,pickInk("光点",c));
+          circle(x,y,(i?8:12)*(1-j*.065),pickInk("光点",c),0,j?.24-j*.025:1);
         }
       }break;
     }
     case 1:{
       const x=v*sin(t);
       for(const k of sides){
-        line(x-252,156*k,x+252,156*k,C[2],5);
-        line(x+252*k,-158,x+252*k,158,C[2],5);
-        for(let j=-7;j<=7;j++)rect(x+j*32-4,k*134-4,8,8,C[1]);
+        line(x-252,156*k,x+252,156*k,pickInk("枠",C[2]),5);
+        line(x+252*k,-158,x+252*k,158,pickInk("枠",C[2]),5);
+        for(let j=-7;j<=7;j++)rect(x+j*32-4,k*134-4,8,8,pickInk("枠",C[1]));
       }
       rule(-450,0,450,0);rule(0,-270,0,270);
-      glow(0,0,58,C[3]);circle(0,0,13,C[3]);break;
+      glow(0,0,58,pickInk("静止点",C[3]));circle(0,0,13,pickInk("静止点",C[3]));break;
     }
     case 2:
       for(const k of sides){
         const r=k<0?13:v,n=k<0?10:6,R=k<0?68:Math.max(59+r,2*r+7);
         for(let j=0;j<n;j++){
           const b=j*T/n+k*t*.45;
-          circle(215*k+R*cos(b),R*sin(b),r,C[1]);
+          circle(215*k+R*cos(b),R*sin(b),r,pickInk("周囲の円",C[1]));
         }
-        circle(k*215,0,41,C[3]);
+        circle(k*215,0,41,pickInk("中心の円",C[3]));
       }
       for(const k of sides)rule(-430,k*41,430,k*41);
       break;
@@ -90,11 +90,11 @@ function perceptionFrame(id,{ctx:g,frame,seed,values:[v,speed,guide],palette:C,d
       const half=y=>40+v*(y+270)/540;
       for(let i=0;i<20;i++){
         const f=((i+t*1.8)%20+20)%20/20,y=540*f*f-270,r=half(y)*1.18;
-        line(-r,y,r,y,C[1],1+f*6,.62);
+        line(-r,y,r,y,pickInk("遠近線",C[1]),1+f*6,.62);
       }
       for(const k of sides){
-        line(k*40,-270,k*(40+v),270,C[2],6);
-        rect(-134,k*125-9,268,18,C[3]);
+        line(k*40,-270,k*(40+v),270,pickInk("補助線",C[2]),6);
+        rect(-134,k*125-9,268,18,pickInk("比較する線",C[3]));
       }
       for(const k of sides)rule(k*134,-226,k*134,226);
       break;
@@ -104,27 +104,27 @@ function perceptionFrame(id,{ctx:g,frame,seed,values:[v,speed,guide],palette:C,d
       g.lineCap='round';
       for(const k of sides){
         const y=k*112;
-        line(-202,y,202,y,C[3],6);
+        line(-202,y,202,y,pickInk("主線",C[3]),6);
         for(const f of sides)for(const j of sides)
-          line(f*202,y,f*202+f*k*v*cos(b),y+j*v*sin(b),C[2],6);
+          line(f*202,y,f*202+f*k*v*cos(b),y+j*v*sin(b),pickInk("矢羽",C[2]),6);
       }
       for(const k of sides)rule(k*202,-245,k*202,245);
       break;
     }
     case 5:
-      rect(-450,-270,900,540,mix(ink,C[3])(.48));
+      rect(-450,-270,900,540,pickInk("目地",mix(ink,C[3])(.48)));
       for(let i=-4;i<4;i++){
         const shift=i%2?41+32*sin(t):0;
-        for(let j=-7;j<7;j++)rect(82*j+shift,i*72+v/2,82,72-v,j%2?ink:C[3]);
+        for(let j=-7;j<7;j++)rect(82*j+shift,i*72+v/2,82,72-v,pickInk(j%2?'暗いタイル':'明るいタイル',j%2?ink:C[3]));
         rule(-450,i*72,450,i*72);
       }break;
     case 6:
       for(let i=-4;i<=4;i++){
         const x=i*91,b=(i%2?1:-1)*(.66+.42*sin(t));
-        line(x-40,-270,x+40,270,C[3],4);
+        line(x-40,-270,x+40,270,pickInk("平行線",C[3]),4);
         for(let j=-10;j<=10;j++){
           const y=j*26,u=x+y*40/270,X=v*cos(b)/2,Y=v*sin(b)/2;
-          line(u-X,y-Y,u+X,y+Y,C[2],3);
+          line(u-X,y-Y,u+X,y+Y,pickInk("斜線",C[2]),3);
         }
         rule(x-40,-270,x+40,270);
       }
@@ -133,17 +133,17 @@ function perceptionFrame(id,{ctx:g,frame,seed,values:[v,speed,guide],palette:C,d
     case 7:{
       const c=mix(ink,C[3])(.5);
       for(const k of sides){
-        rect(k<0?-450:0,-270,450,540,mix(ink,C[3])(.5+k*.47*cos(t)));
-        rect(k*225-v/2,-v/2,v,v,c);
+        rect(k<0?-450:0,-270,450,540,pickInk("背景面",mix(ink,C[3])(.5+k*.47*cos(t))));
+        rect(k*225-v/2,-v/2,v,v,pickInk("比較片",c));
       }
-      rect(-225,-12,450,24,c,a);break;
+      rect(-225,-12,450,24,pickInk("比較片",c),a);break;
     }
     case 8:{
       const R=169,angle=i=>T*i/3-PI/2;
       for(let i=0;i<3;i++){
         const b=angle(i),x=R*cos(b),y=30+R*sin(b),q=b+PI+.72*sin(t);
         g.globalAlpha=1;g.beginPath();g.moveTo(x,y);g.arc(x,y,v,q+PI/6,q+T-PI/6);g.closePath();
-        g.fillStyle=C[2];g.fill();
+        g.fillStyle=pickInk("断片",C[2]);g.fill();
       }
       for(let i=0;i<3;i++)rule(R*cos(angle(i)),30+R*sin(angle(i)),R*cos(angle(i+1)),30+R*sin(angle(i+1)));
       break;
@@ -152,10 +152,10 @@ function perceptionFrame(id,{ctx:g,frame,seed,values:[v,speed,guide],palette:C,d
       for(const k of sides){
         const x=211*k,w=k<0?342:v,h=k<0?v:342;
         g.save();g.beginPath();g.rect(x-w/2,-h/2,w,h);g.clip();
-        rect(x-w/2,-h/2,w,h,C[0]);
+        rect(x-w/2,-h/2,w,h,pickInk("窓",C[0]));
         for(let j=-12;j<=12;j++){
           const u=x+j*53+(t*62)%53;
-          line(u-200,200,u+200,-200,C[2],18);
+          line(u-200,200,u+200,-200,pickInk("斜線",C[2]),18);
         }
         g.restore();
         rule(x-112,0,x+112,0);
@@ -165,8 +165,8 @@ function perceptionFrame(id,{ctx:g,frame,seed,values:[v,speed,guide],palette:C,d
       const b=v*PI/180,dx=22*sin(t);
       for(let j=-40;j<=40;j++){
         const x=j*15;
-        line(x,-270,x,270,C[1],7);
-        line(x+dx-270*Math.tan(b),-270,x+dx+270*Math.tan(b),270,C[2],7,.82);
+        line(x,-270,x,270,pickInk("手前の線",C[1]),7);
+        line(x+dx-270*Math.tan(b),-270,x+dx+270*Math.tan(b),270,pickInk("奥の線",C[2]),7,.82);
       }
       rule(0,-270,0,270);rule(dx-270*Math.tan(b),-270,dx+270*Math.tan(b),270);
       break;
@@ -176,19 +176,19 @@ function perceptionFrame(id,{ctx:g,frame,seed,values:[v,speed,guide],palette:C,d
       function square(alpha){
         g.save();g.rotate(b);
         for(const k of sides){
-          line(k*r,-r,k*r,r,C[2],10,alpha);
-          line(-r,k*r,r,k*r,C[2],10,alpha);
-          for(const j of sides)circle(k*r,j*r,7,C[3],0,alpha);
+          line(k*r,-r,k*r,r,pickInk("正方形",C[2]),10,alpha);
+          line(-r,k*r,r,k*r,pickInk("正方形",C[2]),10,alpha);
+          for(const j of sides)circle(k*r,j*r,7,pickInk("頂点",C[3]),0,alpha);
         }
         g.restore();
       }
       g.save();g.beginPath();g.rect(-v/2,-270,v,540);g.rect(-450,-v/2,900,v);g.clip();
       square(1);g.restore();
       for(const k of sides)for(const j of sides){
-        line(k*v/2,j*v/2,k*v/2,j*270,C[1],2,.66);
-        line(k*v/2,j*v/2,k*450,j*v/2,C[1],2,.66);
+        line(k*v/2,j*v/2,k*v/2,j*270,pickInk("正方形",C[1]),2,.66);
+        line(k*v/2,j*v/2,k*450,j*v/2,pickInk("正方形",C[1]),2,.66);
       }
-      circle(0,0,R,C[3],1.5,a);square(a);break;
+      circle(0,0,R,pickInk("頂点",C[3]),1.5,a);square(a);break;
     }
   }
   g.restore();

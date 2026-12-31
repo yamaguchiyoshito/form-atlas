@@ -21,7 +21,7 @@ export const study_ceramics={
   draw:scene=>ceramicsFrame(id,scene)
  }))
 };
-function ceramicsFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],art:R,palette:C,d3}){
+function ceramicsFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[n,speed,zoom],art:R,palette:C,d3}){
  const {sin,cos,PI,pow,max,min,sqrt}=Math,T=2*PI,t=frame*speed/4000+seed*.093;
  const [a,b,c,d]=C,black=R?d3.interpolateRgb(a,'#231919')(.70):'#100e14',cream=R?d3.interpolateRgb(d,'#fffcda')(.74):'#fff4db',base=R?d3.interpolateRgb(a,b)(R.t*.84):d3.interpolateRgb(a,black)(.35);
  const rand=j=>.5+.5*sin(347*j+seed*1.12);
@@ -35,10 +35,10 @@ function ceramicsFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],art:R,palette:
  function curve(m,fn,h,w,o=1){g.beginPath();trace(m,fn);pen(h,w,o)}
  const polar=(r,p)=>[r*cos(p),r*sin(p)];
  function stops(gradient,colors){colors.forEach((v,j)=>gradient.addColorStop(j/(colors.length-1),v));return gradient}
- g.save();g.fillStyle=R?R.bg:'#121117';g.fillRect(0,0,900,540);g.translate(450,270);g.scale(zoom/100,zoom/100);
+ g.save();g.fillStyle=pickInk("地色",R?R.bg:'#121117');g.fillRect(0,0,900,540);g.translate(450,270);g.scale(zoom/100,zoom/100);
  g.lineJoin='round';g.lineCap='round';
  const halo=stops(g.createRadialGradient(0,0,0,0,0,490),[b,'transparent']);
- oval(0,0,490,490,halo,R?.paper ? .055:.25);
+ oval(0,0,490,490,pickInk("背景光",halo),R?.paper ? .055:.25);
  if(id%2===0){
   const H=id===2?270:408,phase=t*.32;
   function radius(u){
@@ -53,23 +53,23 @@ function ceramicsFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],art:R,palette:
   }
   // A half turn across the visible surface compresses marks near the silhouette.
   const surface=(p,u)=>[radius(u)*sin(p),H*(u-.5)+.125*radius(u)*cos(p)];
-  oval(8,H/2+13,245,21,black,.76);
+  oval(8,H/2+13,245,21,pickInk("影",black),.76);
   if(id===10){
    const count=2+(n-2)*(.5+.5*sin(t*.69));
    for(let j=0;j<count;j++){
     const u=1-min(j,count-1)/n,r=radius(u),y=H*(u-.5);
     const clay=stops(g.createLinearGradient(-r,0,r,0),[a,c,b,base]);
-    oval(0,y,r,r*.12+H/n*.6,clay);
-    oval(0,y-H/n*.48,r*.98,r*.12,d,.77);
-    oval(0,y-H/n*.48,r*.89,r*.09,base);
-    curve(60,v=>surface(PI*(v-.5),u),cream,2,.36)
+    oval(0,y,r,r*.12+H/n*.6,pickInk("粘土紐",clay));
+    oval(0,y-H/n*.48,r*.98,r*.12,pickInk("紐の縁",d),.77);
+    oval(0,y-H/n*.48,r*.89,r*.09,pickInk("紐の内側",base));
+    curve(60,v=>surface(PI*(v-.5),u),pickInk("紐の縁",cream),2,.36)
    }
   }else{
    const R=radius(0),F=radius(1);
-   oval(0,H/2,F,.125*F,a);
+   oval(0,H/2,F,.125*F,pickInk("高台",a));
    g.save();g.beginPath();trace(100,u=>[-radius(u),H*(u-.5)]);
    trace(60,v=>surface(PI*(v-.5),1),false);
-   trace(100,v=>[radius(1-v),H*(.5-v)],false);g.closePath();fill(b);g.clip();
+   trace(100,v=>[radius(1-v),H*(.5-v)],false);g.closePath();fill(pickInk("胴",b));g.clip();
    if(id===0||id===8){
     const step=T/n;
     for(let j=0;j<=n;j++){
@@ -80,9 +80,9 @@ function ceramicsFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],art:R,palette:
      const h=d3.interpolateRgb(a,d)(.45+.39*cos(p+.89));
      if(id===0){
       const grad=g.createLinearGradient(radius(.5)*sin(l),0,radius(.5)*sin(r),0);
-      fill(stops(grad,[base,h,b]))
-     }else fill(h);
-     pen(base,1.5,.63)
+      fill(pickInk("鎬",stops(grad,[base,h,b])))
+     }else fill(pickInk("面",h));
+     pen(pickInk("稜線",base),1.5,.63)
     }
    }else if(id===2){
     for(let k=0;k<3;k++){
@@ -91,7 +91,7 @@ function ceramicsFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],art:R,palette:
       const p=PI*(v-.5),q=p+phase;
       const u=.39-.117*k+(.23+.18*sin(3*q+t*.7))*pow(.5+.5*cos(n*q),3);
       return surface(p,u)
-     },false);g.lineTo(300,-160);g.closePath();fill([a,c,d][k],.87)
+     },false);g.lineTo(300,-160);g.closePath();fill(pickInk("釉薬",[a,c,d][k]),.87)
     }
    }else if(id===4){
     const edge=(v,j)=>{
@@ -99,50 +99,50 @@ function ceramicsFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],art:R,palette:
      return surface(p,j/n+.029*sin(4*q+j*.34)+.012*cos(7*q-j*.41))
     };
     for(let j=-2;j<=n+1;j++){
-     g.beginPath();trace(100,v=>edge(v,j));trace(100,v=>edge(1-v,j+1),false);fill(C[(j+4)%4]);pen(base,.65)
+     g.beginPath();trace(100,v=>edge(v,j));trace(100,v=>edge(1-v,j+1),false);fill(pickInk("文様",C[(j+4)%4]));pen(pickInk("文様",base),.65)
     }
    }else{
     for(let j=0;j<4;j++)for(let k=0;k<n;k++)curve(150,v=>{
      const p=PI*(v-.5);
      return surface(p,.03+.239*j+.14*k/n+.048*sin(5*(p+phase)+j*PI))
-    },j%2?a:d,1.9)
+    },pickInk("櫛目",j%2?a:d),1.9)
    }
    const width=radius(.5);
    g.beginPath();g.rect(-300,-260,600,520);
-   fill(stops(g.createLinearGradient(-width,0,width,0),['#090712bd','#fff9df48','#ffffff05','#120a1660','#090712d0']));
+   fill(pickInk("陰影",stops(g.createLinearGradient(-width,0,width,0),['#090712bd','#fff9df48','#ffffff05','#120a1660','#090712d0'])));
    g.restore();
-   oval(0,-H/2,R+2,R*.125+3,d);oval(0,-H/2,R-6,R*.11,base);
-   oval(0,2-H/2,R-10,R*.082,black,.7)
+   oval(0,-H/2,R+2,R*.125+3,pickInk("口縁",d));oval(0,-H/2,R-6,R*.11,pickInk("器の内側",base));
+   oval(0,2-H/2,R-10,R*.082,pickInk("器の内側",black),.7)
   }
  }else{
   const theta=t*.19;
-  oval(6,12,236,236,black,R?.paper ? .15:.75);
+  oval(6,12,236,236,pickInk("影",black),R?.paper ? .15:.75);
   const glaze=stops(g.createRadialGradient(-24,-32,0,0,0,235),R?[a,base,a,base,b]:[b,base,a,base,b]);
   if(id===1){
    const rim=p=>219+13*cos(p*n);
-   g.beginPath();trace(500,u=>polar(rim(T*u+theta),T*u));fill(glaze);pen(d,4);
+   g.beginPath();trace(500,u=>polar(rim(T*u+theta),T*u));fill(pickInk("皿",glaze));pen(pickInk("縁",d),4);
    for(let j=0;j<n;j++){
     const p=T*j/n-theta;
     for(const s of [-1,1]){
      g.beginPath();g.moveTo(...polar(94,p));
      trace(32,v=>polar(rim(p+s*v*PI/n),p+s*v*PI/n),false);
-     g.closePath();fill(s===1?c:d,.23+.21*cos(p+s))
+     g.closePath();fill(pickInk("花弁",s===1?c:d),.23+.21*cos(p+s))
     }
    }
-   for(let k=0;k<4;k++)curve(480,u=>polar(112+25*k+(k+1)*2.5*cos((T*u+theta)*n),T*u),d,1.5,.75);
-   oval(0,0,94,94,base);ring(94,d,4);ring(86,c,2)
+   for(let k=0;k<4;k++)curve(480,u=>polar(112+25*k+(k+1)*2.5*cos((T*u+theta)*n),T*u),pickInk("花弁",d),1.5,.75);
+   oval(0,0,94,94,pickInk("中央の円",base));ring(94,pickInk("中央の円",d),4);ring(86,pickInk("中央の円",c),2)
   }else{
-   oval(0,0,232,232,glaze);ring(231,R?c:d,4);ring(221,c,2);
+   oval(0,0,232,232,pickInk("皿",glaze));ring(231,pickInk("縁",R?c:d),4);ring(221,pickInk("縁",c),2);
    g.rotate(theta);
    if(id===3){
     for(let k=0;k<n;k++){
      const r=41+k*168/n,m=16+k*5;
      for(let j=0;j<m;j++){
       const p=T*j/m+k*.07;
-      oval(...polar(r,p),69/n,2.6,k%3?d:c,.88,p+.66*sin(4*p+t))
+      oval(...polar(r,p),69/n,2.6,pickInk("刻み",k%3?d:c),.88,p+.66*sin(4*p+t))
      }
     }
-    ring(26,c,3)
+    ring(26,pickInk("刻み",c),3)
    }else if(id===5){
     const seam=j=>Array.from({length:20},(_,k)=>{
      const r=228*k/19,p=T*(j+.29*sin(j*T/n)+.1*sin(k*2+j*T/n))/n;
@@ -167,30 +167,30 @@ function ceramicsFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],art:R,palette:
    }else if(id===7){
     for(let j=0;j<n;j++)for(let k=1;k<=14;k++){
      const p=T*j/n+1.4*sqrt(k),[x,y]=polar(k*14.6,p),r=min(6.7,k*40/n)*(.86+.14*sin(t+k));
-     oval(x+2,y+3,r,r,black,.55);oval(x,y,r,r,k%3?c:d);
-     oval(x-r*.28,y-r*.35,r*.32,r*.27,cream,.85)
+     oval(x+2,y+3,r,r,pickInk("盛り上げた点",black),.55);oval(x,y,r,r,pickInk("盛り上げた点",k%3?c:d));
+     oval(x-r*.28,y-r*.35,r*.32,r*.27,pickInk("盛り上げた点",cream),.85)
     }
-    oval(0,0,8,8,d)
+    oval(0,0,8,8,pickInk("盛り上げた点",d))
    }else if(id===9){
     for(let j=0;j<n;j++){
      const r=54+151*j/n,offset=rand(j)*.6;
-     curve(120,u=>polar(r+5*sin(9*u+j*.1),offset+u*(4.7+rand(j+7)+.42*sin(t))),j%5?d:c,1+rand(j+2)*3,.35+.59*rand(j+5))
+     curve(120,u=>polar(r+5*sin(9*u+j*.1),offset+u*(4.7+rand(j+7)+.42*sin(t))),pickInk("刷毛目",j%5?d:c),1+rand(j+2)*3,.35+.59*rand(j+5))
     }
    }else{
     for(let j=0;j<n;j++){
      const p=T*j/n;
-     curve(35,u=>polar(39+174*u,p+.2*sin(PI*u)),c,2);
+     curve(35,u=>polar(39+174*u,p+.2*sin(PI*u)),pickInk("象嵌",c),2);
      for(let k=0;k<4;k++){
       const r=62+42*k,q=p+PI/n+.2*sin(PI*(r-39)/174),[x,y]=polar(r,q);
       const size=min(14,2.25*r/n),o=.63+.35*sin(t-j*T/n-k);
       for(let f=0;f<6;f++){
        const h=q+T*f/6;
-       oval(x+size*.65*cos(h),y+size*.65*sin(h),size*.53,size*.26,d,o,h)
+       oval(x+size*.65*cos(h),y+size*.65*sin(h),size*.53,size*.26,pickInk("象嵌",d),o,h)
       }
-      oval(x,y,size*.23,size*.23,c)
+      oval(x,y,size*.23,size*.23,pickInk("象嵌",c))
      }
     }
-    ring(38,c,3);oval(0,0,21,21,d)
+    ring(38,pickInk("象嵌",c),3);oval(0,0,21,21,pickInk("象嵌",d))
    }
   }
  }

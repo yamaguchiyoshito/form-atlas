@@ -21,7 +21,7 @@ export const study_strata={
   draw:scene=>strataFrame(id,scene)
  }))
 };
-function strataFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],art:R,palette:C,d3}){
+function strataFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[n,speed,amp],art:R,palette:C,d3}){
  const {PI,sin,cos,abs,min,max,floor,exp,pow}=Math,T=2*PI,A=amp/100;
  let z=seed;
  const rnd=()=> (z=Math.imul(z,1664525)+1013904223>>>0)/4294967296;
@@ -42,14 +42,14 @@ function strataFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],art:R,palette:C,d
  function sky(){
   const grad=g.createLinearGradient(0,0,0,540);
   if(R){grad.addColorStop(0,R.bg);grad.addColorStop(.45,d3.interpolateRgb(R.bg,C[2])(.18));grad.addColorStop(1,C[1])}else{grad.addColorStop(0,ink(.18));grad.addColorStop(.59,ink(.91));grad.addColorStop(1,C[0])}
-  g.fillStyle=grad;g.fillRect(0,0,900,540);
+  g.fillStyle=pickInk("空",grad);g.fillRect(0,0,900,540);
  }
- g.save();g.lineJoin='round';g.lineCap='round';g.fillStyle=dark;g.fillRect(0,0,900,540);
+ g.save();g.lineJoin='round';g.lineCap='round';g.fillStyle=pickInk("地色",dark);g.fillRect(0,0,900,540);
  switch(id){
  case 0:
   for(let i=-7;i<=n+7;i++){
    const u=i/n,h=560*u,b=.48+.23*sin(i*1.72)+.16*cos(i*3.9);
-   ridge(x=>h+A*(58*sin(x*.013+t*.53+u)+28*cos(x*.023-t*.42)+14*sin(.008*x+t+u*5)),ink(b),ink(b+.17));
+   ridge(x=>h+A*(58*sin(x*.013+t*.53+u)+28*cos(x*.023-t*.42)+14*sin(.008*x+t+u*5)),pickInk("地層",ink(b)),pickInk("境界",ink(b+.17)));
   }break;
  case 1:
   for(const side of [-1,1]){
@@ -58,50 +58,50 @@ function strataFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],art:R,palette:C,d
    const d=n*.5*side*sin(t);
    for(let i=-8;i<34;i++){
     const h=i*23+d;
-    ridge(x=>h+A*(17*sin((x+d*.374)*.01+phase)+8*cos(.029*(x+d*.374)+i*.13)),ink(.22+.5*frac(i*.381)),i%4===0?C[3]:dark);
+    ridge(x=>h+A*(17*sin((x+d*.374)*.01+phase)+8*cos(.029*(x+d*.374)+i*.13)),pickInk("地層",ink(.22+.5*frac(i*.381))),pickInk("境界",i%4===0?C[3]:dark));
    }g.restore();
   }
-  curve(1,u=>[551-202*u,540*u]);pen(dark,5);break;
+  curve(1,u=>[551-202*u,540*u]);pen(pickInk("断層",dark),5);break;
  case 2:
   sky();
   for(let j=0;j<n;j++){
    const u=j/n,y=45+500*u,lip=x=>y+(.42+u)*A*(28*sin(x*.014+j*.91)+12*cos(x*.025-j*.5)+3*sin(x*.081+t));
-   ridge(x=>lip(x)-225/n,ink(.39+.32*u),C[3]);
+   ridge(x=>lip(x)-225/n,pickInk("段丘",ink(.39+.32*u)),pickInk("稜線",C[3]));
    for(let k=0;k<22;k++){
     const x=900*rnd();
-    curve(6,q=>[x+q*28,lip(x)-125/n+sin(t*2+x+q*3)]);pen(C[3],1.2,.57);
+    curve(6,q=>[x+q*28,lip(x)-125/n+sin(t*2+x+q*3)]);pen(pickInk("水面",C[3]),1.2,.57);
    }
-   ridge(lip,ink(.2+.19*u),C[3]);
+   ridge(lip,pickInk("段丘",ink(.2+.19*u)),pickInk("稜線",C[3]));
    for(let k=0;k<86;k++){
     const x=900*rnd(),a=frac(rnd()+t*.62);
-    curve(1,q=>[x,lip(x)+(a+q*.27)*290/n]);pen(C[3],1,.46);
+    curve(1,q=>[x,lip(x)+(a+q*.27)*290/n]);pen(pickInk("水面",C[3]),1,.46);
    }
   }break;
  case 3:{
   const pos=(u,q)=>[u*960-30,270+121*A*sin(T*n*u+t*.44+q)+19*A*sin(11*u-t*.8)];
   for(let j=30;j>=0;j--){
-   curve(420,u=>pos(u,-j*.037));pen(ink(.23+.055*cos(j*2)+j*.007),72+j*4);
+   curve(420,u=>pos(u,-j*.037));pen(pickInk("河岸",ink(.23+.055*cos(j*2)+j*.007)),72+j*4);
   }
-  curve(420,u=>pos(u,0));pen(C[3],66);pen(C[0],56);pen(C[1],44);
+  curve(420,u=>pos(u,0));pen(pickInk("河岸",C[3]),66);pen(pickInk("川",C[0]),56);pen(pickInk("川",C[1]),44);
   for(let j=0;j<215;j++){
    const u=frac(rnd()+t*.11),d=rnd()*33-16;
-   curve(6,q=>{const [x,y]=pos(u+.012*q,0);return [x,y+d]});pen(C[3],1.4,.75);
+   curve(6,q=>{const [x,y]=pos(u+.012*q,0);return [x,y+d]});pen(pickInk("川",C[3]),1.4,.75);
   }break;
  }
  case 4:{
   const peak=282-98*A;
   for(let j=0;j<110;j++){
    const u=frac(t*.51+rnd()),dx=rnd()-.5;
-   dot(450+dx*243*u,peak-180*u+23*sin(u*6+j),1+2*rnd(),C[2],1-u);
+   dot(450+dx*243*u,peak-180*u+23*sin(u*6+j),1+2*rnd(),pickInk("火の粉",C[2]),1-u);
   }
-  ridge(x=>peak+max(0,abs(x-450)-53)*.82+4*sin(x*.1),ink(.22),C[2]);
+  ridge(x=>peak+max(0,abs(x-450)-53)*.82+4*sin(x*.1),pickInk("火山",ink(.22)),pickInk("火山",C[2]));
   for(let j=0;j<n;j++){
    const s=(j+.5)/n*2-1,h=frac(t*.18+rnd()),a=phase+j;
    const pos=u=>[450+s*(41+338*u)+u*(12*sin(u*21+a)+6*cos(u*56+j)),peak+u*(552-peak)];
-   curve(140,pos);pen(C[0],10);pen(C[2],3);
-   curve(38,u=>pos(h*(.74+.26*u)));pen(C[3],4);
+   curve(140,pos);pen(pickInk("溶岩",C[0]),10);pen(pickInk("溶岩",C[2]),3);
+   curve(38,u=>pos(h*(.74+.26*u)));pen(pickInk("溶岩",C[3]),4);
   }
-  curve(1,u=>[398+104*u,peak]);pen(C[3],6);break;
+  curve(1,u=>[398+104*u,peak]);pen(pickInk("溶岩",C[3]),6);break;
  }
  case 5:{
   function branch(x,y,span,depth){
@@ -109,9 +109,9 @@ function strataFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],art:R,palette:C,d
    for(const sign of depth===0?[0]:[-1,1]){
     const dx=sign*span*.5+(rnd()-.5)*span*.15,p=T*rnd();
     const pos=u=>[x+dx*u+A*min(16,span*.14)*sin(u*PI)*sin(p+u*4+t*.6),y+len*u];
-    curve(19,pos);pen(C[0],w+4);pen(ink(.47+.4*depth/n),w);
+    curve(19,pos);pen(pickInk("分流",C[0]),w+4);pen(pickInk("分流",ink(.47+.4*depth/n)),w);
     const flow=frac(t*.34)*(n+1)-depth;
-    if(flow>=0&&flow<1)dot(...pos(flow),max(2.5,w*.18),C[3]);
+    if(flow>=0&&flow<1)dot(...pos(flow),max(2.5,w*.18),pickInk("砂粒",C[3]));
     if(depth<n)branch(...pos(1),span/2,depth+1);
    }
   }
@@ -123,12 +123,12 @@ function strataFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],art:R,palette:C,d
    for(const side of [-1,1]){
     const wall=v=>[450+86*A*sin(v*7+t*.55)+24*sin(v*13+phase)+side*(32+500*u+17*cos(v*15+u*7)),540*v];
     curve(190,wall);g.lineTo(450+side*540,540);g.lineTo(450+side*540,0);
-    fill(ink(.13+.62*u+.06*sin(i*4)));pen(C[3],1,.43);
+    fill(pickInk("岩肌",ink(.13+.62*u+.06*sin(i*4))));pen(pickInk("光",C[3]),1,.43);
    }
   }
   for(let i=0;i<60;i++){
    const x=425+165*sin(t*.63)+i;
-   curve(1,u=>[x+188*u,540*u]);pen(C[3],2,.08*sin(i*PI/60));
+   curve(1,u=>[x+188*u,540*u]);pen(pickInk("光",C[3]),2,.08*sin(i*PI/60));
   }break;
  case 7:
   sky();dot(617,142,74,C[3]);const mtn=R?d3.interpolateRgbBasis([d3.interpolateRgb(C[2],R.bg)(R.t*.92),C[1],C[0]]):null;
@@ -142,10 +142,10 @@ function strataFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],art:R,palette:C,d
  case 8:
   for(let j=0;j<n;j++){
    const x=(j+.5)*900/n,w=441/n,h=74+A*191*rnd(),u=frac(t*.68+rnd());
-   curve(2,v=>[x+(v*2-1)*w,abs(v-.5)<.1?h:0]);fill(ink(.18+.42*rnd()));pen(C[2],1);
-   dot(x,h+(439-h)*u*u,4,C[3]);
-   g.beginPath();g.ellipse(x,450,2+u*58,1+u*14,0,0,T);pen(C[2],2,1-u);
-   curve(2,v=>[x+(v*2-1)*w,abs(v-.5)<.1?534-h*.21:540]);fill(C[0]);
+   curve(2,v=>[x+(v*2-1)*w,abs(v-.5)<.1?h:0]);fill(pickInk("岩壁",ink(.18+.42*rnd())));pen(pickInk("岩壁",C[2]),1);
+   dot(x,h+(439-h)*u*u,4,pickInk("しずく",C[3]));
+   g.beginPath();g.ellipse(x,450,2+u*58,1+u*14,0,0,T);pen(pickInk("しずく",C[2]),2,1-u);
+   curve(2,v=>[x+(v*2-1)*w,abs(v-.5)<.1?534-h*.21:540]);fill(pickInk("反射",C[0]));
   }break;
  case 9:
   for(let j=n;j>0;j--){
@@ -153,7 +153,7 @@ function strataFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],art:R,palette:C,d
    curve(320,v=>{
     const a=v*T,r=61+299*u+A*(.45+.55*u)*(21*sin(3*a+t*.55)+14*cos(7*a-t+u*4)+9*sin(a*12+u*3));
     return [450+1.17*r*cos(a),270+.64*r*sin(a)];
-   });fill(ink(.12+.4*u));pen(ink(.93-.5*u),1.5);
+   });fill(pickInk("湖面",ink(.12+.4*u)));pen(pickInk("等高線",ink(.93-.5*u)),1.5);
   }break;
  case 10:{
   const islands=Array.from({length:n},()=>[rnd()*900,rnd()*540,52+65*rnd()]);
@@ -161,7 +161,7 @@ function strataFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],art:R,palette:C,d
    let h=0;
    for(const [X,Y,r] of islands)h+=exp(-((x-X)**2+(y-Y)**2)/(r*r));
    h+=A*(.06*sin(x*.067+y*.11)+.05*cos(.09*x-y*.053))-.32*sin(t);
-   g.fillStyle=ink(h<.52?.18+h*.51:h<.63?.99:.81-.14*min(3,h));
+   g.fillStyle=pickInk(h<.52?'海':h<.63?'海岸':'島',ink(h<.52?.18+h*.51:h<.63?.99:.81-.14*min(3,h)));
    g.fillRect(x,y,4,4);
   }break;
  }
@@ -173,10 +173,10 @@ function strataFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],art:R,palette:C,d
   };
   for(let j=0;j<=n;j++){
    const v=j/n;
-   curve(n,u=>pos(u,v));g.lineTo(1100,650);g.lineTo(-200,650);fill(dark);
-   curve(n,u=>pos(u,v));pen(ink(.99-.55*v),1.6);
+   curve(n,u=>pos(u,v));g.lineTo(1100,650);g.lineTo(-200,650);fill(pickInk("地形",dark));
+   curve(n,u=>pos(u,v));pen(pickInk("稜線",ink(.99-.55*v)),1.6);
    if(j<n)for(let i=0;i<=n;i++){
-    curve(1,q=>pos(i/n,v+q/n));pen(C[1],1,.73);
+    curve(1,q=>pos(i/n,v+q/n));pen(pickInk("稜線",C[1]),1,.73);
    }
   }break;
  }

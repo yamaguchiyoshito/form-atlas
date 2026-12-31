@@ -44,23 +44,23 @@ function renderTrace(id,K){
     y+=.038*A*(target-y)+2.6*cos(k*.12+j*.08+q);
     track.push([x,y+(j-13)*6])
    }
-   path(130,s=>track[Math.round(s*130)],tone(.48+.39*sin(j)),2,.6);
-   for(let i=0;i<4;i++)dot(...track[floor(frac(time*.36+j*.038+i*.25)*130)],3,d,.76)
+   path(130,s=>track[Math.round(s*130)],K.shade(1,.48+.39*sin(j)),2,.6);
+   for(let i=0;i<4;i++)dot(...track[floor(frac(time*.36+j*.038+i*.25)*130)],3,K.role(2,d),.76)
   }
   // The downstream trace samples progressively older positions.
   break}
  case 1:{
   const count=5+floor(u/6)+floor(time*.21)%12,p=frac(time*.21);
   at(0,0,-.13,()=>{
-   box(-275,-183,550,366,c);
+   box(-275,-183,550,366,K.role(1,c));
    for(let j=0;j<count;j++){
     const x=490*(rand(j)-.5),q=148*(rand(j+33)-.5);
-    line(x-q,-183,x+q,183,a,3,(1-j/count)*.85);
-    line(x-q+3,-183,x+q+3,183,paper,2,1-j/count)
+    line(x-q,-183,x+q,183,K.role(2,a),3,(1-j/count)*.85);
+    line(x-q+3,-183,x+q+3,183,K.role(2,paper),2,1-j/count)
    }
    const fold=256*(1-cos(T*p))*.5*A*.68;
-   poly([[275,-183],[275-fold,-183],[275-fold-70,183],[275,183]],b,.84);
-   line(275-fold,-183,205-fold,183,d,4)
+   poly([[275,-183],[275-fold,-183],[275-fold-70,183],[275,183]],K.role(3,b),.84);
+   line(275-fold,-183,205-fold,183,K.role(4,d),4)
   });break}
  case 2:{
   function branch(x,y,k,h,index){
@@ -68,54 +68,54 @@ function renderTrace(id,K){
    for(const s of [-1,1]){
     const X=x+109,Y=y+s*h*(.9+.1*sin(time+index+span))+h*.19*(rand(index)-.5);
     const f=clamp((time%8)*(.5+u/110)+1-(6-k));
-    line(x,y,x+(X-x)*f,y+(Y-y)*f,tone(.92-.077*k),k);
+    line(x,y,x+(X-x)*f,y+(Y-y)*f,K.shade(2,.92-.077*k),k);
     if(f===1)branch(X,Y,k-1,h*.53,index*2+(s+1)/2);
     else if(f>0)dot(x+(X-x)*f,y+(Y-y)*f,4)
    }
   }
-  line(-410,0,-330,0,d,6);branch(-330,0,6,76+25*A,1);break}
+  line(-410,0,-330,0,K.role(1,d),6);branch(-330,0,6,76+25*A,1);break}
  case 3:
   for(let j=m;j>=0;j--){
    const f=j/m,q=time-f*span;
-   ring(235*cos(q),105*sin(2*q),68+21*A*cos(3*q),tone(1-f*.66),j?2:5,.06+.83*exp(-280*(f-.49)**2)+.9*exp(-45*f))
+   ring(235*cos(q),105*sin(2*q),68+21*A*cos(3*q),K.shade(j?2:1,1-f*.66),j?2:5,.06+.83*exp(-280*(f-.49)**2)+.9*exp(-45*f))
   }break;
  case 4:
   for(let j=m;j>=0;j--){
    const f=j/m,q=time-f*span;
-   path(120,s=>[760*s-380,f*305-148+A*(29*sin(9*s+q)+19*cos(19*s-q*.6))],tone(.92-.66*f),1.6)
+   path(120,s=>[760*s-380,f*305-148+A*(29*sin(9*s+q)+19*cos(19*s-q*.6))],K.shade(f<.5?1:2,.92-.66*f),1.6)
   }break;
  case 5:
   for(let j=0;j<m*4;j++){
    const f=frac(time/span+rand(j+300)),x=(rand(j)-.5)*745,y=(rand(j+600)-.5)*392;
-   dot(x,y,(4+14*A)*min(1,f*8),tone(.34+rand(j)*.6),.67*(1-f));
-   if(f<.14)ring(x,y,f*246,c,2,1-f/.14)
+   dot(x,y,(4+14*A)*min(1,f*8),K.shade(1,.34+rand(j)*.6),.67*(1-f));
+   if(f<.14)ring(x,y,f*246,K.role(2,c),2,1-f/.14)
   }break;
  case 6:
   for(let j=0;j<m;j++){
    const f=j/m,q=time-f*span*.54,x=312-622*f,y=72*sin(q);
-   for(const s of [-1,1])line(x,y,x-58,y+s*(18+106*f*A),tone(.94-.64*f),2,1-f*.72)
+   for(const s of [-1,1])line(x,y,x-58,y+s*(18+106*f*A),K.shade(1,.94-.64*f),2,1-f*.72)
   }
-  at(312,72*sin(time),.3*cos(time),()=>poly([[-26,-12],[26,0],[-26,12]],paper));break;
+  at(312,72*sin(time),.3*cos(time),()=>poly([[-26,-12],[26,0],[-26,12]],K.role(2,paper)));break;
  case 7:
-  path(1700,s=>polar(18+187*s+16*A*sin(111*s-3*time),T*span*s+time*.4),d,2);
-  for(let j=0;j<m;j++){const s=j/m;dot(...polar(18+187*s+16*A*sin(111*s-3*time),T*span*s+time*.4),3,c)}
+  path(1700,s=>polar(18+187*s+16*A*sin(111*s-3*time),T*span*s+time*.4),K.role(1,d),2);
+  for(let j=0;j<m;j++){const s=j/m;dot(...polar(18+187*s+16*A*sin(111*s-3*time),T*span*s+time*.4),3,K.role(2,c))}
   break;
  case 8:
   for(let j=0;j<12+floor(u*.28);j++){
    const s=(j+frac(time*2))/(12+floor(u*.28)),x=370-740*s,y=94*A*sin(6*s+time*.42)+19*(-1)**(j+floor(time*2));
-   at(x,y,-.55*cos(6*s+time*.42),()=>{dot(0,0,10,c,1-s,6);dot(12,0,5,d,1-s)})
+   at(x,y,-.55*cos(6*s+time*.42),()=>{dot(0,0,10,K.role(1,c),1-s,6);dot(12,0,5,K.role(2,d),1-s)})
   }break;
  case 9:
   for(let j=0;j<m*2;j++){
    const f=frac(time/span+rand(j)),q=min(1,f*2),x=(rand(j+260)-.5)*713*q;
    const y=166*q-79-490*A*q*(1-q);
-   if(q<1)line(x*.93,y-17*(2*q-1),x,y,c,2);
-   dot(x,y+q*rand(j)*73,3+3*q,d,1-f)
+   if(q<1)line(x*.93,y-17*(2*q-1),x,y,K.role(1,c),2);
+   dot(x,y+q*rand(j)*73,3+3*q,K.role(2,d),1-f)
   }break;
  case 10:
   for(let i=0;i<32;i++)for(let j=0;j<24;j++){
    const q=time-j*span/24;
-   box(i*23-366,181-17*j,18,13,tone(.53+.39*cos(q+i*.37+A*sin(q*2-i))),.99-j*.022)
+   box(i*23-366,181-17*j,18,13,K.shade(1,.53+.39*cos(q+i*.37+A*sin(q*2-i))),.99-j*.022)
   }break;
  case 11:
   for(let j=0;j<m;j++){
@@ -125,7 +125,7 @@ function renderTrace(id,K){
     let r=221;
     for(let k=0;k<8;k++)r-=A*32*max(0,cos(p-k*2.4))**12*clamp(f*4-k*.39+.2*sin(time+k));
     return polar(r-70*f,p)
-   },tone(.32+.6*f),1.5,.62)
+   },K.shade(f<.5?1:2,.32+.6*f),1.5,.62)
   }break
  }
 }
@@ -152,11 +152,11 @@ function renderClock(id,K){
   }
   const phase=.035*x+.018*y+q*1.6+1.9*sin(.02*y+q);
   const pos=h=>[x+8*cos(h),y+8*sin(h+.015*x)];
-  if(id===6)dot(...pos(phase-1.6*lag),3,c,.32);
-  dot(...pos(phase),2.9+1.6*cos(phase),tone(.61+.35*sin(phase)),.93)
+  if(id===6)dot(...pos(phase-1.6*lag),3,K.role(2,c),.32);
+  dot(...pos(phase),2.9+1.6*cos(phase),K.shade(1,.61+.35*sin(phase)),.93)
  }
- if(id===0)ring(0,0,R,d,1.6);
- if(id===1)line(R-125,-238,R-125,238,d,2)
+ if(id===0)ring(0,0,R,K.role(2,d),1.6);
+ if(id===1)line(R-125,-238,R-125,238,K.role(2,d),2)
 }
 export const timeStudies=[
  phenomenonGroup('時間の非対称性・履歴と蓄積','Trace',traces,renderTrace,[['記録の長さ',48,14,84],['変化の強さ％',100,30,136]],'速度を落として、新しい跡と古い跡の違いを見てください。'),

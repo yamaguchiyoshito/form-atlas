@@ -30,7 +30,7 @@ for(const [i,a] of hingeVertices.entries())for(const [j,b] of hingeVertices.entr
   const adjacent=(p,q)=>Math.abs(Math.hypot(...p.map((v,l)=>v-q[l]))-2)<1e-6;
   if(adjacent(a,b)&&adjacent(b,c)&&adjacent(c,a))hingeTriangles.push([a,b,c]);
  }
-function hingeFrame(id,{ctx:g,frame,seed,values:[n,speed,tilt],palette:C,d3}){
+function hingeFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[n,speed,tilt],palette:C,d3}){
  const {sin,cos,PI,min,max,abs,hypot}=Math,T=2*PI,t=frame*speed/4000+seed*.18;
  const u=.5+.5*sin(t*1.25),pitch=tilt*PI/180;
  const yaw=(id===7 ? -.62 : [3,6].includes(id) ? .21 : .57)+([0,1,2,9,11].includes(id)?t*.21:.12*sin(t*.52));
@@ -153,14 +153,14 @@ function hingeFrame(id,{ctx:g,frame,seed,values:[n,speed,tilt],palette:C,d3}){
  }
  }
  const scale=min(1.25,806/(right-left),466/(bottom-top));
- g.save();g.fillStyle=bg;g.fillRect(0,0,900,540);
+ g.save();g.fillStyle=pickInk("地色",bg);g.fillRect(0,0,900,540);
  g.translate(450,270);g.scale(scale,scale);g.translate(-(left+right)/2,-(top+bottom)/2);
  g.lineJoin='round';g.lineWidth=1/scale;
  faces.sort((a,b)=>a.depth-b.depth);
  for(const {points,tone} of faces){
   g.beginPath();for(const [x,y] of points)g.lineTo(x,y);
-  g.closePath();g.fillStyle=inks[tone];g.fill();
-  g.strokeStyle=inks[Math.min(100,tone+17)];g.stroke();
+  g.closePath();g.fillStyle=pickInk("折り面",inks[tone]);g.fill();
+  g.strokeStyle=pickInk("折り目",inks[Math.min(100,tone+17)]);g.stroke();
  }
  g.restore();
 }

@@ -1,8 +1,10 @@
 export function press(id,st,out,env){
+ const rc=st.roles??[];
  const {layer,cinema,ctx,pane,palettes,$,W,H,TAU}=env;
  const {sin,cos,sqrt,floor,abs,min,max,exp}=Math;
 const [a,b,d]=st.v,mode=id-312,live=out===ctx,base=layer(),paper=layer(),g=paper.getContext('2d'),plates=Array.from({length:4},layer),raw=plates.map(p=>p.getContext('2d').createImageData(W,H)),inks=[
-['#eec17d','#cb5340','#287889','#102748'],['#fbd559','#e85830','#4559a0','#162442'],['#c6a277','#905637','#5b5652','#211e23'],['#d7bb93','#9b7860','#64504a','#211b20'],['#ffd74e','#e52a70','#008cbc','#18233b'],['#f7bd4c','#ff4561','#2164ad','#382758'],['#fddf89','#f85538','#008b88','#152b4f'],['#c2d8ed','#6890bd','#154e9a','#04174b'],['#dabc81','#c75646','#338894','#233545'],['#fdaf54','#f05051','#454392','#172339'],['#f7d99b','#e57a4f','#913c42','#29192e'],['#ebba73','#e84d54','#28518c','#142341']][mode].map(q=>d3.rgb(q));
+['#eec17d','#cb5340','#287889','#102748'],['#fbd559','#e85830','#4559a0','#162442'],['#c6a277','#905637','#5b5652','#211e23'],['#d7bb93','#9b7860','#64504a','#211b20'],['#ffd74e','#e52a70','#008cbc','#18233b'],['#f7bd4c','#ff4561','#2164ad','#382758'],['#fddf89','#f85538','#008b88','#152b4f'],['#c2d8ed','#6890bd','#154e9a','#04174b'],['#dabc81','#c75646','#338894','#233545'],['#fdaf54','#f05051','#454392','#172339'],['#f7d99b','#e57a4f','#913c42','#29192e'],['#ebba73','#e84d54','#28518c','#142341']][mode].map((q,i)=>d3.rgb(rc[i+1]??q));
+const substrate=d3.rgb(rc[0]??'#f7f1de');
 cinema(264,{...st,v:[a,0,0,50]},base.getContext('2d'));
 const src=base.getContext('2d').getImageData(0,0,W,H).data,Y=new Float32Array(W*H),sheet=g.createImageData(W,H),cl=x=>min(1,max(0,x)),px=(x,y)=>max(0,min(H-1,y))*W+max(0,min(W-1,x));
 let seed=st.seed*741+3;function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -10,7 +12,7 @@ for(let j=0;j<Y.length;j++){let i=j*4;Y[j]=(src[i]*.299+src[i+1]*.587+src[i+2]*.
 const angles=[0,.26,1.31,.785].map(z=>[cos(z),sin(z)]);
 for(let y=0,j=0;y<H;y++)for(let x=0;x<W;x++,j++){
  let i=j*4,L=Y[j],D=1-L,r=src[i]/255,u=src[i+1]/255,f=src[i+2]/255,n=rnd(),grain=(n-.5)*18,edge=cl(2.6*(abs(L-Y[px(x+2,y)])+abs(L-Y[px(x,y+2)]))),warm=cl((r-f)*1.65),cool=cl((f-r)*1.8);
- sheet.data[i]=247+grain;sheet.data[i+1]=241+grain;sheet.data[i+2]=222+grain;sheet.data[i+3]=255;
+ sheet.data[i]=substrate.r+grain;sheet.data[i+1]=substrate.g+grain;sheet.data[i+2]=substrate.b+grain;sheet.data[i+3]=255;
  let p0=cl(.76+warm-L*.78),p1=cl(warm+.38*D),p2=cl(cool+D*.78-.19),p3=cl((D-.54)*1.86+edge*.74);
  switch(mode){
  case 0:{

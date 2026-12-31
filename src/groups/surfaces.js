@@ -22,7 +22,7 @@ export const study_surfaces={
   }))
 };
 
-function surfaceFrame(id,{ctx:g,frame,seed,values:[v,speed,tilt,grid],palette:C,d3}){
+function surfaceFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[v,speed,tilt,grid],palette:C,d3}){
   const {PI,cos,sin,sqrt,hypot,abs,min,max}=Math,T=2*PI;
   const t=frame*speed/4100+(seed-42)*.017,ink='#060817';
   const angle=(id===2||id===3) ? .25*sin(t) : t*.46+.27;
@@ -144,15 +144,15 @@ function surfaceFrame(id,{ctx:g,frame,seed,values:[v,speed,tilt,grid],palette:C,
   g.save();
   const bg=g.createRadialGradient(450,267,5,450,267,490);
   bg.addColorStop(0,d3.interpolateRgb(ink,C[0])(.25));bg.addColorStop(1,ink);
-  g.fillStyle=bg;g.fillRect(0,0,900,540);g.translate(450,270);
+  g.fillStyle=pickInk("地色",bg);g.fillRect(0,0,900,540);g.translate(450,270);
   faces.sort((a,b)=>a.depth-b.depth);
   g.lineJoin='round';
   for(const {points,color} of faces){
     g.beginPath();for(const [x,y] of points)g.lineTo(x,y);g.closePath();
-    g.fillStyle=color;g.fill();
-    g.strokeStyle=color;g.lineWidth=.82;g.stroke();
+    g.fillStyle=pickInk("曲面",color);g.fill();
+    g.strokeStyle=pickInk("曲面",color);g.lineWidth=.82;g.stroke();
     if(grid){
-      g.strokeStyle=ink;g.globalAlpha=grid/100;g.lineWidth=1.08;g.stroke();g.globalAlpha=1;
+      g.strokeStyle=pickInk("格子",ink);g.globalAlpha=grid/100;g.lineWidth=1.08;g.stroke();g.globalAlpha=1;
     }
   }
   g.restore();

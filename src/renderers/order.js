@@ -1,4 +1,5 @@
 export function reorderAtlas(id,st,out,env){
+ const rc=st.roles??[],inks=rc.map(h=>h&&d3.rgb(h));
  const {layer,cinema,ctx,pane,palettes,$,W,H,TAU}=env;
  const {sin,cos,sqrt,floor,abs,min,max,exp}=Math;
  const [a,b,d]=st.v,mode=id-372,live=out===ctx,base=layer(),work=layer(),g=work.getContext('2d'),power=d/100;
@@ -40,7 +41,16 @@ export function reorderAtlas(id,st,out,env){
  let seq=line.slice().sort((i,j)=>score[i]-score[j]);
  for(let n=0;n<line.length;n++){
  let i=line[n],j=seq[n],dx=i%W-j%W,dy=floor(i/W)-floor(j/W);
- result[i]=original[j];dist[i]=scale[min(1024,Math.round(sqrt(dx*dx+dy*dy)))];
+ result[i]=original[j];
+ if(inks.length){
+  // Use position in the actual sorted sequence (row, arc, tile, etc.).
+  const k=4*i,f=n/(line.length-1);
+  for(let h=0;h<3;h++){
+   const ch='rgb'[h],v=z[k+h];
+   z[k+h]=mix(v,mix(inks[0]?.[ch]??v,inks[1]?.[ch]??v,f),.72);
+  }
+ }
+ dist[i]=scale[min(1024,Math.round(sqrt(dx*dx+dy*dy)))];
  }}
  g.putImageData(im,0,0);
  const heat=layer();heat.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(dist.buffer),W,H),0,0);

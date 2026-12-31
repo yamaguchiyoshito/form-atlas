@@ -97,15 +97,23 @@ function compareFields(id,K){
  }
  const left=apply(apply(base,A,u/100),B,v/100),right=apply(apply(base,B,v/100),A,u/100);
  const diff=left.map((x,i)=>abs(x-right[i]));
+ // Both orders must keep the same value scale; only the third panel
+ // can use a separate highlight. Interpolate endpoints in display space.
+ const low=K.role(1,null),high=K.role(2,null),mark=K.role(3,null);
+ const pair=low||high?[
+   ...(low?K.gradient(low,colors[63],64):colors.slice(0,64)),
+   ...(high?K.gradient(colors[64],high,64):colors.slice(64))
+ ]:colors;
+ const delta=mark?K.gradient(colors[0],mark):colors;
  const labels=['A → B','B → A','差分'];
  g.textAlign='center';
  g.font='bold 21px sans-serif';
  for(const [j,F] of [left,right,diff].entries()){
-  const x=(j-1)*294;
+  const x=(j-1)*294,scale=j===2?delta:pair;
   box(x-137,-137,274,274,tone(.32));
   // Draw equal-sized cells in each panel, including in offline captures.
   const w=270/N;
-  for(let i=0;i<F.length;i++)box(x-135+i%N*w,floor(i/N)*w-135,w+.32,w+.32,colors[round(127*F[i])]);
+  for(let i=0;i<F.length;i++)box(x-135+i%N*w,floor(i/N)*w-135,w+.32,w+.32,scale[round(127*F[i])]);
   g.fillStyle=paper;g.globalAlpha=1;g.fillText(labels[j],x,-158)
  }
  g.font='20px sans-serif';g.fillText('A  '+A+'      B  '+B,0,183)

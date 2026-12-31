@@ -1,4 +1,5 @@
 export function modelAtlas(id,st,out,env){
+ const rc=st.roles??[];
  const {layer,cinema,ctx,pane,palettes,$,W,H,TAU}=env;
  const {sin,cos,sqrt,floor,abs,min,max,exp}=Math;
  const [a,b,d]=st.v,mode=id-420,live=out===ctx,base=layer(),work=layer(),g=work.getContext('2d'),power=d/100;
@@ -12,7 +13,7 @@ export function modelAtlas(id,st,out,env){
  if(col){g.closePath();g.fillStyle=col;g.fill()}
  if(line){g.strokeStyle=line;g.lineWidth=width;g.stroke()}}
  function dot(p,r,c){g.fillStyle=c;g.beginPath();g.arc(...p,r,0,TAU);g.fill()}
- let bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#182439');bg.addColorStop(1,'#070c19');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ let bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,rc[0]??'#182439');bg.addColorStop(1,rc[0]??'#070c19');g.fillStyle=bg;g.fillRect(0,0,W,H);
  g.lineJoin='round';path([P(0,0),P(W,0),P(W,H),P(0,H)],'#10192a','#42516b');
  const rows=[];
  for(let j=0;j<ny;j++){
@@ -22,6 +23,7 @@ export function modelAtlas(id,st,out,env){
  for(let y=floor(j*dy);y<floor((j+1)*dy);y++)for(let x=floor(i*dx);x<floor((i+1)*dx);x++){
  let o=4*(y*W+x);r+=src[o];v+=src[o+1];t+=src[o+2];n++}
  let c=[r/n,v/n,t/n],val=(.2126*r+.7152*v+.0722*t)/(255*n);
+ if(rc[1]&&mode!==0){const col=d3.rgb(rc[1]);c=[col.r,col.g,col.b].map(v=>v*(.4+val))}
  if(flipped)val=1-val;
  if(mode===7)val=Math.round(val*b)/b;
  let x=i*dx,y=j*dy,h=val*high;
@@ -33,7 +35,7 @@ export function modelAtlas(id,st,out,env){
  g.beginPath();
  for(let polygon of shape.coordinates)for(let ring of polygon){
  ring.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](...P(x*dx,y*dy,q*high)));g.closePath()}
- g.fillStyle=d3.interpolateRgbBasis(['#142240','#345088','#2ea99f','#fbe39a','#fff8da'])(q);
+ g.fillStyle=rc[1]??d3.interpolateRgbBasis(['#142240','#345088','#2ea99f','#fbe39a','#fff8da'])(q);
  g.fill('evenodd');g.strokeStyle='#b3f7ecaa';g.lineWidth=.9;g.stroke()}
  }else for(let j=0;j<ny;j++){
  let row=rows[j];
@@ -46,9 +48,9 @@ export function modelAtlas(id,st,out,env){
  let {x,y,p,c,h,val}=row[i],right=row[i+1],next=rows[j+1]?.[i],corner=rows[j+1]?.[i+1];
  let A=P(x,y,h),B=P(x+dx,y,h),C=P(x+dx,y+dy,h),D=P(x,y+dy,h),foot=P(x+dx/2,y+dy/2),col=tint(c,1.23);
  if(mode===0||mode===7){
- let ink=mode===7?d3.interpolateRgbBasis(['#19334b','#168584','#bfcf9b','#fcaa61','#fff6cc'])(val):col;
- if(!right||right.h<h)path([B,C,P(x+dx,y+dy,right?.h||0),P(x+dx,y,right?.h||0)],mode===7?'#1a3850':tint(c,.52));
- if(!next||next.h<h)path([D,C,P(x+dx,y+dy,next?.h||0),P(x,y+dy,next?.h||0)],mode===7?'#2b545e':tint(c,.77));
+ let ink=mode===7?d3.interpolateRgbBasis(['#19334b','#168584','#bfcf9b','#fcaa61','#fff6cc'])(val):(rc[1]??col);if(mode===7&&rc[1])ink=rc[1];
+ if(!right||right.h<h)path([B,C,P(x+dx,y+dy,right?.h||0),P(x+dx,y,right?.h||0)],mode===7?'#1a3850':rc[2]??tint(c,.52));
+ if(!next||next.h<h)path([D,C,P(x+dx,y+dy,next?.h||0),P(x,y+dy,next?.h||0)],mode===7?'#2b545e':rc[3]??tint(c,.77));
  path([A,B,C,D],ink,mode===7?ink:'#0d1a2a85',.65)
  }else if(mode===1){
  if(right)path([p,right.p],null,tint(c,1.55),1.25);

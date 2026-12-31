@@ -1,17 +1,18 @@
 export function penAtlas(id,st,out,env){
+ const rc=st.roles??[];
  const {layer,cinema,ctx,pane,palettes,$,W,H,TAU}=env;
  const {sin,cos,sqrt,floor,abs,min,max,exp}=Math;
  const [a,b,d]=st.v,mode=id-444,live=out===ctx,base=layer(),work=layer(),g=work.getContext('2d'),power=d/100;
  cinema(264,{...st,v:[a,0,0,50]},base.getContext('2d'));
  const src=base.getContext('2d').getImageData(0,0,W,H).data,im=g.createImageData(W,H),z=im.data,cl=x=>min(1,max(0,x)),mix=(x,y,k)=>x+(y-x)*k;
  let drag=null,seed=st.seed*1347+27,done=0;
- const rand=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296),ink=layer(),t=ink.getContext('2d'),segs=[],paper='#0a1220';
- const ramp=Array.from({length:128},(_,i)=>d3.interpolateRgbBasis(['#3f5b83','#47bcbe','#f3d590','#fffae2'])(i/127));
+ const rand=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296),ink=layer(),t=ink.getContext('2d'),segs=[],paper=rc[0]??'#0a1220';
+ const ramp=Array.from({length:128},(_,i)=>d3.interpolateRgbBasis([rc[1]??'#3f5b83',rc[1]??'#47bcbe',rc[2]??'#f3d590',rc[2]??'#fffae2'])(i/127));
  function add(x,y,u,v,w,pass=0){
  let X=(x+u)*.5,Y=(y+v)*.5;
  if(X<0||Y<0||X>=W||Y>=H)return;
  let j=4*(floor(Y)*W+floor(X)),f=(pass===1?src[j]:pass===2?src[j+2]:.2126*src[j]+.7152*src[j+1]+.0722*src[j+2])/255;
- segs.push([x,y,u,v,max(.35,w*(.045+.94*f)),pass===1?'#fa9257':pass===2?'#68cef5':ramp[Math.round(127*f)]])
+ segs.push([x,y,u,v,max(.35,w*(.045+.94*f)),pass===1?rc[1]??'#fa9257':pass===2?rc[2]??'#68cef5':ramp[Math.round(127*f)]])
  }
  function line(x,y,u,v,w,pass=0){
  let n=Math.ceil(Math.hypot(x-u,y-v)/3);

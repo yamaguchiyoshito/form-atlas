@@ -1,8 +1,11 @@
 export function warpAtlas(id,st,out,env){
+ const rc=st.roles??[];
  const {layer,cinema,ctx,pane,palettes,$,W,H,TAU}=env;
  const {sin,cos,sqrt,floor,abs,min,max,exp}=Math;
  const [a,b,d]=st.v,mode=id-360,live=out===ctx,base=layer(),work=layer(),g=work.getContext('2d'),power=d/100;
- cinema(264,{...st,v:[a,0,0,50]},base.getContext('2d'));
+ cinema(264,{...st,v:[a,0,0,50],sceneRoles:rc},base.getContext('2d'));
+ const original=rc.some(Boolean)?layer():base;
+ if(original!==base)cinema(264,{...st,v:[a,0,0,50]},original.getContext('2d'));
  if(live&&env.warpGrid){
  let t=base.getContext('2d');t.beginPath();
  for(let i=0;i<W;i+=45){t.moveTo(i,0);t.lineTo(i,H)}
@@ -34,7 +37,7 @@ export function warpAtlas(id,st,out,env){
  g.putImageData(im,0,0);
  function show(){
  let w=Math.round(W*st.v[3]/100);
- out.drawImage(base,0,0);
+ out.drawImage(original,0,0);
  if(!(live&&env.plainType)&&w){out.drawImage(work,0,0,w,H,0,0,w,H);if(w<W){out.fillStyle='#ffffffc9';out.fillRect(w-1,0,2,H)}}
  if(live&&env.inspectCloth&&drag){let [x,y]=drag;out.save();out.beginPath();out.arc(x,y,103,0,TAU);out.strokeStyle='#151e31';out.lineWidth=9;out.stroke();out.strokeStyle='#fffce6';out.lineWidth=4;out.stroke();out.clip();out.imageSmoothingEnabled=false;out.drawImage(out.canvas,x-4*x,y-4*y,W*4,H*4);out.restore()}
  }

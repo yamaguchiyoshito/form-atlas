@@ -21,18 +21,18 @@ function omitWorld(id,K){
   const n=v+12,s=465/n;
   for(let i=-n;i<n;i++)for(let j=-n/2;j<n/2;j++){
    const x=i*s,y=j*s,D=(x,y)=>hypot(x,y)-R(atan2(y,x)),d=D(x,y);
-   if(id===1&&d>0)dot(x,y,s*(.48-.39*h),tone(.36+.55*rand(i+160*j)));
+   if(id===1&&d>0)dot(x,y,s*(.48-.39*h),K.shade(1,.36+.55*rand(i+160*j)));
    if(id===7){
     let count=0;
     for(let k=0;k<9;k++)if(D(x+s*(k%3-1),y+s*(floor(k/3)-1))<0)count++;
-    if(count>h*9)box(x,y,s*.91,s*.91,tone(.83))
+    if(count>h*9)box(x,y,s*.91,s*.91,K.shade(1,.83))
    }
-   if(id===9)box(x,y,s,s,tone(.47+(d<0?.49*(1-h):0)));
-   if(id===11&&d<0&&d>-124*(1-h)-s)dot(x,y,s*.52,tone(.94+.55*d/(124*(1-h)+s)));
+   if(id===9)box(x,y,s,s,K.shade(1,.47+(d<0?.49*(1-h):0)));
+   if(id===11&&d<0&&d>-124*(1-h)-s)dot(x,y,s*.52,K.shade(1,.94+.55*d/(124*(1-h)+s)));
   }return
  }
  for(let i=0;i<v;i++){
-  const f=i/v,a=T*f,k=tone(.32+.63*f);
+  const f=i/v,a=T*f,k=K.shade(1,.32+.63*f);
   switch(id){
    case 0:path(8,s=>{const q=a+T*s*(1-h)/v;return polar(R(q),q)},k,6);break;
    case 2:path(48,s=>[710*(f+s*(1-h)/v)-355,152*sin(13*(f+s*(1-h)/v)+p)],k,5);break;
@@ -44,7 +44,7 @@ function omitWorld(id,K){
      const [x,y]=polar(212,i*d+p),[X,Y]=polar(212,(i+sign)*d+p);
      line(x,y,x+(X-x)*.5*(1-h),y+(Y-y)*.5*(1-h),k,5)
     }break}
-   case 5:for(const d of [-1,1])path(16,s=>{const z=f+s*(d<0?1:1-h)/v;return [d*(164+99*sin(10*z+p)),420*z-210]},k,4);break;
+   case 5:for(const d of [-1,1])path(16,s=>{const z=f+s*(d<0?1:1-h)/v;return [d*(164+99*sin(10*z+p)),420*z-210]},K.shade(d<0?1:2,.32+.63*f),4);break;
    case 6:for(let j=0;j<1200;j++){const q=j*T/1200,[x,y]=polar(R(q),q);if(abs(y-440*f+220)<6*(1-h)+1)dot(x,y,3,k)}break;
    case 8:line(...polar(210*h,a+p*.3),...polar(R(a)+96,a+p*.3),k,3);break;
    case 10:path(98,s=>polar(38+185*f,i*2.4+p+T*(1-h)*s),k,3);break;
@@ -77,21 +77,21 @@ function restoreWorld(id,K){
     if(id===8){if(d<best){best=d;c=z}}
     else{const w=d**(-.4-h*2);total+=w;c+=z*w}
    }
-   box(x,y,12,12,tone(id===8?c:c/total),id===8?1-.77*h:1)
+   box(x,y,12,12,K.shade(1,id===8?c:c/total),id===8?1-.77*h:1)
   }
-  for(const [x,y,c] of samples){dot(x,y,8,paper);dot(x,y,6,tone(c))}return
+  for(const [x,y,c] of samples){dot(x,y,8,K.role(3,paper));dot(x,y,6,K.shade(2,c))}return
  }
  if(id===11){
   for(const d of [-1,1])path(400,s=>{
    let r=144;
    for(let j=1;j<=v;j++)if(d===-1||j<=1+v*(1-h))r+=41*sin(s*T*(j+1)+j*j+p)/j;
    return [210*d+r*cos(T*s),r*sin(T*s)]
-  },tone(d<0?.43:.89),3);return
+  },K.shade(d<0?1:2,d<0?.43:.89),3);return
  }
  const a=.5-.43*h,b=.5+.43*h,L=F(a),R=F(b),slope=x=>(F(x+1/v)-F(x-1/v))*v/2;
  const X=x=>764*x-382;
- path(300,s=>[X(s),F(s)],tone(.48),1.7,.6);
- for(const side of [-1,1])path(120,s=>{const x=side<0?s*a:b+(1-b)*s;return [X(x),F(x)]},paper,4);
+ path(300,s=>[X(s),F(s)],K.role(1,tone(.48)),1.7,.6);
+ for(const side of [-1,1])path(120,s=>{const x=side<0?s*a:b+(1-b)*s;return [X(x),F(x)]},K.role(2,paper),4);
  for(let i=0;i<(id===2?v:1);i++){
   path(140,s=>{
    const x=a+(b-a)*s,y=L+s*(R-L),l=L+(x-a)*slope(a),r=R+(x-b)*slope(b);
@@ -107,9 +107,9 @@ function restoreWorld(id,K){
     case 10:z=F(1-x+.09*cos(p));break;
    }
    return [X(x),Math.min(248,Math.max(-248,z))]
-  },tone(id===2?.33+.61*i/v:.79),id===2?1.6:4)
+  },K.shade(3,id===2?.33+.61*i/v:.79),id===2?1.6:4)
  }
- dot(X(a),L,7,paper);dot(X(b),R,7,paper)
+ dot(X(a),L,7,K.role(4,paper));dot(X(b),R,7,K.role(4,paper))
 }
 const lossParams=[['欠落率％',56,10,91],['標本数',22,7,44]];
 export const missingWorlds=[

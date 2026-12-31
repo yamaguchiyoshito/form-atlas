@@ -21,7 +21,7 @@ export const study_mirror={
   draw:scene=>mirrorFrame(id,scene)
  }))
 };
-function mirrorFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
+function mirrorFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[n,speed,amp],palette:C,d3}){
  const {PI,cos,sin,abs,min,max,floor,pow}=Math,T=2*PI,A=amp/100,t=frame*speed/4000+seed*.17;
  const bg='#050916',ramp=d3.interpolateRgbBasis([bg,...C]);
  const hues=Array.from({length:101},(_,i)=>ramp(i/100));
@@ -47,7 +47,7 @@ function mirrorFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
    draw(angle,random);g.restore();
   }
  }
- g.save();g.fillStyle=bg;g.fillRect(0,0,900,540);g.translate(450,270);g.lineCap='round';
+ g.save();g.fillStyle=pickInk("地色",bg);g.fillRect(0,0,900,540);g.translate(450,270);g.lineCap='round';
  switch(id){
  case 0:
   reflect(a=>{
@@ -55,7 +55,7 @@ function mirrorFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
     const u=j/41,p=t+u*3,r=189+42*A*sin(p);
     g.beginPath();g.moveTo(...point(24+62*u,a));
     g.quadraticCurveTo(124+100*u,86*A*cos(p),r,0);
-    stroke(ink(.27+.73*u),1.3,.88);
+    stroke(pickInk("花弁",ink(.27+.73*u)),1.3,.88);
    }
   });break;
  case 1:
@@ -63,7 +63,7 @@ function mirrorFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
    for(let j=0;j<69;j++){
     const r=rand()*510,p=rand()*T,b=a*rand()+.21*A*sin(t+p),s=22+rand()*84;
     const [x,y]=point(r,b);
-    face([[x,y],[x+s*cos(t+p),y+s*sin(t+p)],[x+s*.8,y-s*.68]],ink(.12+.87*rand()),.86);
+    face([[x,y],[x+s*cos(t+p),y+s*sin(t+p)],[x+s*.8,y-s*.68]],pickInk("色ガラス",ink(.12+.87*rand())),.86);
    }
   },true);break;
  case 2:
@@ -71,18 +71,18 @@ function mirrorFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
    for(let j=0;j<4;j++)for(let k=0;k<38;k++){
     const u=k/37,b=a*(.5+.36*A*sin(t+u*6+j)),r=38+j*49+u*50;
     const [x,y]=point(r,b),s=1.2+4.2*pow(.5+.5*cos(t*2+u*11+j),2);
-    dot(x,y,s*1.7,C[1],.14);dot(x,y,s,ink(.35+.6*u));dot(x-1,y-1,s*.35,C[3]);
+    dot(x,y,s*1.7,pickInk("真珠",C[1]),.14);dot(x,y,s,pickInk("陰影",ink(.35+.6*u)));dot(x-1,y-1,s*.35,pickInk("反射",C[3]));
    }
   });break;
  case 3:
   for(let j=n-1;j>=0;j--){
    const k=j-floor(t*.55),u=(j+frac(t*.55))/n,s=pow(.035,u),x=614*s,y=375*s;
    g.save();g.rotate((k%2?1:-1)*A*.26*sin(t+k*.2));
-   g.beginPath();g.rect(-x,-y,2*x,2*y);stroke(ink(.58+.4*cos(k*.7+t)),1+6*s,.95);
-   for(const side of [-1,1])dot(x*side,-y,5*s,C[3]);g.restore();
+   g.beginPath();g.rect(-x,-y,2*x,2*y);stroke(pickInk("枠",ink(.58+.4*cos(k*.7+t))),1+6*s,.95);
+   for(const side of [-1,1])dot(x*side,-y,5*s,pickInk("光点",C[3]));g.restore();
   }break;
  case 4:{
-  g.fillStyle=C[3];g.fillRect(-450,-270,900,540);
+  g.fillStyle=pickInk("羽根",C[3]);g.fillRect(-450,-270,900,540);
   for(const side of [-1,1]){
    g.save();g.scale(side,1);
    for(let j=0;j<n;j++){
@@ -92,21 +92,21 @@ function mirrorFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
      const p=T*k/180,r=164+70*u+30*A*sin(p*5+t+u*3);
      g.lineTo((1-cos(p))*r*.81,174*sin(p)*(.36+.64*u)+46*A*sin(3*p-t+u*2));
     }
-    stroke(ink(.03+.46*u),1.1,.78);
+    stroke(pickInk("縁",ink(.03+.46*u)),1.1,.78);
    }g.restore();
   }break;
  }
  case 5:
   reflect(a=>{
-   line(0,0,242,0,C[2],2);
+   line(0,0,242,0,pickInk("結晶",C[2]),2);
    for(let j=0;j<10;j++){
     const x=33+j*19,h=(.61+.28*A*cos(t*2-j*.73))*min(90,x*a);
-    line(x,0,x+h*.78,h,C[2],2.4);
+    line(x,0,x+h*.78,h,pickInk("結晶",C[2]),2.4);
     for(let k=1;k<6;k++){
      const u=k/6,X=x+h*.78*u,Y=h*u;
-     line(X,Y,X+.29*h*(1-u),Y,C[3],1.3);
+     line(X,Y,X+.29*h*(1-u),Y,pickInk("結晶",C[3]),1.3);
     }
-    dot(x+h*.78,h,2.7,C[3]);
+    dot(x+h*.78,h,2.7,pickInk("先端",C[3]));
    }
   });break;
  case 6:{
@@ -116,7 +116,7 @@ function mirrorFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
    g.beginPath();g.rect(-s/2,-s/2,s+.3,s+.3);g.clip();
    for(let k=0;k<9;k++){
     g.beginPath();g.arc(s*.38*A*cos(t),s*.42*A*sin(t),s*(.12+k*.137),0,T);
-    stroke(ink(.31+.65*pow(cos(k*.5+t*.4),2)),s*.075,.93);
+    stroke(pickInk("タイル",ink(.31+.65*pow(cos(k*.5+t*.4),2))),s*.075,.93);
    }g.restore();
   }break;
  }
@@ -127,23 +127,23 @@ function mirrorFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
    for(let j=0;j<=n;j++){
     const x=(j-frac(t*2))*pitch-450,p=(j+floor(t*2)+seed)*1.73;
     const y=125+59*A*sin(p*.16+t)+36*cos(p);
-    g.globalAlpha=1;g.fillStyle=ink(.28+.18*cos(p));g.fillRect(x,y,pitch*.95,280);
+    g.globalAlpha=1;g.fillStyle=pickInk("建物",ink(.28+.18*cos(p)));g.fillRect(x,y,pitch*.95,280);
     for(let k=0;k<14;k++)if(sin(k*2.3+p)>.04){
-     g.fillStyle=ink(.7+.27*sin(k+t+p));g.fillRect(x+pitch*.18,y+7+13*k,pitch*.59,5);
+     g.fillStyle=pickInk("建物",ink(.7+.27*sin(k+t+p)));g.fillRect(x+pitch*.18,y+7+13*k,pitch*.59,5);
     }
-    line(x,y,x+pitch*.93,y,C[2],2);
+    line(x,y,x+pitch*.93,y,pickInk("街路",C[2]),2);
    }g.restore();
   }
   for(let i=0;i<25;i++){
    const x=900*frac(i*.379+t*.26)-450;
-   line(x-18,0,x,0,C[2],5);dot(x,0,2,C[3]);
+   line(x-18,0,x,0,pickInk("街路",C[2]),5);dot(x,0,2,pickInk("灯り",C[3]));
   }break;
  }
  case 8:
   reflect(a=>{
    for(let j=0;j<=62;j++){
     const u=j/62,r=118+104*u+21*A*sin(t+u*4);
-    line(r,0,...point(28+181*(1-u)**2,a),ink(.33+.65*u),1.1,.82);
+    line(r,0,...point(28+181*(1-u)**2,a),pickInk("星の線",ink(.33+.65*u)),1.1,.82);
    }
   });break;
  case 9:
@@ -151,16 +151,16 @@ function mirrorFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
    const [x,y]=point(146+64*A*sin(t*.64),a*(.5+.34*A*cos(t)));
    for(let j=0;j<31;j++){
     const r=(j+frac(t*1.5))*22;
-    g.beginPath();g.arc(x,y,r,0,T);stroke(ink(.58+.37*cos((r-t*33)*T/154)),2.8,.93);
+    g.beginPath();g.arc(x,y,r,0,T);stroke(pickInk("波紋",ink(.58+.37*cos((r-t*33)*T/154))),2.8,.93);
    }
-   dot(x,y,6,C[3]);
+   dot(x,y,6,pickInk("光点",C[3]));
   },true);break;
  case 10:
   reflect(a=>{
    for(let j=0;j<16;j++){
     const u=j/16,h=102+58*A*cos(t+u*.93),p=point(h,a);
-    face([p,[234-96*u,0],point(220-71*u,a)],ink(.24+.7*u),.85);
-    line(...p,234-96*u,0,C[3],.8,.64);
+    face([p,[234-96*u,0],point(220-71*u,a)],pickInk("絞り羽根",ink(.24+.7*u)),.85);
+    line(...p,234-96*u,0,pickInk("輪郭",C[3]),.8,.64);
    }
   });break;
  case 11:
@@ -168,8 +168,8 @@ function mirrorFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
    for(let j=0;j<100;j++){
     const u=frac(rand()+t*.105),r=12+500*u*u,b=a*(.5+.36*A*sin(t+rand()*T+u*4));
     const [x,y]=point(r,b),s=.75+3.4*rand()*u;
-    line(x,y,...point(r-48*u*u,b),C[2],s,.79);
-    dot(x,y,s,ink(.71+u*.29));
+    line(x,y,...point(r-48*u*u,b),pickInk("光の線",C[2]),s,.79);
+    dot(x,y,s,pickInk("星屑",ink(.71+u*.29)));
    }
   });break;
  }

@@ -1,3 +1,4 @@
+import { roleLabels } from './roles.js';
 import { toneProfile } from './tone-profiles.js';
 
 // The original hash list stays readable by older builds. Private annotations never
@@ -15,6 +16,11 @@ export function setupSaved({root,data,groupOf,groups,related,studyNotes,readReci
     const {look,colors}=r.tone,preset=toneProfile(r.n).looks[look];
     return colors.every((c,i)=>c===preset.colors[i])?preset.name:'独自配色';
   };
+  function rolePairs(r){
+    if(!r.roles)return [];
+    const labels=roleLabels(r.n);
+    return r.roles.flatMap((hex,i)=>hex?[[labels[i],hex.toUpperCase()]]:[]);
+  }
   const kind=r=>data[r.n-1][1];
   const label=r=>kind(r)+' ｜ '+palette(r);
   const format=(title,value)=>/[%％]）?$/.test(title)
@@ -27,6 +33,20 @@ export function setupSaved({root,data,groupOf,groups,related,studyNotes,readReci
     return e;
   }
   function colorCaption(holder,r){
+    const targets=rolePairs(r);
+    if(targets.length){
+      const swatches=node('span','sv-swatches'),row=node('div','sv-tone sv-roles');
+      swatches.style.gridTemplateColumns='repeat('+targets.length+',1fr)';
+      swatches.style.flex='0 0 '+(18*targets.length)+'px';
+      swatches.setAttribute('aria-hidden','true');
+      for(const [name,hex] of targets){
+        const chip=node('i');
+        chip.style.backgroundColor=hex;chip.title=name+' '+hex;swatches.append(chip);
+      }
+      const summary=node('span','','対象色　'+targets.map(([name])=>name).join('・'));
+      summary.setAttribute('aria-label','対象色　'+targets.map(pair=>pair.join(' ')).join('、'));
+      row.append(swatches,summary);holder.append(row);
+    }
     if(!r.tone)return;
     const swatches=node('span','sv-swatches'),row=node('div','sv-tone');
     swatches.setAttribute('aria-hidden','true');
@@ -78,7 +98,7 @@ export function setupSaved({root,data,groupOf,groups,related,studyNotes,readReci
     <h1>保存した設定</h1>
     <p>このブラウザに保存した案を再開できます。2案を選ぶと、見た目と設定の違いを比べられます。</p>
     <div class="sv-filters">
-      <input id="savedQuery" type="search" aria-label="保存した設定を検索" placeholder="技法名・番号・配色・メモで検索">
+      <input id="savedQuery" type="search" aria-label="保存した設定を検索" placeholder="技法名・番号・対象色・メモで検索">
       <select id="savedCollection" aria-label="コレクション"></select>
       <a id="savedBrowse" class="sv-link" href="#browse">全技法に広げる ↗</a>
     </div>
@@ -127,6 +147,7 @@ export function setupSaved({root,data,groupOf,groups,related,studyNotes,readReci
       colors.forEach((value,i)=>pairs.push(['色・'+profile.roles[i],value.toUpperCase()]));
       pairs.push(['トーン・'+profile.tone,focus+'%'],['トーン・明るさ',String(light)],['トーン・彩度',sat+'%']);
     }
+    for(const [name,hex] of rolePairs(r))pairs.push(['対象色・'+name,hex]);
     if(r.trace)pairs.push(['筆跡',traceNames[r.trace]],['再生位置',progress(r.traceFraction)]);
     if(r.frame)pairs.push(['フレーム',String(r.frame)]);
     pairs.push(['シード',String(r.seed)]);
@@ -139,6 +160,9 @@ export function setupSaved({root,data,groupOf,groups,related,studyNotes,readReci
     if(a.n!==b.n){
       const rows=[['技法',code(a.n)+' '+kind(a),code(b.n)+' '+kind(b)],['配色',palette(a),palette(b)],['原理',rule(a),rule(b)]];
       if(a.tone||b.tone)for(const key of ['配色の種類','トーン・明るさ','トーン・彩度'])rows.push([key,aa.get(key)??'—',bb.get(key)??'—']);
+      for(const key of new Set([...aa.keys(),...bb.keys()])){
+        if(key.startsWith('対象色・'))rows.push([key,aa.get(key)??'—',bb.get(key)??'—']);
+      }
       return rows;
     }
     if(aa.has('フレーム')||bb.has('フレーム')){
@@ -188,6 +212,7 @@ export function setupSaved({root,data,groupOf,groups,related,studyNotes,readReci
   function search(v,words){
     const {r}=v,i=r.n-1;
     const text=normalize([v.name,v.comment,v.collection,dateText(v),palette(r),...data[i].slice(0,2),
+      ...(r.roles?['対象色',...rolePairs(r).flat()]:[]),
       ...(r.tone?[modes[r.tone.look],toneProfile(r.n).tone,...r.tone.colors]:[]),
       groups.get(groupOf[i]),...dirs(r),rule(r),traceNames[r.trace],...(related[i]||[]).map(({d})=>d.name)].join(' '));
     return words.every(w=>/^#?\d{1,4}$/.test(w)?Number(w.replace('#',''))===r.n:text.includes(w));

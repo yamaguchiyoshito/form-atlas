@@ -29,7 +29,7 @@ function districtScene(id,K){
  }
  if(id===8){
   const lots=Array.from({length:n*2},(_,i)=>T*i/(2*n)+p*.15).sort((x,y)=>sin(x)-sin(y));
-  dot(0,95,371,bg,.76,147);
+  dot(0,95,371,K.role(4,bg),.76,147);
   for(const q of lots)block(326*cos(q)-s*.34,108+132*sin(q),s*.65,62+a*(90+62*cos(q*5)),.24+.13*sin(q),floor(q*100));return
  }
  if(id===11){
@@ -44,7 +44,7 @@ function districtScene(id,K){
    for(const d of [-1,1]){
     block(d<0?-470:gap,y+40,470-gap,540/n,.13+.19*rand(i+d*50),i+d*83);
     if(id===2){
-     const x=d*(gap-32),k=tone(.63+.34*rand(i));
+     const x=d*(gap-32),k=K.shade(4,.63+.34*rand(i));
      line(x,y,x+d*82,y,bg,5);box(x-16,y,32,86,bg);box(x-13,y+3,26,80,k,.71+.28*sin(t*3+i*d));
      for(let l=0;l<3;l++){const z=y+15+l*23;line(x-8,z,x+7,z,bg,2);line(x,z-7,x,z+8,bg,2);if(i%2)ring(x,z,7,bg,2)}
     }
@@ -57,7 +57,7 @@ function districtScene(id,K){
    const x=(i+frac(t*.23*(-1)**j))*s-424,y=j*78-146;
    block(x,y,s-5,64,.13+.17*rand(i+j*29),i+j*81);
    const h=12+27*a;
-   poly([[x,y-58],[x+s-4,y-58],[x+s-12,y-58+h],[x-9,y-58+h]],tone(.52+.41*rand(i+18*j)));
+   poly([[x,y-58],[x+s-4,y-58],[x+s-12,y-58+h],[x-9,y-58+h]],K.shade(4,.52+.41*rand(i+18*j)));
    dot(x+8,y-50+h,5,paper)
   }return
  }
@@ -66,7 +66,7 @@ function districtScene(id,K){
   if(id===7){
    for(let j=0;j<3;j++)line(x+j*s*.32,y,x+j*s*.32,179,bg,5);
    block(x,y,s*.8,H*.63,.14+.24*r,i);
-   for(let j=0;j<17;j++)box(x+11*sin(p*3+j+i),133+j*8,s*.79,4,tone(.33+.5*rand(i+j)),1-j/17);
+   for(let j=0;j<17;j++)box(x+11*sin(p*3+j+i),133+j*8,s*.79,4,K.shade(4,.33+.5*rand(i+j)),1-j/17);
    continue
   }
   if(id===0){
@@ -80,7 +80,7 @@ function districtScene(id,K){
    block(x,y,s*.94,390,.12,i,false);
    for(let j=0;j<23;j++){
     const q=sin(p*2-i*.43-j*.28);
-    box(x+4,y-j*16-14,s*.94-8,9,tone(.21+.75*max(0,q)**(1+8*a)))
+    box(x+4,y-j*16-14,s*.94-8,9,K.shade(3,.21+.75*max(0,q)**(1+8*a)))
    }continue
   }
   const h=id===6?64+57*r:H;
@@ -89,19 +89,19 @@ function districtScene(id,K){
    const b=y-h-64;
    box(x+4,b,s*.76,60,bg);box(x+7,b+4,s*.76-6,53,tone(.39));
    const level=26+23*sin(p*2-i*.43);
-   box(x+7,b+57-level,s*.76-6,level,tone(.81));
+   box(x+7,b+57-level,s*.76-6,level,K.role(4,tone(.81)));
    dot(x+s*.38+4,b,s*.38,tone(.57),1,7);line(x+s*.63,b+32,x+s*.63,229,paper,2)
   }
   if(id===10){
    const X=x+s*.8,Y=y-h;
    line(X,Y,X,258,bg,6);line(X,Y,X,258,tone(.59),2);
-   for(let j=0;j<6;j++)dot(X,Y+h*frac(j/6+t*.43+i*.16),2,paper,1,6)
+   for(let j=0;j<6;j++)dot(X,Y+h*frac(j/6+t*.43+i*.16),2,K.role(4,paper),1,6)
   }
  }
- if(id===6){const fn=z=>[840*z-420,251-296*a*z];path(2,fn,paper,4);shuttle(fn,p*.12,22)}
+ if(id===6){const fn=z=>[840*z-420,251-296*a*z];path(2,fn,K.role(4,paper),4);shuttle(fn,p*.12,22)}
  if(id===3)line(-424,228,425,228,paper,4);
  if(id===10)for(let j=0;j<230;j++){
-  const x=896*rand(j)-448,y=540*frac(rand(j+33)+p*.82)-270;line(x,y,x-5,y+16,paper,1,.39)
+  const x=896*rand(j)-448,y=540*frac(rand(j+33)+p*.82)-270;line(x,y,x-5,y+16,K.role(4,paper),1,.39)
  }
 }
 export const districts=cityGroup('架空都市・高密度街区','District',districtRows,districtScene,[['増築と高低差',73,12,100],['区画数',17,8,26]],'区画数を増やして、隣の建物との隙間や街の輪郭を見比べます。');

@@ -1,3 +1,5 @@
+import { setupRoleUI } from './role-ui.js';
+import { roleLabels, validRoles, transferRoles } from './roles.js';
 import { toneProfile, objectStudies } from './tone-profiles.js';
 import { validTone } from './recipes.js?v=tone1';
 import { palettes, paletteNames } from './palettes.js';
@@ -12,11 +14,16 @@ function copyTone({look,colors,focus,light,sat}){
 function setupToneShelf({$,apply,current}){
   const container=$('toneLibrary'),list=$('toneList'),status=$('toneStatus'),name=$('toneName');
   let pending=null;
+  function validEntry(item){
+    if(!item||typeof item.name!=='string'||!item.name.trim()||item.name.length>36)return false;
+    if(item.tone!=null&&!validTone(item.tone))return false;
+    if(item.roles!=null&&(!Number.isInteger(item.n)||!validRoles(item.n,item.roles)))return false;
+    return !!(item.tone||item.roles?.some(Boolean));
+  }
   function read(){
     try{
       const entries=JSON.parse(localStorage.getItem(toneShelfKey)??'[]');
-      if(!Array.isArray(entries)||!entries.every(item=>item&&typeof item.name==='string'&&
-          item.name.trim()&&item.name.length<=36&&validTone(item.tone)))throw new Error();
+      if(!Array.isArray(entries)||!entries.every(validEntry))throw new Error();
       return entries;
     }catch{
       status.textContent='配色を読み込めません。このブラウザの保存設定をご確認ください。';
@@ -44,15 +51,38 @@ function setupToneShelf({$,apply,current}){
       use.setAttribute('aria-label',item.name+'を適用');
       const swatches=document.createElement('span');
       swatches.className='tone-swatch';
-      for(const color of item.tone.colors){
+      const source=item.roles?roleLabels(item.n):[];
+      const targets=source.filter((label,i)=>item.roles[i]);
+      const colors=[...(item.roles||[]).filter(Boolean),...(item.tone?.colors||[])];
+      for(const color of colors){
         const swatch=document.createElement('span');
         swatch.style.background=color;swatches.append(swatch);
       }
-      use.append(swatches,item.name);
+      const caption=document.createElement('span');
+      caption.textContent=item.name;
+      if(targets.length){
+        const note=document.createElement('small');
+        note.style.display='block';
+        note.textContent=(item.tone?'配色と対象色':'対象色')+'　'+targets.join('・');
+        caption.append(note);
+        use.setAttribute('aria-label',item.name+'を適用　'+note.textContent);
+      }
+      use.append(swatches,caption);
       use.onclick=()=>{
         cancel();
-        apply(copyTone(item.tone));
-        status.textContent='「'+item.name+'」を適用しました。';
+        const state=current(),other=item.roles&&item.n!==state.n;
+        let roles=other?transferRoles(item.n,state.n,item.roles):item.roles?.slice()??null;
+        const matched=roles?.filter(Boolean).length??0;
+        if(!matched&&!item.tone){
+          status.textContent='この技法に同じ名前の対象がないため、配色を変更しませんでした。';
+          return;
+        }
+        // On a different study only touch slots for which the names match.
+        if(other&&state.roles)roles=state.roles.map((hex,i)=>roles?.[i]??hex);
+        const tone=item.tone?copyTone(item.tone):other?state.tone:null;
+        apply(tone,roles);
+        const summary=other?'　同名の対象色 '+matched+' / '+targets.length+'件':'';
+        status.textContent='「'+item.name+'」を適用しました。'+summary;
       };
       remove.textContent='削除';remove.setAttribute('aria-label',item.name+'を削除');
       remove.onclick=()=>{
@@ -83,15 +113,18 @@ function setupToneShelf({$,apply,current}){
   }
   $('toneSaveForm').onsubmit=event=>{
     event.preventDefault();
-    const chosen=name.value.trim(),tone=current().tone;
+    const chosen=name.value.trim(),{n,tone,roles}=current();
     if(!chosen){status.textContent='配色の名前を入力してください。';name.focus();return}
-    if(!tone||!validTone(tone))return;
+    const entry={name:chosen};
+    if(tone)entry.tone=copyTone(tone);
+    if(roles?.some(Boolean)){entry.n=n;entry.roles=roles.slice()}
+    if(!validEntry(entry))return;
     const before=read();
     if(!before)return;
     if(before.some(item=>item.name===chosen)){
       status.textContent='同じ名前があります。別の名前を入力してください。';name.select();return;
     }
-    if(!store([{name:chosen,tone:copyTone(tone)},...before]))return;
+    if(!store([entry,...before]))return;
     name.value='';draw();status.textContent='「'+chosen+'」をこのブラウザに保存しました。';
   };
   container.ontoggle=()=>{if(container.open)draw()};
@@ -104,6 +137,11 @@ export function setupToneUI($,api,atlas){
   root.id='tonePanel';
   root.innerHTML=''+
     '<div class="tone-heading"><h3>配色とトーン</h3><button type="button" id="toneReset">配色だけ戻す ↺</button></div>'+
+    '<details id="roleAdjust" open><summary>対象別の色<span id="roleCount"></span></summary>'+
+    '<div id="roleWells"></div><div class="role-tools"><button type="button" id="roleSelect" aria-haspopup="dialog">図版から選ぶ　↗</button>'+
+    '<button type="button" id="roleClear" hidden>対象色をすべて戻す</button></div>'+
+    '<p>斜線は元の色です。指定した色にも明るさと彩度が反映されます。</p>'+
+    '<button type="button" id="roleCompare" hidden>元の配色と比較　↗</button></details>'+
     '<div id="toneLooks" role="group" aria-label="技法に合わせた配色"></div>'+
     '<p id="toneHint">見本を選ぶと、5色とトーンを調整できます。</p>'+
     '<details id="toneAdjust"><summary>色とトーンの調整<span class="tone-swatch" id="toneCurrent" aria-hidden="true"></span></summary>'+
@@ -113,7 +151,7 @@ export function setupToneUI($,api,atlas){
     '<div id="toneTransfer"><select id="toneLockMode" aria-label="固定する配色の扱い"><option value="exact">5色をそのまま使う</option><option value="mood">技法に合わせて色を変える</option></select></div>'+
     '<details id="toneLibrary"><summary>自分の配色<span id="toneCount"></span></summary>'+
     '<form id="toneSaveForm"><input id="toneName" type="text" placeholder="配色の名前" aria-label="配色の名前" maxlength="36" autocomplete="off"><button type="submit" id="toneSave">配色を保存</button></form>'+
-    '<p id="toneSaveHint">見本を選ぶと、5色とトーンに名前を付けて保存できます。</p>'+
+    '<p id="toneSaveHint">対象色を指定するか、見本を選ぶと配色を保存できます。</p>'+
     '<p id="toneStatus" role="status"></p><ul id="toneList"></ul></details>';
   const picker=$('paletteDisclosure'),lock=$('paletteLock');
   picker.before(root);
@@ -177,7 +215,7 @@ export function setupToneUI($,api,atlas){
     return {button,light,sat};
   });
   $('toneReset').onclick=()=>{
-    apply(null);
+    apply(null,null);
     looks[0].button.focus({preventScroll:true});
   };
   function updateLock(){
@@ -186,11 +224,12 @@ export function setupToneUI($,api,atlas){
   const series=setupToneSeries($,api,atlas);
   lock.addEventListener('change',()=>{updateLock();series()});
   $('toneLockMode').addEventListener('change',series);
+  const refreshRoles=setupRoleUI($,api,render);
   setupToneShelf({$,apply,current:()=>api.get()});
   const closeComparison=setupToneComparison($,api);
   window.addEventListener('hashchange',closeComparison);
-  function apply(tone){
-    api.apply(tone?copyTone(tone):null);
+  function apply(tone,roles=api.get().roles){
+    api.apply(tone?copyTone(tone):null,roles);
     picker.open=false;
     adjust.open=!!tone;
     $('toneStatus').textContent='';
@@ -198,11 +237,12 @@ export function setupToneUI($,api,atlas){
   }
   let lastStandardColor;
   function render(){
-    const {tone,color}=api.get();
+    const {tone,color,roles}=api.get();
+    refreshRoles();
     updateLock();series();
     $('toneHint').hidden=!!tone;
     adjust.hidden=!tone;
-    $('toneSaveForm').hidden=!tone;$('toneSaveHint').hidden=!!tone;
+    $('toneSaveForm').hidden=!tone&&!roles;$('toneSaveHint').hidden=!!(tone||roles);
     const active=picker.querySelector('.activeSwatch');
     active.hidden=$('paletteName').hidden=!!tone;
     if(color!==lastStandardColor){
@@ -316,23 +356,37 @@ function setupToneSeries($,api,{defaults,renderRecipe,related,data,studyLink}){
     schedule();
   },{rootMargin:'150px'}).observe(root);
   return ()=>{
-    const {n,tone}=api.get();
+    const {n,tone,roles}=api.get();
     const exact=$('paletteLock').checked&&$('toneLockMode').value==='exact';
-    const key=JSON.stringify([n,tone,exact]);
+    const key=JSON.stringify([n,tone,roles,exact]);
     if(last===key)return;
     last=key;
     cancelAnimationFrame(queued);queued=0;pending=[];
     row.replaceChildren();
-    root.hidden=!tone;
-    if(!tone)return;
-    heading.textContent=exact?'同じ5色で、別の技法へ':'同じ調子で、別の技法へ';
+    root.hidden=true;
+    if(!tone&&!roles)return;
+    heading.textContent=roles?'同じ対象の色を、別の技法へ':exact?'同じ5色で、別の技法へ':'同じ調子で、別の技法へ';
     const family=related[n-1][0]?.d.studies.map(x=>x.n);
-    const choices=objectStudies.includes(n)||!family?objectStudies:family;
+    let choices=objectStudies.includes(n)||!family?objectStudies:family;
+    if(roles){
+      const group=Array.from({length:12},(_,j)=>n-(n-1)%12+j);
+      const local=new Set([...group,...choices,...data.map((_,i)=>i+1)]);
+      choices=[];
+      for(const id of local){
+        if(id!==n&&transferRoles(n,id,roles))choices.push(id);
+        if(choices.length===5)break;
+      }
+      if(!choices.length&&tone){
+        choices=family??group;
+        heading.textContent='同じ調子で、別の技法へ';
+      }
+    }
     for(const id of choices.filter(x=>x!==n).slice(0,5)){
       const {v:values,seed,color}=defaults(id-1);
-      const {look,light,sat}=tone;
-      const target=exact?tone:{...toneProfile(id).looks[look],look,light,sat};
-      const recipe={n:id,values,seed,color,tone:target};
+      const {look,light,sat}=tone??{};
+      const target=!tone?null:exact?tone:{...toneProfile(id).looks[look],look,light,sat};
+      const recipe={n:id,values,seed,color,tone:target,roles:transferRoles(n,id,roles)};
+      root.hidden=false;
       const a=document.createElement('a'),canvas=document.createElement('canvas');
       canvas.width=360;canvas.height=216;canvas.setAttribute('aria-hidden','true');
       a.href=studyLink(recipe);

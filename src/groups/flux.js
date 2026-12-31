@@ -21,7 +21,7 @@ export const study_flux={
   draw:scene=>fluxFrame(id,scene)
  }))
 };
-function fluxFrame(id,{ctx:g,frame,seed,values:[n,speed,light],art:R,palette:C,d3}){
+function fluxFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[n,speed,light],art:R,palette:C,d3}){
  const {PI,sin,cos,sqrt,abs,min,max,floor,exp}=Math,T=2*PI,L=light/100;
  let z=seed;
  const rnd=()=> (z=Math.imul(z,1664525)+1013904223>>>0)/4294967296;
@@ -43,7 +43,7 @@ function fluxFrame(id,{ctx:g,frame,seed,values:[n,speed,light],art:R,palette:C,d
   const m=sqrt(dx*dx+dy*dy)||1;
   return [dx/m,dy/m];
  }
- g.save();g.lineCap='round';g.lineJoin='round';g.fillStyle=bg;g.fillRect(0,0,900,540);g.translate(450,270);
+ g.save();g.lineCap='round';g.lineJoin='round';g.fillStyle=pickInk("地色",bg);g.fillRect(0,0,900,540);g.translate(450,270);
  switch(id){
  case 0:
  case 1:{
@@ -59,9 +59,9 @@ function fluxFrame(id,{ctx:g,frame,seed,values:[n,speed,light],art:R,palette:C,d
    const step=864/n;
    for(let j=0;j<n;j++)for(let k=-floor(245/step);k<=floor(245/step);k++){
     const X=(j+.5)*step-432,Y=k*step,[dx,dy]=direction(X,Y,poles),r=.36*step;
-    circle(X,Y,r*1.12,C[0],1,.7);
-    line(X,Y,X-dx*r,Y-dy*r,C[1],step*.085);line(X,Y,X+dx*r,Y+dy*r,C[3],step*.081);
-    dot(X,Y,step*.071,C[2]);
+    circle(X,Y,r*1.12,pickInk("磁針の枠",C[0]),1,.7);
+    line(X,Y,X-dx*r,Y-dy*r,pickInk("S極",C[1]),step*.085);line(X,Y,X+dx*r,Y+dy*r,pickInk("N極",C[3]),step*.081);
+    dot(X,Y,step*.071,pickInk("支点",C[2]));
    }
   }
   glow(cx-x,-y,8,C[3]);glow(cx+x,y,8,C[2]);break;
@@ -77,41 +77,41 @@ function fluxFrame(id,{ctx:g,frame,seed,values:[n,speed,light],art:R,palette:C,d
      const [dx,dy]=direction(x,y,poles);x+=dx*4;y+=dy*4;g.lineTo(x,y);
      if(abs(x)>455||abs(y)>275||(abs(x-a)<5&&abs(y+b)<5)||(abs(x+a)<5&&abs(y-b)<5))break;
     }
-    stroke(ink(.68+.26*cos(p)),1.8,.84);
+    stroke(pickInk("電気力線",ink(.68+.26*cos(p))),1.8,.84);
    }
   }
-  for(const [x,y,q] of poles)glow(x,y,10,q>0?C[3]:C[1]);break;
+  for(const [x,y,q] of poles)glow(x,y,10,pickInk("電荷",q>0?C[3]:C[1]));break;
  }
  case 3:{
   const p=Array.from({length:5},(_,i)=>[273*cos(t*.49+i*2.4),165*sin(t*.8+i*2.4),i%2?-1:1]);
   for(let x=-450;x<450;x+=3)for(let y=-270;y<270;y+=3){
    let v=0;for(const [X,Y,q] of p)v+=q*51/sqrt(1180+(X-x)**2+(Y-y)**2);
-   g.fillStyle=ink(L*(.13+.76*(.5+.5*cos(n*v))**3));g.fillRect(x,y,3,3);
+   g.fillStyle=pickInk(cos(n*v)>0?'電位の山':'電位の谷',ink(L*(.13+.76*(.5+.5*cos(n*v))**3)));g.fillRect(x,y,3,3);
   }break;
  }
  case 4:{
   const coil=u=>[-251+502*u+17*cos(T*n*u),105*sin(T*n*u)];
-  path(n*50,coil,C[0],5);
+  path(n*50,coil,pickInk("コイル",C[0]),5);
   for(let j=0;j<17;j++){
    const r=288+j*6,flow=v=>[r*sin(T*v),83+j*2-(76+j*.35)*cos(T*v)];
    for(const side of [-1,1]){
     const f=v=>{const [x,y]=flow(v);return [x,side*y]};
-    path(153,f,ink(.35+j*.029),1.2,.68);
-    glow(...f(frac(.23*t+j*.036)),2.6,C[3]);
+    path(153,f,pickInk("磁力線",ink(.35+j*.029)),1.2,.68);
+    glow(...f(frac(.23*t+j*.036)),2.6,pickInk("光点",C[3]));
    }
   }
-  for(let j=0;j<n;j++)path(24,u=>coil((j+.25+.5*u)/n),C[2],3);
+  for(let j=0;j<n;j++)path(24,u=>coil((j+.25+.5*u)/n),pickInk("コイル",C[2]),3);
   break;
  }
  case 5:{
   const X=261*sin(t*.71);
-  line(X-61,-171,X+61,-171,C[1],31);line(X-61,-175,X+61,-175,C[3],4);
+  line(X-61,-171,X+61,-171,pickInk("磁石",C[1]),31);line(X-61,-175,X+61,-175,pickInk("磁石",C[3]),4);
   for(let j=0;j<18;j++){
    const f=u=>{
     const x=900*u-450,h=exp(-((x-X)**2)/45500),peak=(1-abs(2*frac(u*n+j*.018)-1))**2;
     return [x,70+j*9-(24+153*h)*peak*(1-j/21)-h*53+7*cos(x*.018+t)];
    };
-   path(900,f,ink(.99-j*.043),1.7);
+   path(900,f,pickInk("液面の峰",ink(.99-j*.043)),1.7);
   }break;
  }
  case 6:
@@ -119,60 +119,60 @@ function fluxFrame(id,{ctx:g,frame,seed,values:[n,speed,light],art:R,palette:C,d
    const x=(i-(n-1)/2)*821/n,r=min(186,375/n),s=i%2?-1:1;
    for(let j=1;j<=14;j++){
     const h=14+(r-14)*j/14,a=-s*t*18/j;
-    circle(x,0,h,ink(.91-j*.041),1.65,.97);
-    glow(x+h*cos(a),h*sin(a),2.9,C[3]);
+    circle(x,0,h,pickInk("磁力線",ink(.91-j*.041)),1.65,.97);
+    glow(x+h*cos(a),h*sin(a),2.9,pickInk("光点",C[3]));
    }
-   if(s===1)dot(x,0,7,C[3]);
-   else for(const k of [-1,1])line(x-7,7*k,x+7,-7*k,C[3],3);
+   if(s===1)dot(x,0,7,pickInk("電流の記号",C[3]));
+   else for(const k of [-1,1])line(x-7,7*k,x+7,-7*k,pickInk("電流の記号",C[3]),3);
   }break;
  case 7:{
   const pos=u=>{
    const j=floor(u),p=PI*frac(u),r=213*(j+1)/(2*n),s=j%2?-1:1;
    return [s*r*sin(p),s*r*cos(p)+213/(2*n)*(1-s)/2];
   };
-  line(0,-245,0,245,C[1],2,.52);
-  for(let i=0;i<2*n;i++)path(66,q=>pos(i+q*.99999),ink(.22+.64*i/(2*n)),1.75);
+  line(0,-245,0,245,pickInk("中心線",C[1]),2,.52);
+  for(let i=0;i<2*n;i++)path(66,q=>pos(i+q*.99999),pickInk("軌道",ink(.22+.64*i/(2*n))),1.75);
   const u=frac(t*.24+.32)*2*n;
-  path(80,q=>pos(max(0,u-q*1.2)),C[3],3);glow(...pos(u),6,C[3]);break;
+  path(80,q=>pos(max(0,u-q*1.2)),pickInk("残光",C[3]),3);glow(...pos(u),6,pickInk("粒子",C[3]));break;
  }
  case 8:
-  for(let j=-4;j<=4;j++)line(-402,39*j,402,39*j,C[0],1,.52);
+  for(let j=-4;j<=4;j++)line(-402,39*j,402,39*j,pickInk("磁力線",C[0]),1,.52);
   for(let i=0;i<6;i++){
    const f=u=>[-366+732*u+45*cos(T*n*u+i*.61),147*sin(T*n*u+i*.61)];
-   path(90*n,f,ink(.28+.13*i),1.8,.88);
-   glow(...f(frac(t*.14+i/6)),5,C[3]);
+   path(90*n,f,pickInk("らせん",ink(.28+.13*i)),1.8,.88);
+   glow(...f(frac(t*.14+i/6)),5,pickInk("粒子",C[3]));
   }break;
  case 9:{
-  circle(0,0,223,C[2],2,.85);circle(0,0,229,C[1],4,.44);
+  circle(0,0,223,pickInk("外殻",C[2]),2,.85);circle(0,0,229,pickInk("外殻",C[1]),4,.44);
   for(let i=0;i<n;i++){
    const a=i*T/n+.23*t+.21*sin(t+i),p=rnd()*T;
    function f(u,b=0){
     const q=a+.16*sin(10*u+t*2+p)+.053*sin(39*u-t*4+i)+.024*sin(94*u+t)+b*max(0,u-.52);
     return [222*u*cos(q),222*u*sin(q)];
    }
-   path(95,f,C[1],10,.17);path(95,f,C[2],2.2,.94);
-   path(46,u=>f(.52+.48*u,.65*cos(p+t)),C[1],1.3);
-   glow(...f(1),4,C[3]);
+   path(95,f,pickInk("放電",C[1]),10,.17);path(95,f,pickInk("放電",C[2]),2.2,.94);
+   path(46,u=>f(.52+.48*u,.65*cos(p+t)),pickInk("放電",C[1]),1.3);
+   glow(...f(1),4,pickInk("放電の先端",C[3]));
   }
-  glow(0,0,24,C[1]);dot(0,0,13,C[3]);break;
+  glow(0,0,24,pickInk("中心球",C[1]));dot(0,0,13,pickInk("中心球",C[3]));break;
  }
  case 10:
-  for(let j=0;j<340;j++)dot(900*rnd()-450,540*rnd()-270,.4+1.2*rnd(),C[3],.42);
+  for(let j=0;j<340;j++)dot(900*rnd()-450,540*rnd()-270,.4+1.2*rnd(),pickInk("星",C[3]),.42);
   for(let j=0;j<n;j++){
    const a=T*j/n,r=307+44*sin(4*a+t)+25*cos(7*a-t),x=r*cos(a),y=67+r*.37*sin(a);
    const h=110+69*cos(5*a+t*2)+49*rnd();
-   for(let k=0;k<9;k++)line(x+k*1.9,y-k*h/9,x+(k+1)*1.9,y-(k+1)*h/9,ink(.92-.064*k),3.7,.64-.06*k);
+   for(let k=0;k<9;k++)line(x+k*1.9,y-k*h/9,x+(k+1)*1.9,y-(k+1)*h/9,pickInk("光幕",ink(.92-.064*k)),3.7,.64-.06*k);
   }break;
  case 11:{
   const node=u=>{
    const a=u*T,r=241+64*cos(n*a);
    return [r*cos(a),.53*r*sin(a)+64*sin(n*a)];
   };
-  for(let j=0;j<n;j++)path(26,q=>node((j+q)/n),ink(.48+.39*cos(T*j/n-t)),2.4);
+  for(let j=0;j<n;j++)path(26,q=>node((j+q)/n),pickInk("コイル",ink(.48+.39*cos(T*j/n-t))),2.4);
   for(let j=0;j<6;j++){
    const p=t+j*T/6;
-   path(25,u=>[241*cos(p-u*.59),128*sin(p-u*.59)],C[2],2,.76);
-   glow(241*cos(p),128*sin(p),5,C[3]);
+   path(25,u=>[241*cos(p-u*.59),128*sin(p-u*.59)],pickInk("残光",C[2]),2,.76);
+   glow(241*cos(p),128*sin(p),5,pickInk("光点",C[3]));
   }break;
  }
  }

@@ -21,7 +21,7 @@ export const study_rail={
   draw:scene=>railFrame(id,scene)
  }))
 };
-function railFrame(id,{ctx:g,frame,seed,values:[n,speed,light],palette:C,d3}){
+function railFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[n,speed,light],palette:C,d3}){
  const {PI,cos,sin,abs,min,max,floor,pow}=Math,T=2*PI,L=light/100;
  let z=seed;
  const rand=()=> (z=Math.imul(z,1664525)+1013904223>>>0)/4294967296;
@@ -42,7 +42,7 @@ function railFrame(id,{ctx:g,frame,seed,values:[n,speed,light],palette:C,d3}){
  function sky(){
   const bg=g.createLinearGradient(0,0,0,540);
   [0,.4,.62,1].forEach((u,j)=>bg.addColorStop(u,ink([.18,.62,.89,.36][j])));
-  rect(0,0,900,540,bg);
+  rect(0,0,900,540,pickInk("空",bg));
  }
  function mountain(y,drift,c){
   g.beginPath();g.moveTo(0,540);
@@ -56,157 +56,157 @@ function railFrame(id,{ctx:g,frame,seed,values:[n,speed,light],palette:C,d3}){
   const h=width*.38;
   for(let j=0;j<count;j++){
    const X=x-j*width;
-   rect(X,y-h,width-3,h,dark);rect(X,y-h,width-3,3,C[1]);
-   rect(X,y-h*.19,width-3,h*.09,C[2],.65);
-   for(let k=0;k<7;k++)rect(X+width*(.04+.13*k),y-h*.77,width*.092,h*.35,C[3],L*(.72+.27*sin(j*7+k+t)));
-   for(const u of [.18,.79])dot(X+u*width,y,h*.095,dark);
+   rect(X,y-h,width-3,h,pickInk("車体",dark));rect(X,y-h,width-3,3,pickInk("車体の帯",C[1]));
+   rect(X,y-h*.19,width-3,h*.09,pickInk("車体の帯",C[2]),.65);
+   for(let k=0;k<7;k++)rect(X+width*(.04+.13*k),y-h*.77,width*.092,h*.35,pickInk("窓",C[3]),L*(.72+.27*sin(j*7+k+t)));
+   for(const u of [.18,.79])dot(X+u*width,y,h*.095,pickInk("車体",dark));
   }
-  lamp(x+width-4,y-h*.3,width*.032);
+  lamp(x+width-4,y-h*.3,width*.032,pickInk("前照灯",C[3]));
  }
- g.save();g.lineCap='round';g.lineJoin='round';rect(0,0,900,540,dark);
+ g.save();g.lineCap='round';g.lineJoin='round';rect(0,0,900,540,pickInk("地色",dark));
  switch(id){
  case 0:
-  sky();dot(621,233,118,C[3],L);dot(621,233,139,C[3],.1*L);
-  for(let j=0;j<4;j++)mountain(330+j*59,j*352,ink(.44-.135*j));
+  sky();dot(621,233,118,pickInk("太陽",C[3]),L);dot(621,233,139,pickInk("太陽",C[3]),.1*L);
+  for(let j=0;j<4;j++)mountain(330+j*59,j*352,pickInk("山並み",ink(.44-.135*j)));
   for(let i=0;i<8;i++){
    const x=i*131+14;
-   rect(x,314,16,226,dark);line(x,366,x+53,319,dark,8);line(x,366,x-53,319,dark,8);
-   line(x,308,x,223,dark,3);line(x,223,x+131,223,dark,1.5);
+   rect(x,314,16,226,pickInk("高架",dark));line(x,366,x+53,319,pickInk("高架",dark),8);line(x,366,x-53,319,pickInk("高架",dark),8);
+   line(x,308,x,223,pickInk("高架",dark),3);line(x,223,x+131,223,pickInk("高架",dark),1.5);
   }
-  rect(0,309,900,13,dark);train(frac(t*.093+.34)*(990+85*n)-90,307,85,n);break;
+  rect(0,309,900,13,pickInk("高架",dark));train(frac(t*.093+.34)*(990+85*n)-90,307,85,n);break;
  case 1:
   for(let j=0;j<n;j++){
    const p=j*PI/n,route=u=>[450+331*cos(u)*cos(p)-147*sin(u)*sin(p),270+190*cos(u)*sin(p)+128*sin(u)*cos(p)];
    const c=ink(.32+.65*j/(n-1));
-   path(240,u=>route(T*u),c,4,.74);
-   for(let k=0;k<12;k++)dot(...route(k*T/12),4,dark);
+   path(240,u=>route(T*u),pickInk("路線",c),4,.74);
+   for(let k=0;k<12;k++)dot(...route(k*T/12),4,pickInk("駅",dark));
    for(let k=0;k<3;k++){
     const a=(j%2?-1:1)*(t*.59+k*T/3+j);
-    path(10,q=>route(a+q*.16),C[3],6,L);lamp(...route(a),4,c);
+    path(10,q=>route(a+q*.16),pickInk("列車",C[3]),6,L);lamp(...route(a),4,pickInk("列車",c));
    }
   }break;
  case 2:{
-  for(let j=0;j<n;j++)line(40,54+j*432/(n-1),860,54+j*432/(n-1),C[1],1,.6);
-  for(let k=0;k<=20;k++)line(40+41*k,54,40+41*k,486,C[1],1,.22);
+  for(let j=0;j<n;j++)line(40,54+j*432/(n-1),860,54+j*432/(n-1),pickInk("目盛り",C[1]),1,.6);
+  for(let k=0;k<=20;k++)line(40+41*k,54,40+41*k,486,pickInk("目盛り",C[1]),1,.22);
   const station=u=>floor(u)+clip(frac(u)*1.34);
   for(let j=0;j<2;j++)for(let k=-5;k<=4;k++){
    const x=450+126*(k-frac(t*.8))+(j?41:0),d=510+j*21;
    const y=u=>54+432*(j?1-u:u),c=C[1+j];
    for(let a=0;a<n-1;a++){
     const X=x+a*d/(n-1),Y=y((a+1)/(n-1)),mid=X+d/(n-1)/1.34;
-    line(X,y(a/(n-1)),mid,Y,c,2.2);line(mid,Y,X+d/(n-1),Y,c,2.2);
+    line(X,y(a/(n-1)),mid,Y,pickInk("運行線",c),2.2);line(mid,Y,X+d/(n-1),Y,pickInk("運行線",c),2.2);
    }
-   const u=(450-x)/d;if(u>=0&&u<=1)lamp(450,y(station(u*(n-1))/(n-1)),5);
+   const u=(450-x)/d;if(u>=0&&u<=1)lamp(450,y(station(u*(n-1))/(n-1)),5,pickInk("現在",C[3]));
   }
-  line(450,29,450,511,C[3],1.5);break;
+  line(450,29,450,511,pickInk("現在",C[3]),1.5);break;
  }
  case 3:{
   const center=450+60*sin(.8*t);
   for(let j=0;j<n;j++){
    const q=(j+frac(t*3))/n,r=21+650*pow(q,3),x=center+(450-center)*q;
-   g.beginPath();g.arc(x,281,r,0,T);g.strokeStyle=ink(.2+.55*q);g.globalAlpha=1;g.lineWidth=1+6*q;g.stroke();
-   lamp(x,281-r,1+11*q);
-   line(x-.59*r,281+.66*r,x+.59*r,281+.66*r,C[1],1+4*q);
+   g.beginPath();g.arc(x,281,r,0,T);g.strokeStyle=pickInk("トンネル",ink(.2+.55*q));g.globalAlpha=1;g.lineWidth=1+6*q;g.stroke();
+   lamp(x,281-r,1+11*q,pickInk("照明",C[3]));
+   line(x-.59*r,281+.66*r,x+.59*r,281+.66*r,pickInk("レール",C[1]),1+4*q);
   }
-  for(const side of [-1,1])line(center,281,450+side*185,540,C[3],3,L);
-  dot(center,281,20,dark);break;
+  for(const side of [-1,1])line(center,281,450+side*185,540,pickInk("レール",C[3]),3,L);
+  dot(center,281,20,pickInk("照明",dark));break;
  }
  case 4:
   for(let j=0;j<n;j++){
    const y=62+416*j/(n-1),pos=u=>[42+815*u,270+(y-270)*ease((u-.12)/.43)];
-   path(100,pos,ink(.24+.38*j/n),3);
+   path(100,pos,pickInk("線路",ink(.24+.38*j/n)),3);
    for(let k=0;k<7;k++){
     const u=frac(.13*t+j/n)-k*.04;
     if(u<0)continue;
     const [x,Y]=pos(u),[X,B]=pos(u+.026);
-    line(x,Y,X,B,k===0?C[3]:C[j%3],10,.96);
-    if(!k)lamp(X,B,4);
+    line(x,Y,X,B,pickInk("貨車",k===0?C[3]:C[j%3]),10,.96);
+    if(!k)lamp(X,B,4,pickInk("灯り",C[3]));
    }
   }break;
  case 5:
-  sky();dot(650,126,61,C[3],.93*L);
-  for(let i=0;i<3;i++)mountain(245+i*48,t*(8+18*i)+300*i,ink(.51+.17*i));
+  sky();dot(650,126,61,pickInk("太陽",C[3]),.93*L);
+  for(let i=0;i<3;i++)mountain(245+i*48,t*(8+18*i)+300*i,pickInk("山並み",ink(.51+.17*i)));
   for(let i=0;i<39;i++){
    const x=frac(rand()-.18*t)*1120-110,h=rand()*153+70;
    for(let j=0;j<3;j++){
     const y=449-h+j*h*.2,b=h*(.12+.04*j);
-    g.beginPath();g.moveTo(x,y);g.lineTo(x-b,y+.54*h);g.lineTo(x+b,y+.54*h);g.fillStyle=C[0];g.fill();
+    g.beginPath();g.moveTo(x,y);g.lineTo(x-b,y+.54*h);g.lineTo(x+b,y+.54*h);g.fillStyle=pickInk("雪景色",C[0]);g.fill();
    }
   }
-  for(let i=0;i<n;i++)dot(frac(rand()-t*.24)*900,frac(rand()+t*.19)*540,rand()*2.3+.8,C[3],.89*L);
-  rect(0,475,900,65,dark);rect(145,0,19,480,dark);rect(730,0,19,480,dark);break;
+  for(let i=0;i<n;i++)dot(frac(rand()-t*.24)*900,frac(rand()+t*.19)*540,rand()*2.3+.8,pickInk("雪",C[3]),.89*L);
+  rect(0,475,900,65,pickInk("車窓",dark));rect(145,0,19,480,pickInk("車窓",dark));rect(730,0,19,480,pickInk("車窓",dark));break;
  case 6:{
   const u=frac(t*.122+.23),a=1.4*(1-ease(u*6)+ease((u-.84)*6));
-  sky();mountain(329,0,C[0]);rect(0,366,900,174,dark);
+  sky();mountain(329,0,pickInk("山並み",C[0]));rect(0,366,900,174,pickInk("踏切",dark));
   train((u-.18)/.64*(900+145*n)-145,362,145,n);
-  rect(149,98,21,379,dark);
+  rect(149,98,21,379,pickInk("踏切",dark));
   for(const d of [-1,1]){
-   line(111,78+d*28,207,78-d*28,dark,16);
+   line(111,78+d*28,207,78-d*28,pickInk("踏切",dark),16);
    const x=159+d*37;
-   dot(x,166,34,dark);lamp(x,166,22,sin(t*9)*d>0?C[2]:C[0]);
+   dot(x,166,34,pickInk("踏切",dark));lamp(x,166,22,pickInk("警告灯",sin(t*9)*d>0?C[2]:C[0]));
   }
-  for(let j=0;j<20;j++)line(159+j*32*cos(a),442-j*32*sin(a),159+(j+1)*32*cos(a),442-(j+1)*32*sin(a),j%2?C[0]:C[3],16);
+  for(let j=0;j<20;j++)line(159+j*32*cos(a),442-j*32*sin(a),159+(j+1)*32*cos(a),442-(j+1)*32*sin(a),pickInk("遮断機",j%2?C[0]:C[3]),16);
   break;
  }
  case 7:{
   const pos=u=>[450+(203+151*u)*cos(T*n*u+phase),86+367*u+53*sin(T*n*u+phase)];
   for(let j=0;j<130;j++){
-   const [x,y]=pos(j/130);line(x,y,x,y+49,C[1],1,.36);
+   const [x,y]=pos(j/130);line(x,y,x,y+49,pickInk("軌道",C[1]),1,.36);
   }
-  path(750,pos,C[1],7);path(750,pos,C[3],1.6);
+  path(750,pos,pickInk("軌道",C[1]),7);path(750,pos,pickInk("列車",C[3]),1.6);
   for(let j=0;j<4;j++)for(let k=0;k<13;k++){
    const u=frac(t*.06+j/4-k*.0019);
-   dot(...pos(u),6,C[2]);if(!k)lamp(...pos(u),7);
+   dot(...pos(u),6,pickInk("駅",C[2]));if(!k)lamp(...pos(u),7,pickInk("列車",C[3]));
   }break;
  }
  case 8:{
-  sky();for(let j=0;j<6;j++)mountain(120+90*j,j*420,ink(.48-.08*j));
+  sky();for(let j=0;j<6;j++)mountain(120+90*j,j*420,pickInk("山並み",ink(.48-.08*j)));
   for(let j=0;j<n;j++){
    const x=j%2?779:121,y=482-411*j/n;
-   line(x,y,900-x,y-411/n,dark,10);line(x,y,900-x,y-411/n,C[2],1.8);
-   lamp(x,y,4);
+   line(x,y,900-x,y-411/n,pickInk("線路",dark),10);line(x,y,900-x,y-411/n,pickInk("線路",C[2]),1.8);
+   lamp(x,y,4,pickInk("ライト",C[3]));
   }
   for(let j=0;j<7;j++){
    const u=frac(t*.38/n+.36)*n-j*.043;
    if(u<0||u>n)continue;
    const x=121+658*(floor(u)%2?1-frac(u):frac(u));
    const y=482-u*411/n;
-   rect(x-13,y-17,26,16,C[0]);rect(x-10,y-15,19,9,C[3],L);if(!j)lamp(x,y-10,5);
+   rect(x-13,y-17,26,16,pickInk("車体",C[0]));rect(x-10,y-15,19,9,pickInk("車体",C[3]),L);if(!j)lamp(x,y-10,5,pickInk("灯り",C[3]));
   }
   break;
  }
  case 9:{
   const u=frac(t*.114+.31);
-  rect(40,175,820,277,ink(.16));rect(40,185,820,5,C[2]);
+  rect(40,175,820,277,pickInk("ホーム",ink(.16)));rect(40,185,820,5,pickInk("ホーム",C[2]));
   train(747-1150*(1-ease(u/.18))+1150*ease((u-.82)/.18),156,105,7);
   for(let i=0;i<n;i++){
    const d=rand(),door=154+105*floor(7*rand())+rand()*20,x=57+780*rand();
    const p=i%2?ease((u-.18-d*.09)/.44):1-ease((u-.39-d*.13)/.32);
    if(p===0)continue;
-   dot(door+(x-door)*p,159+278*p+12*sin(d*T+t*1.8),2+2*d,i%2?C[3]:C[2],L*(.55+.4*d));
+   dot(door+(x-door)*p,159+278*p+12*sin(d*T+t*1.8),2+2*d,pickInk("人",i%2?C[3]:C[2]),L*(.55+.4*d));
   }break;
  }
  case 10:
   for(let j=0;j<3;j++){
    const pitch=900/n;
-   rect(0,60+154*j,900,6,C[1]);
+   rect(0,60+154*j,900,6,pickInk("車窓",C[1]));
    for(let i=0;i<=n;i++){
     const x=(i-frac(t*.96))*pitch,y=83+j*154,k=(i+floor(t*.96)+j*23)%79;
     const c=ink(.68+.29*cos(k*7+phase));
-    rect(x,y,pitch*.83,93,c,L);rect(x,y,pitch*(.15+.12*sin(k)),93,C[0]);
-    if(k%3){dot(x+pitch*.46,y+52,13,dark);rect(x+pitch*.46-15,y+64,30,29,dark)}
-    rect(x,y+25,pitch*.83,3,dark);
+    rect(x,y,pitch*.83,93,pickInk("車窓",c),L);rect(x,y,pitch*(.15+.12*sin(k)),93,pickInk("車窓",C[0]));
+    if(k%3){dot(x+pitch*.46,y+52,13,pickInk("車内灯",dark));rect(x+pitch*.46-15,y+64,30,29,pickInk("窓枠",dark))}
+    rect(x,y+25,pitch*.83,3,pickInk("窓枠",dark));
    }
   }break;
  case 11:
   for(let j=0;j<n;j++){
    const pos=u=>[900*u,270+154*sin(T*u+j*T/n)+58*cos(3*T*u-j*T/n+t*.43)];
    const c=ink(.31+.68*j/n);
-   path(275,pos,dark,11);path(275,pos,c,3);
+   path(275,pos,pickInk("路線",dark),11);path(275,pos,pickInk("車両",c),3);
    for(let k=0;k<3;k++){
     const u=frac(t*.097+k/3+j*.07);
-    for(let h=0;h<10;h++)dot(...pos(frac(u-h*.006)),3.4,c);
-    lamp(...pos(u),5);
+    for(let h=0;h<10;h++)dot(...pos(frac(u-h*.006)),3.4,pickInk("駅",c));
+    lamp(...pos(u),5,pickInk("光点",C[3]));
    }
   }break;
  }

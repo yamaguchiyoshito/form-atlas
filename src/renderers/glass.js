@@ -1,4 +1,5 @@
 export function glass(id,st,out,env){
+ const rc=st.roles??[],inks=rc.map(h=>{if(!h)return null;const q=d3.rgb(h);return [q.r,q.g,q.b]});
  const {layer,cinema,ctx,pane,palettes,$,W,H,TAU}=env;
  const {sin,cos,sqrt,floor,abs,min,max,exp}=Math;
  const [a,b,d]=st.v,mode=id-336,live=out===ctx,base=layer(),work=layer(),g=work.getContext('2d'),power=d/100;
@@ -51,7 +52,7 @@ export function glass(id,st,out,env){
  p-=u*b*.91;q-=v*b*.91;shade=1+.19*w;shine=18+noise*10-55*(u+v);if(max(abs(u),abs(v))>.435){shade=.12;shine=27}
  }
  let j=at(p,q),h=disp?at(p-disp,q):j,k=disp?at(p+disp,q):j;
- for(let l=0;l<3;l++){let n=src[(l===0?h:l===2?k:j)+l];z[i+l]=src[i+l]*(1-power)+power*((n*shade+shine)*(tone?tone[l]:1))}
+ for(let l=0;l<3;l++){let n=src[(l===0?h:l===2?k:j)+l];z[i+l]=src[i+l]*(1-power)+power*((n*shade*(inks[0]?inks[0][l]/205:1)+shine*(inks[1]?inks[1][l]/180:1))*(tone?tone[l]:1))}
  z[i+3]=255
  }
  g.putImageData(im,0,0);

@@ -45,7 +45,7 @@ export function pairedStep(id,A,B,a,phase){
 function pairedScene(id,K){
  const {u,v:n,t,T,tone,rand,frac,at,dot,ring,box,line,path,polar,paper}=K;
  const {sin,cos,abs,floor}=Math;
- const a=u*.01,p=t*.82+.4,N=68,C=tone(.45),D=tone(.87);
+ const a=u*.01,p=t*.82+.4,N=68,C=K.role(1,tone(.45)),D=K.role(2,tone(.87));
  let A=[],B=[];
  for(let i=0;i<n;i++){
   const q=T*i/n;
@@ -78,20 +78,20 @@ function pairedScene(id,K){
    });break;
    case 2:for(let j=0;j<=N;j++){
     const [L,R]=history[j],Y=j*6-204;
-    box(x-371/n,Y,742/n,5.6,tone(.57+.39*(L[i]-R[i])))
+    box(x-371/n,Y,742/n,5.6,K.shade(L[i]>=R[i]?1:2,.57+.39*(L[i]-R[i])))
    }break;
    case 3:{
     const Y=345*A[i]-173,Z=345*B[i]-173;
-    path(40,s=>[660*s-330,(1-s)*Y+s*Z+50*sin(s*T+q)*sin(s*Math.PI)],tone(.27+.7*f),2);
+    path(40,s=>[660*s-330,(1-s)*Y+s*Z+50*sin(s*T+q)*sin(s*Math.PI)],K.shade(3,.27+.7*f),2);
     dot(-330,Y,6,C);dot(330,Z,6,D);break}
    case 4:{
     const point=j=>[630*history[j][0][i]-300,390*history[j][1][i]-195];
-    path(N,s=>point(Math.round(s*N)),tone(.3+.67*f),2);
-    dot(...point(N),5,paper);break}
+    path(N,s=>point(Math.round(s*N)),K.shade(1,.3+.67*f),2);
+    dot(...point(N),5,K.role(2,paper));break}
    case 5:{
     const w=337/n;
     box(x-w,186-468*A[i],w,468*A[i],C);box(x,186-468*B[i],w,468*B[i],D);
-    line(x-w,186-468*A[i],x+w,186-468*B[i],paper,1.4);break}
+    line(x-w,186-468*A[i],x+w,186-468*B[i],K.role(3,paper),1.4);break}
    case 6:for(let j=0;j<=N;j+=2){
     const [L,R]=history[j];
     dot(...polar(27+2.92*j,q),1+6*L[i],C,.88);
@@ -100,18 +100,18 @@ function pairedScene(id,K){
    case 7:for(const d of [0,1])path(N,s=>[760*s-380,y+55*(history[Math.round(s*N)][d][i]-.5)],d?D:C,2.6,.75);break;
    case 8:for(const d of [-1,1])at(d*208,0,0,()=>{
     const phi=d<0?A[i]:B[i],r=42+137*f;
-    ring(0,0,r,tone(.46),1,.65);dot(...polar(r,phi),5,d<0?C:D);
+    ring(0,0,r,K.role(3,tone(.46)),1,.65);dot(...polar(r,phi),5,d<0?C:D);
     path(14,s=>polar(r,phi-s*1.02),d<0?C:D,2.4)
    });break;
    case 9:{
     const j=(i+1)%n,P=polar(216,q),Q=polar(84,q+T/n+.48);
     const h=frac(t*.43+f)*(A[i]>B[j]?1:-1)+(A[i]>B[j]?0:1);
-    line(...P,...Q,tone(.51),1+14*a*abs(A[i]-B[j]),.71);
+    line(...P,...Q,K.role(3,tone(.51)),1+14*a*abs(A[i]-B[j]),.71);
     dot(...P,3+10*A[i],C);dot(...Q,3+9*B[j],D);
-    dot(P[0]+h*(Q[0]-P[0]),P[1]+h*(Q[1]-P[1]),3,paper,a);break}
+    dot(P[0]+h*(Q[0]-P[0]),P[1]+h*(Q[1]-P[1]),3,K.role(4,paper),a);break}
    case 10:for(const d of [0,1])for(let j=0;j<=N;j++){
     const z=history[j][d][i];
-    box(x-372/n,(d?1:-1)*(8+j*3.1),744/n,3.3,tone(.21+.76*z))
+    box(x-372/n,(d?1:-1)*(8+j*3.1),744/n,3.3,K.shade(d?2:1,.21+.76*z))
    }break
   }
  }

@@ -2,7 +2,7 @@ import { phenomenonGroup } from '../phenomena/kit.js';
 
 export function cityGroup(title,prefix,rows,render,controls,tip){
  const group=phenomenonGroup(title,prefix,rows.trim().split('\n').map(row=>row.split('｜')),
-  (i,K)=>render(i,{...K,...cityTools(K)}),controls,tip);
+  (i,K)=>render(i,{...K,...cityTools(K,prefix,i)}),controls,tip);
  for(const [i,study] of group.studies.entries()){
   study.release='city-1692';
   const names=citySliders[prefix][i].split('・');
@@ -10,39 +10,48 @@ export function cityGroup(title,prefix,rows,render,controls,tip){
  }
  return group;
 }
-function cityTools(K){
+function cityTools(K,prefix,id){
+ // A block without a separate roof color uses the same material on
+ // both faces. Vehicle colors are available only where vehicles appear.
+ const moon=prefix==='District'&&id===0;
+ const {wall,roof,windows,girder,carriage}=({
+   District: moon?{wall:2,roof:3,windows:4}:{wall:1,roof:2,windows:3,girder:4},
+   Skyway: {wall:1,roof:1,windows:1,girder:id===8?1:2,carriage:3},
+   Subterranean: {wall:3,roof:3,windows:id===7||id===11?4:3,girder:2,carriage:4},
+   Paradox: {wall:id===0?2:1,roof:id===0||id===6?1:2,windows:3,girder:id===6?3:1}
+ })[prefix];
  const {t,T,rand,box,line,dot,poly,frac,tone,paper,bg}=K;
  const {sin,cos,max,min,floor}=Math;
  function sky(){
-  for(let j=0;j<54;j++)box(-450,j*10-270,900,10.5,tone(.04+.41*(j/54)**1.45));
+  for(let j=0;j<54;j++)box(-450,j*10-270,900,10.5,K.shade(0,.04+.41*(j/54)**1.45));
   for(let i=0;i<100;i++)dot(rand(i)*900-450,rand(i+222)*345-270,rand(i+47)*1.32,paper,.56+.41*sin(t+i));
-  dot(187,-137,64,tone(.94));dot(187,-137,73,paper,.12)
+  dot(187,-137,64,moon?K.role(1,tone(.94)):tone(.94));dot(187,-137,73,paper,.12)
  }
  // Oblique projection with a stepped roof, service core and lit windows.
- function block(x,y,w,h,k,key,facade=true){
+ function block(x,y,w,h,k,key,facade=true,face=wall,top=roof){
   const z=min(22,w*.29),b=y-h;
-  poly([[x,b],[x+z,b-z*.6],[x+w+z,b-z*.6],[x+w,b]],tone(k+.21));
-  poly([[x+w,b],[x+w+z,b-z*.6],[x+w+z,y-z*.6],[x+w,y]],tone(k*.49));
-  box(x,b,w,h,tone(k));line(x,b,x+w,b,tone(k+.4),1);
+  poly([[x,b],[x+z,b-z*.6],[x+w+z,b-z*.6],[x+w,b]],K.shade(top,k+.21));
+  poly([[x+w,b],[x+w+z,b-z*.6],[x+w+z,y-z*.6],[x+w,y]],K.shade(face,k*.49));
+  box(x,b,w,h,K.shade(face,k));line(x,b,x+w,b,K.shade(top,k+.4),1);
   if(!facade)return;
   const cols=max(1,floor(w/11)),rows=min(24,max(1,floor(h/15))),dx=w/cols,dy=h/rows;
   for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
    const r=rand(key*731+i*101+j),light=sin(t*1.42+T*r+key*.1+j*.26);
-   box(x+(i+.18)*dx,b+(j+.22)*dy,dx*.59,dy*.47,light>.24?tone(.65+.34*r):bg,.69+.29*light)
+   box(x+(i+.18)*dx,b+(j+.22)*dy,dx*.59,dy*.47,light>.24?K.shade(windows,.65+.34*r):bg,.69+.29*light)
   }
   if(w>27&&h>34){
-   const X=x+w*.54;box(X-6,b-13,12,8,tone(k+.09));line(X,b-10,X,b-26,bg,1.6);
+   const X=x+w*.54;box(X-6,b-13,12,8,K.shade(top,k+.09));line(X,b-10,X,b-26,bg,1.6);
    dot(X,b-26,2,paper,.55+.4*sin(t*3+key))
   }
  }
- function beam(x,y,X,Y,w,k){
-  line(x,y+6,X,Y+6,bg,w+3);line(x,y+4,X,Y+4,tone(k*.53),w);
-  line(x,y,X,Y,tone(k),w);line(x,y-w*.45,X,Y-w*.45,paper,1,.69)
+ function beam(x,y,X,Y,w,k,slot=girder){
+  line(x,y+6,X,Y+6,bg,w+3);line(x,y+4,X,Y+4,K.shade(slot,k*.53),w);
+  line(x,y,X,Y,K.shade(slot,k),w);line(x,y-w*.45,X,Y-w*.45,paper,1,.69)
  }
  function shuttle(fn,q,size=8){
   const p=frac(q),[x,y]=fn(p),[X,Y]=fn(p+.002);
   K.at(x,y,Math.atan2(Y-y,X-x),()=>{
-   box(-size,-size*.55,size*2,size,paper);box(-size*.85,-size*.36,size*1.36,size*.44,bg);
+   box(-size,-size*.55,size*2,size,carriage===undefined?paper:K.role(carriage,paper));box(-size*.85,-size*.36,size*1.36,size*.44,bg);
    dot(size,0,size*.29,tone(.91))
   })
  }

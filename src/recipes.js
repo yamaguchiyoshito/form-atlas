@@ -1,3 +1,5 @@
+import { validRoles } from './roles.js';
+
 // Only public study parameters belong in links. Private input stays in the editor.
 export function validTone(tone){
   const inRange=(key,min,max)=>Number.isInteger(tone[key])&&tone[key]>=min&&tone[key]<=max;
@@ -18,7 +20,7 @@ function decodeStudyTone(s){
   return validTone(tone)&&encodeStudyTone(tone)===s?tone:null;
 }
 
-export function studyLink({n,values,color,seed,frame,trace,traceFraction,tone,legacyGrade,baseColor}){
+export function studyLink({n,values,color,seed,frame,trace,traceFraction,tone,roles,legacyGrade,baseColor}){
   const args=new URLSearchParams({v:values.join(','),c:color,s:seed});
   if(frame)args.set('f',frame);
   if(trace){
@@ -27,6 +29,10 @@ export function studyLink({n,values,color,seed,frame,trace,traceFraction,tone,le
   }
   if(tone!=null)args.set('tone',encodeStudyTone(tone));
   else if(n<=972&&color>=5&&!legacyGrade)args.set('raw','1');
+  if(roles!=null){
+    if(!validRoles(n,roles))throw new TypeError('この技法の対象色を確認してください。');
+    args.set('roles','1.'+roles.map(c=>c?c.slice(1):'-').join('.'));
+  }
   if(baseColor!==undefined)args.set('bc',baseColor);
   return '#study-'+n+'?'+args;
 }
@@ -56,6 +62,13 @@ export function parseStudyLink(hash,data,paletteCount){
     values.push(x);
   }
   const recipe={n,values,color,seed,frame};
+  if(args.has('roles')){
+    if(args.getAll('roles').length!==1)return null;
+    const [version,...slots]=args.get('roles').split('.');
+    const roles=slots.map(v=>v==='-'?null:'#'+v);
+    if(version!=='1'||!validRoles(n,roles))return null;
+    recipe.roles=roles;
+  }
   if(args.has('tone')){
     if(args.getAll('tone').length!==1)return null;
     const tone=decodeStudyTone(args.get('tone'));

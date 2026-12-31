@@ -18,18 +18,21 @@ function windowWorld(id,K){
  const {sin,cos,floor,ceil,sqrt}=Math;
  const p=t*.7+1,w=u/11;
  function city(q){
-  box(-470,-280,940,560,tone(.22+.13*cos(q)));
-  dot(314*cos(q),-126+73*sin(q),64,tone(.97));
+  box(-470,-280,940,560,K.shade(0,.22+.13*cos(q)));
+  dot(314*cos(q),-126+73*sin(q),64,K.role(1,tone(.97)));
   for(let j=0;j<26;j++){
    const x=j*36-465,y=78-164*rand(j);
-   box(x,y,36,390,bg);
-   for(let k=0;k<9;k++)box(x+6,y+12+k*24,20,8,tone(.55+.38*sin(q+j+k)),.84)
+   box(x,y,36,390,K.role(2,bg));
+   for(let k=0;k<9;k++)box(x+6,y+12+k*24,20,8,K.shade(3,.55+.38*sin(q+j+k)),.84)
   }
-  box(-460,142,920,117,tone(.23));box(356*sin(q*2)-55,168,110,22,tone(.9))
+  box(-460,142,920,117,tone(.23));box(356*sin(q*2)-55,168,110,22,id===11?tone(.9):K.role(4,tone(.9)))
  }
  function panel(q,shape,mirror=false){
   g.save();g.beginPath();shape();g.clip();
   if(mirror)at(0,38,0,()=>{g.scale(1,-1);city(q)});else city(q);
+  // In the reflected version the road is outside the water clip.
+  // Color only the visible reflection, never the original sky.
+  if(mirror&&K.role(4,null))box(-450,-270,900,540,K.role(4,null),.24);
   g.restore();g.globalAlpha=.72;g.lineWidth=id<2?4:1;g.strokeStyle=bg;g.stroke()
  }
  city(p);
@@ -77,20 +80,20 @@ function atlasWorld(id,K){
   let q=0;
   switch(id){
    case 0:q=round(6*(p-w*min(a,b,hypot(x,y+.4))))/6;break;
-   case 1:{const z=frac(h+p*.11);dot(X*z,430*z*z-192,1+R*z*.6,tone(.56+.4*cos(w*z+f*10)));continue}
+   case 1:{const z=frac(h+p*.11);dot(X*z,430*z*z-192,1+R*z*.6,K.shade(z<.5?1:2,.56+.4*cos(w*z+f*10)));continue}
    case 2:q=1/(.1+abs((a-b)*w+sin(p)));break;
    case 3:{const lon=f*T,lat=Math.PI*y;
-    dot(218*cos(lat)*sin(lon),218*sin(lat),R*.42,tone(.58+.38*sin(lon*w-p)),.57+.4*cos(lon));continue}
+    dot(218*cos(lat)*sin(lon),218*sin(lat),R*.42,K.shade(1,.58+.38*sin(lon*w-p)),.57+.4*cos(lon));continue}
    case 4:q=w*(hypot(2-x,y)-hypot(x,y))-p;break;
-   case 5:dot(780*frac(f+p*.07*(1.4+.7*sin(y*w*3)))-390,Y,R*.52,tone(.28+.7*f));continue;
+   case 5:dot(780*frac(f+p*.07*(1.4+.7*sin(y*w*3)))-390,Y,R*.52,K.shade(1,.28+.7*f));continue;
    case 6:q=p-w*(abs(x)+abs(y));break;
    case 7:q=f*12-p*(1+2/(1+w*abs(y-.2*sin(8*f))));break;
-   case 8:{const r=18+206*(j+f)/v;dot(...polar(r,f*T),R*.26,tone(.56+.38*cos(w*f+j*.61-p)));continue}
+   case 8:{const r=18+206*(j+f)/v;dot(...polar(r,f*T),R*.26,K.shade(1,.56+.38*cos(w*f+j*.61-p)));continue}
    case 9:q=round(2*(sin(w*x+p)+cos(w*y*3-p)+sin(6*y-x*5)));break;
-   case 10:{const s=w*x+y+p;line(X,Y,X+R*cos(s),Y+R*sin(s),tone(.59+.36*sin(s)),2);continue}
+   case 10:{const s=w*x+y+p;line(X,Y,X+R*cos(s),Y+R*sin(s),K.shade(1,.59+.36*sin(s)),2);continue}
    case 11:q=3*cos(w*x-p)+4*sin(w*y+p*2);break;
   }
-  const c=tone(.56+.4*cos(q*2));
+  const c=K.band(1,.56+.4*cos(q*2),.56);
   if(id===9)box(X,Y,R+1,432/v+1,c);else dot(X,Y,R*(.33+.16*cos(q*2)),c)
  }
 }
@@ -112,7 +115,7 @@ function chronicleWorld(id,K){
  const {sin,cos,abs,hypot}=Math;
  const p=t+.7,w=u/8,F=q=>sin(q)+.43*cos(2.4*q+p*.31),A=q=>[248*cos(q),154*sin(2*q)];
  for(let i=0;i<v;i++){
-  const f=i/v,q=p-w*f,k=tone(.3+.66*f),x=730*f-365,y=402*f-201;
+  const f=i/v,q=p-w*f,k=K.shade(id===0?1+Math.floor(f*3):id===10||f<.5?1:2,.3+.66*f),x=730*f-365,y=402*f-201;
   switch(id){
    case 0:path(84,s=>polar(166+47*F(s*T*5+q),T*s),k,2,.18+.7*(1-abs(2*f-1)));break;
    case 1:path(68,s=>[720*(i%2?1-s:s)-360,y+122/v*F(q-w*s/v)],k);break;
@@ -124,8 +127,8 @@ function chronicleWorld(id,K){
    case 7:at(0,0,T*f,()=>path(48,s=>[24+178*s,14*F(s*8+q)],k));break;
    case 8:line(x,180*F(q)*abs(f-.5),-x,-180*F(q)*abs(f-.5),k,3);break;
    case 9:for(let j=0;j<190;j++)if(abs(F(p-w*j/38)-y/155)<.072)dot(4*j-380,y,4,k);break;
-   case 10:{const r=1-f;box(-350*r,-209*r,700*r,418*r,k);box(-348*r,-207*r,696*r,414*r,bg);dot(337*r*cos(q),-201*r,6,k);break}
-   case 11:for(let j=0;j<v;j++)box(x,402*j/v-201,695/v,388/v,tone(.2+.78/(1+6*abs(F(q)-F(p-w*j/v)))));break;
+   case 10:{const r=1-f;box(-350*r,-209*r,700*r,418*r,k);box(-348*r,-207*r,696*r,414*r,K.role(0,bg));dot(337*r*cos(q),-201*r,6,K.shade(2,.3+.66*f));break}
+   case 11:for(let j=0;j<v;j++)box(x,402*j/v-201,695/v,388/v,K.shade(abs(F(q)-F(p-w*j/v))<.25?1:2,.2+.78/(1+6*abs(F(q)-F(p-w*j/v)))));break;
   }
  }
 }

@@ -19,12 +19,12 @@ function forceField(id,K){
  const {sin,cos,abs,hypot,round}=Math;
  const star=q=>[185*cos(q),125*sin(2*q)];
  const poles=[0,1,2].map(j=>polar(156,t*.42+j*T/3));
- if(id===0)for(let j=0;j<=8;j++)ring(...star(t-j*.16),9,paper,2,1-j/10);
- if(id===5)for(const p of poles)ring(...p,14,paper);
+ if(id===0)for(let j=0;j<=8;j++)ring(...star(t-j*.16),9,K.role(j?2:1,paper),2,1-j/10);
+ if(id===5)for(const p of poles)ring(...p,14,K.role(3,paper));
  for(let i=0;i<v;i++){
   const p=T*rand(i)+t*.36,R=95+rand(i+200)*142;
   let x=R*cos(p)*1.5,y=R*sin(p),dx=-sin(p)*4,dy=cos(p)*4;
-  const history=[],color=tone(.24+.73*rand(i+300));
+  const history=[],color=K.shade(id===0?3:1,.24+.73*rand(i+300));
   for(let j=0;j<=84;j++){
    history.push([x,y]);
    const r=hypot(x,y)+1,q=t+(j-84)*.035;
@@ -45,7 +45,7 @@ function forceField(id,K){
    }
    dx=.976*dx+X*u*.00006;dy=.976*dy+Y*u*.00006;x+=dx;y+=dy;
   }
-  path(84,s=>history[round(s*84)],color,1.7,.58);dot(...history[84],4,color)
+  path(84,s=>history[round(s*84)],color,1.7,.58);dot(...history[84],4,K.role(id===0?4:2,tone(.24+.73*rand(i+300))))
  }
 }
 const matterLaws=[
@@ -66,9 +66,9 @@ function matterField(id,K){
  const {u,v,t,T,rand,dot,path,tone,polar,ring,paper,frac,line,box}=K;
  const {sin,cos,abs,exp,sqrt,floor}=Math;
  const A=u/100,lens=240*sin(t);
- if(id===1)box(lens-120*A,-250,240*A,500,paper,.12);
+ if(id===1)box(lens-120*A,-250,240*A,500,K.role(2,paper),.12);
  for(let i=0;i<v;i++){
-  const f=(i+.5)/v,h=2*f-1,k=t+T*f,c=tone(.25+.7*f),x=740*f-370;
+  const f=(i+.5)/v,h=2*f-1,k=t+T*f,c=K.shade(id===0&&abs(h)>.5?2:1,.25+.7*f),x=740*f-370;
   switch(id){
    case 0:{
     const n=3+floor(16*(1-abs(h)));
@@ -78,18 +78,18 @@ function matterField(id,K){
     const s=frac(t*.25+f),r=175/v,y=h*220;
     for(const d of [-1,1]){
      const X=d*(r+560*abs(s-.5)),p=T*(s+d*A*Math.min(s,1-s));
-     ring(X,y,r,c);line(X,y,X+r*cos(p),y+r*sin(p),paper)
+     ring(X,y,r,c);line(X,y,X+r*cos(p),y+r*sin(p),K.role(2,paper))
     }break}
-   case 3:{const y=90+80*sin(k*2);line(x,60,x,-y,c,2);dot(x,-y,9,c);dot(x,80+y*A*.5,8,c,.35,6+y*A*.4,.25);break}
-   case 4:{const y=210*frac(rand(i)+t*.65);for(const d of [-1,1])line(x,d*y,x,d*(y+40*A),c,4);break}
+   case 3:{const y=90+80*sin(k*2);line(x,60,x,-y,c,2);dot(x,-y,9,K.role(2,tone(.25+.7*f)));dot(x,80+y*A*.5,8,K.role(3,tone(.25+.7*f)),.35,6+y*A*.4,.25);break}
+   case 4:{const y=210*frac(rand(i)+t*.65);for(const d of [-1,1])line(x,d*y,x,d*(y+40*A),K.shade(d>0?1:2,.25+.7*f),4);break}
    case 5:{const s=t*.24+rand(i);dot(800*frac(s)-400,215*h*A*(-1)**floor(s),8,c);break}
-   case 6:for(const d of [-1,1])dot(x,96*d,320/v*sqrt(1+d*A*sin(k)),c);break;
+   case 6:for(const d of [-1,1])dot(x,96*d,320/v*sqrt(1+d*A*sin(k)),K.shade(d<0?1:2,.25+.7*f));break;
    case 7:ring(200*sin(t-i*.073),65*cos(t-i*.073),180*f*A,c,3);break;
    case 8:{const n=3+i%6,m=A*(1+sin(k))*.5;
     path(144,s=>polar((52+180*f)*(1-m+m*cos(Math.PI/n)/cos(T*(frac(s*n)-.5)/n)),s*T+t*.4),c);break}
    case 9:for(let j=-10;j<=10;j++)dot(lens*.5-abs(x-lens*.5)*A+150,j*21+10*sin(j+k),4,c);break;
    case 10:path(100,s=>[800*s-400,h*160-100*A*exp(-((s*7-3.5-sin(t)*2)**2)/(1+h*.8))],c,3);break;
-   case 11:for(const d of [-1,1])dot(x,d*(220-200*A*abs(sin(k+d*f))),9,c)
+   case 11:for(const d of [-1,1])dot(x,d*(220-200*A*abs(sin(k+d*f))),9,K.shade(d<0?1:2,.25+.7*f))
   }
  }
 }

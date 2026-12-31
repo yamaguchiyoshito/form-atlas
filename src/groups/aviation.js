@@ -21,7 +21,7 @@ export const study_aviation={
   draw:scene=>aviationFrame(id,scene)
  }))
 };
-function aviationFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3}){
+function aviationFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[n,speed,zoom],palette:C,d3}){
  const {PI,sin,cos,abs,min,max,sqrt,atan2,floor,hypot}=Math,T=PI*2,t=frame*speed/4000+seed*.093;
  const frac=x=>x-floor(x),rand=i=>frac(sin(97*i+seed)*5403),clip=x=>min(1,max(0,x));
  const [a,b,c,d]=C,ink='#060c1c',white='#f5f8ee';
@@ -56,42 +56,42 @@ function aviationFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3})
  }
  g.save();g.translate(450,270);g.scale(zoom/100,zoom/100);g.lineJoin='round';g.lineCap='round';
  const bg=g.createLinearGradient(0,-310,0,340);bg.addColorStop(0,ink);bg.addColorStop(1,tone(.32));
- box(-840,-520,1680,1040,bg);
+ box(-840,-520,1680,1040,pickInk("背景",bg));
  switch(id){
  case 0:{
   const u=1.47*frac(t*.145+.06),fade=clip((1.47-u)*4);
   for(let j=0;j<n;j++){
    const s=j*2/(n-1)-1,k=tone(.48+.46*j/(n-1));
    const point=v=>[-506+943*v-78*abs(s)*v*v,s*(50+157*v*v*v)];
-   path(86,v=>point(v*u));pen(k,12,.17*fade);pen(k,5,.83*fade);
+   path(86,v=>point(v*u));pen(pickInk("飛行機雲",k),12,.17*fade);pen(pickInk("飛行機雲",k),5,.83*fade);
    const [x,y]=point(u),[X,Y]=point(u+.01);
-   plane(x,y,atan2(Y-y,X-x),min(.82,4.6/n))
+   plane(x,y,atan2(Y-y,X-x),min(.82,4.6/n),pickInk("機体",white))
   }break}
  case 1:{
-  disk(0,0,233,b);disk(0,0,220,ink);ring(226,d,3);
+  disk(0,0,233,pickInk("吸気口の縁",b));disk(0,0,220,pickInk("吸気口の奥",ink));ring(226,pickInk("吸気口の縁",d),3);
   for(let j=0;j<n;j++){
    const p=T*j/n+t*.95;
    const blade=(v,s)=>polar(48+165*v,p+.48*v*v+s*T/n*(.69+.21*v));
    path(32,v=>blade(v,0));path(32,v=>blade(1-v,1),false);g.closePath();
-   fill(tone(.54+.32*sin(p*2)));pen(c,1.3)
+   fill(pickInk("羽根",tone(.54+.32*sin(p*2))));pen(pickInk("羽根",c),1.3)
   }
-  disk(0,0,55,a);ring(55,d);path(90,u=>polar(42*u,u*T*1.75+t*.95));pen(d,4);break}
+  disk(0,0,55,pickInk("回転軸",a));ring(55,pickInk("回転軸",d));path(90,u=>polar(42*u,u*T*1.75+t*.95));pen(pickInk("回転軸",d),4);break}
  case 2:{
   for(let j=0;j<22;j++){
    const x=1250*(.5-frac(rand(j)+t*(.03+.004*(j%4)))),y=226*sin(j*17);
-   disk(x,y,45+j*4,c,.13,8+j%5*3)
+   disk(x,y,45+j*4,pickInk("雲",c),.13,8+j%5*3)
   }
   at(29*sin(t*.57),21*sin(t),.08*cos(t),()=>{
-   for(const s of [-1,1])polygon([[-163,0],[-260,114*s],[-310,112*s],[-273,0]],b);
-   box(-88,84,165,52,a);for(let i=-3;i<=3;i++)box(i*21-10,108,14,12,d);
-   disk(0,0,294,b,1,109);
+   for(const s of [-1,1])polygon([[-163,0],[-260,114*s],[-310,112*s],[-273,0]],pickInk("尾翼",b));
+   box(-88,84,165,52,pickInk("客室",a));for(let i=-3;i<=3;i++)box(i*21-10,108,14,12,pickInk("窓",d));
+   disk(0,0,294,pickInk("飛行船",b),1,109);
    for(let j=1;j<=n;j++){
     const p=j*PI/(n+1);
-    disk(294*cos(p),0,15*sin(p),a,.16,109*sin(p));pen(c,1,.72)
+    disk(294*cos(p),0,15*sin(p),pickInk("骨組み",a),.16,109*sin(p));pen(pickInk("骨組み",c),1,.72)
    }
-   for(let i=-3;i<=3;i++){path(80,u=>[294*cos(PI*u),29*i*sin(PI*u)]);pen(d,1.4,.7)}
-   disk(0,-41,251,white,.22,18);
-   line(104,119,143,119,c,6);at(142,119,t*6,()=>line(0,-21,0,21,d,4))
+   for(let i=-3;i<=3;i++){path(80,u=>[294*cos(PI*u),29*i*sin(PI*u)]);pen(pickInk("骨組み",d),1.4,.7)}
+   disk(0,-41,251,pickInk("反射",white),.22,18);
+   line(104,119,143,119,pickInk("プロペラ",c),6);at(142,119,t*6,()=>line(0,-21,0,21,pickInk("プロペラ",d),4))
   });break}
  case 3:{
   for(const s of [-1,1])at(s*213,18,0,()=>{
@@ -100,14 +100,14 @@ function aviationFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3})
     path(200,u=>{
      const r=(147+j*2.2)*(1-u)+4,p=-PI/2+T*n*u+.22*sin(t*2-9*u);
      return [r*cos(p)-29*(1-u),r*sin(p)+38*u]
-    });pen(tone(.52+.39*cos(j*.24-t)),1.7,.74)
+    });pen(pickInk("渦",tone(.52+.39*cos(j*.24-t))),1.7,.74)
    }
   });
-  for(const s of [-1,1]){line(0,-112,s*184,-150,d,9);disk(s*67,-106,16,b);disk(s*67,-106,11,ink)}
-  disk(0,-113,29,c);line(0,-128,0,-200,d,7);line(-48,-182,48,-182,d,5);break}
+  for(const s of [-1,1]){line(0,-112,s*184,-150,pickInk("主翼",d),9);disk(s*67,-106,16,pickInk("エンジン",b));disk(s*67,-106,11,pickInk("エンジン",ink))}
+  disk(0,-113,29,pickInk("胴体",c));line(0,-128,0,-200,pickInk("胴体",d),7);line(-48,-182,48,-182,pickInk("胴体",d),5);break}
  case 4:{
   const view=(p,q,r)=>[r*cos(q)*sin(p+t*.22),r*sin(q),r*cos(q)*cos(p+t*.22)];
-  disk(0,0,174,a);ring(174,c);
+  disk(0,0,174,pickInk("地球",a));ring(174,pickInk("地球",c));
   function arc(fn,k,w,o){
    g.beginPath();let visible=false;
    for(let i=0;i<=110;i++){
@@ -115,90 +115,90 @@ function aviationFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3})
     if(z>=0||hypot(x,y)>175){if(visible)g.lineTo(x,y);else g.moveTo(x,y);visible=true}else visible=false
    }pen(k,w,o)
   }
-  for(let j=0;j<20;j++)arc(u=>view(j*T/20,PI*(u-.5),174),c,1,.43);
-  for(let j=-5;j<=5;j++)arc(u=>view(u*T,j*.25,174),c,1,.43);
+  for(let j=0;j<20;j++)arc(u=>view(j*T/20,PI*(u-.5),174),pickInk("経緯線",c),1,.43);
+  for(let j=-5;j<=5;j++)arc(u=>view(u*T,j*.25,174),pickInk("経緯線",c),1,.43);
   for(let j=0;j<n;j++){
    const route=u=>view(j*2.4+u*1.9,.93*sin(j*8+2.8*u),174+(36+33*rand(j))*sin(PI*u));
-   arc(route,tone(.51+.46*rand(j)),2,.9);
-   const [x,y,z]=route(frac(t*.32+j*.62));if(z>=0||hypot(x,y)>175)disk(x,y,4,white)
+   arc(route,pickInk("航路",tone(.51+.46*rand(j))),2,.9);
+   const [x,y,z]=route(frac(t*.32+j*.62));if(z>=0||hypot(x,y)>175)disk(x,y,4,pickInk("都市",white))
   }break}
  case 5:
   for(let j=0;j<n;j++)at(0,(j-(n-1)/2)*302/(n-1),0,()=>{
    const lane=u=>{const [x,y]=circuit(u,208,127);return [x,y*.52]};
-   path(200,lane);pen(tone(.4+.55*j/n),3);
+   path(200,lane);pen(pickInk("旋回経路",tone(.4+.55*j/n)),3);
    const p=frac(t*.133+j*.37),[x,y]=lane(p),[X,Y]=lane(p+.001);
-   path(38,v=>lane(p-.14*v));pen(d,6,.7);
-   plane(x,y,atan2(Y-y,X-x),.8)
+   path(38,v=>lane(p-.14*v));pen(pickInk("飛跡",d),6,.7);
+   plane(x,y,atan2(Y-y,X-x),.8,pickInk("機体",white))
   });break;
  case 6:{
-  disk(0,0,237,a);ring(232,c,3);disk(0,0,221,ink);
+  disk(0,0,237,pickInk("計器の枠",a));ring(232,pickInk("計器の枠",c),3);disk(0,0,221,pickInk("計器の枠",ink));
   at(0,0,n*PI/180*sin(t),()=>{
    g.beginPath();g.arc(0,0,182,0,T);g.clip();
    const h=58*sin(1.42*t);
-   box(-190,-190,380,190+h,c);box(-190,h,380,190-h,b);line(-190,h,190,h,white,4);
+   box(-190,-190,380,190+h,pickInk("空",c));box(-190,h,380,190-h,pickInk("地面",b));line(-190,h,190,h,pickInk("水平線",white),4);
    for(let j=-6;j<=6;j++)if(j){
-    const w=j%2?21:45;line(-w,h+24*j,w,h+24*j,white,2)
+    const w=j%2?21:45;line(-w,h+24*j,w,h+24*j,pickInk("目盛り",white),2)
    }
   });
-  for(let i=-9;i<=9;i++)at(0,0,i*PI/18,()=>line(0,-194,0,i%3?-202:-214,d,4));
-  for(const s of [-1,1]){line(117*s,0,35*s,0,ink,13);line(35*s,0,35*s,18,ink,13);line(117*s,0,35*s,0,d,5)}
-  disk(0,0,9,ink);disk(0,0,4,d);break}
+  for(let i=-9;i<=9;i++)at(0,0,i*PI/18,()=>line(0,-194,0,i%3?-202:-214,pickInk("目盛り",d),4));
+  for(const s of [-1,1]){line(117*s,0,35*s,0,pickInk("指示線",ink),13);line(35*s,0,35*s,18,pickInk("指示線",ink),13);line(117*s,0,35*s,0,pickInk("指示線",d),5)}
+  disk(0,0,9,pickInk("指示線",ink));disk(0,0,4,pickInk("指示線",d));break}
  case 7:{
   for(const [r,k,w] of [[162,b,9],[113,a,94],[64,c,4]]){
-   path(200,u=>circuit(u,194,r));pen(k,w)
+   path(200,u=>circuit(u,194,r));pen(pickInk("ベルト",k),w)
   }
-  for(let j=0;j<97;j++)at(...circuit(j/97+t*.094,194,113),()=>line(0,-46,0,46,ink,2,.75));
+  for(let j=0;j<97;j++)at(...circuit(j/97+t*.094,194,113),()=>line(0,-46,0,46,pickInk("継ぎ目",ink),2,.75));
   for(let j=0;j<n;j++)at(...circuit(j/n+t*.094,194,113),()=>{
    const w=48+17*rand(j),h=45+17*rand(j+4);
-   box(-w/2+4,-h/2+6,w,h,ink);box(-w/2,-h/2,w,h,tone(.49+.42*rand(j+7)));
-   box(-9,-h/2-6,18,8,ink);for(const s of [-1,1])box(s*w*.27-2,-h/2,4,h,a);
-   box(0,-12,9,16,white)
+   box(-w/2+4,-h/2+6,w,h,pickInk("影",ink));box(-w/2,-h/2,w,h,pickInk("手荷物",tone(.49+.42*rand(j+7))));
+   box(-9,-h/2-6,18,8,pickInk("取っ手",ink));for(const s of [-1,1])box(s*w*.27-2,-h/2,4,h,pickInk("かばんの帯",a));
+   box(0,-12,9,16,pickInk("札",white))
   });break}
  case 8:{
-  box(-450,172,900,98,a);for(let i=-4;i<=4;i++)box(i*104-28,210,56,6,d);
-  line(-226,219,-226,-180,c,9);disk(-226,-181,10,d);
+  box(-450,172,900,98,pickInk("滑走路",a));for(let i=-4;i<=4;i++)box(i*104-28,210,56,6,pickInk("白線",d));
+  line(-226,219,-226,-180,pickInk("支柱",c),9);disk(-226,-181,10,pickInk("支柱",d));
   const point=(u,s)=>[-165+u*(186+3.19*n),-112+u*u*(219-n*2)+u*34*sin(8*u-3*t)+s*(64-37*u)];
-  for(const s of [-1,1])line(-226,-122,...point(0,s),d,2);
+  for(const s of [-1,1])line(-226,-122,...point(0,s),pickInk("支柱",d),2);
   for(let j=0;j<9;j++){
-   path(18,v=>point((j+v)/9,1));path(18,v=>point((j+1-v)/9,-1),false);fill(j%2?white:b)
+   path(18,v=>point((j+v)/9,1));path(18,v=>point((j+1-v)/9,-1),false);fill(pickInk("吹き流し",j%2?white:b))
   }
-  disk(-165,-112,13,ink,1,64);pen(d,3);break}
+  disk(-165,-112,13,pickInk("口",ink),1,64);pen(pickInk("縁",d),3);break}
  case 9:{
   const step=780/n,r=step/70;
-  box(-427,155,854,89,a);box(-427,156,854,9,c);
+  box(-427,155,854,89,pickInk("地面",a));box(-427,156,854,9,pickInk("地面",c));
   for(let j=0;j<n;j++){
    const x=step*(j-(n-1)/2);
-   at(x,-53,PI/2,()=>{g.scale(1,r/3.7);plane(0,0,0,3.7)});
+   at(x,-53,PI/2,()=>{g.scale(1,r/3.7);plane(0,0,0,3.7,pickInk("機体",white))});
    const u=.5+.5*cos(t*1.5-j*.9),X=x+step*.34,Y=152;
    const dx=(x+2.8*r-X)*u,dy=(13-Y)*u;
    at(X,Y,atan2(dy,dx),()=>{
-    const len=hypot(dx,dy);box(0,-10,len,20,b);
-    for(let i=0;i<len;i+=10)line(i,-10,i,10,c);
-    disk(len,0,13,d);disk(0,0,17,c)
+    const len=hypot(dx,dy);box(0,-10,len,20,pickInk("搭乗橋",b));
+    for(let i=0;i<len;i+=10)line(i,-10,i,10,pickInk("搭乗橋",c));
+    disk(len,0,13,pickInk("回転部",d));disk(0,0,17,pickInk("回転部",c))
    });
-   for(let i=-3;i<=3;i++)box(x+i*step/8-4,194,8,20,d,.8)
+   for(let i=-3;i<=3;i++)box(x+i*step/8-4,194,8,20,pickInk("目印",d),.8)
   }break}
  case 10:{
-  disk(0,0,225,a);ring(225,c);ring(216,b);
+  disk(0,0,225,pickInk("枠",a));ring(225,pickInk("枠",c));ring(216,pickInk("枠",b));
   // Partition the rotor into horizontal exposure strips. Each records a later angle.
   for(let j=0;j<146;j++){
    const y=j*3-219,p=t*2.24+n*PI/180*j/146;
    g.save();g.beginPath();g.rect(-220,y,440,3);g.clip();
    for(let k=0;k<4;k++)at(0,0,p+k*PI/2,()=>{
-    polygon([[0,-6],[132,-20],[209,-9],[209,9],[132,20],[0,6]],k%2?d:c);
-    box(180,-11,9,22,b)
+    polygon([[0,-6],[132,-20],[209,-9],[209,9],[132,20],[0,6]],pickInk("プロペラ",k%2?d:c));
+    box(180,-11,9,22,pickInk("先端",b))
    });g.restore()
   }
-  disk(0,0,37,ink);ring(33,d);disk(0,0,16,b);break}
+  disk(0,0,37,pickInk("軸",ink));ring(33,pickInk("軸",d));disk(0,0,16,pickInk("軸",b));break}
  case 11:
   for(let j=0;j<10;j++){
    const s=j%2?1:-1,x=s*(frac(t*.074+j*.382)*(1050+n)-500);
    const point=u=>[x-s*n*u,(j-4.5)*49+s*(x-s*n*u)*.39+u*u*37*sin(j+t+4*u)];
    for(let i=0;i<65;i++){
     const u=i/65;
-    line(...point(u),...point((i+1)/65),j%2?d:c,2+21*u,(1-u)*.66)
+    line(...point(u),...point((i+1)/65),pickInk("飛行機雲",j%2?d:c),2+21*u,(1-u)*.66)
    }
-   plane(...point(0),atan2(.39,s),.68)
+   plane(...point(0),atan2(.39,s),.68,pickInk("機体",white))
   }break;
  }
  g.restore()

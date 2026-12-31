@@ -22,7 +22,7 @@ export const study_plotter={
   draw:scene=>plotterFrame(id,scene)
  }))
 };
-function plotterFrame(id,{ctx:g,frame,seed,values:[n,speed,length,guide],palette:C,d3}){
+function plotterFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[n,speed,length,guide],palette:C,d3}){
  const {PI,sin,cos,sqrt,max,min,floor}=Math,T=2*PI,t=frame*speed/2300+seed*.173;
  const G=guide/100,H=length/100,bg='#060a16',ramp=d3.interpolateRgbBasis([bg,...C]);
  const hues=Array.from({length:101},(_,k)=>ramp(k/100)),O=[450,270];
@@ -32,10 +32,10 @@ function plotterFrame(id,{ctx:g,frame,seed,values:[n,speed,length,guide],palette
  }
  function disc(p,r,c,a=1){g.beginPath();g.arc(...p,r,0,T);g.fillStyle=c;g.globalAlpha=a;g.fill()}
  function ring(p,r,a=G*.55){
-  g.beginPath();g.arc(...p,r,0,T);g.strokeStyle=C[2];g.lineWidth=1.2;g.globalAlpha=a;g.stroke();
+  g.beginPath();g.arc(...p,r,0,T);g.strokeStyle=pickInk("補助円",C[2]);g.lineWidth=1.2;g.globalAlpha=a;g.stroke();
  }
- function pen(p){disc(p,12,C[2],G*.26);disc(p,5,C[3],G);disc(p,2,bg,G)}
- function pivot(p){disc(p,6,C[1],G);disc(p,2,C[3],G)}
+ function pen(p){disc(p,12,pickInk("ペン",C[2]),G*.26);disc(p,5,pickInk("ペン",C[3]),G);disc(p,2,pickInk("ペン",bg),G)}
+ function pivot(p){disc(p,6,pickInk("支点",C[1]),G);disc(p,2,pickInk("支点",C[3]),G)}
  function trace(pos,duration,steps,width=1.3,offset=0){
   const parts=60,count=Math.ceil(steps*H/parts);
   for(let j=0;j<parts;j++){
@@ -44,17 +44,17 @@ function plotterFrame(id,{ctx:g,frame,seed,values:[n,speed,length,guide],palette
     const u=(j+k/count)/parts;
     g.lineTo(...pos(t-duration*H*(1-u)));
    }
-   g.strokeStyle=hues[34+Math.round(65*((j/parts+offset)%1))];
+   g.strokeStyle=pickInk("描線",hues[34+Math.round(65*((j/parts+offset)%1))]);
    g.globalAlpha=.56+.43*j/parts;g.lineWidth=width*1.32;g.stroke();
   }
   return pos(t);
  }
- g.save();g.lineJoin='round';g.lineCap='round';g.fillStyle=bg;g.fillRect(0,0,900,540);
+ g.save();g.lineJoin='round';g.lineCap='round';g.fillStyle=pickInk("紙",bg);g.fillRect(0,0,900,540);
  switch(id){
  case 0:{
   const pos=q=>[450+230*sin(q)+132*cos(q*(1+n/100)+.5),270+135*cos(2*q)+93*sin(q*(2+n/125))];
   const p=trace(pos,42*PI,4200);
-  line([p[0],29],p,1,G*.64);line([35,p[1]],p,1,G*.64);
+  line([p[0],29],p,1,G*.64,pickInk("腕",C[3]));line([35,p[1]],p,1,G*.64,pickInk("腕",C[3]));
   pivot([p[0],29]);pivot([35,p[1]]);pen(p);break;
  }
  case 1:{
@@ -114,9 +114,9 @@ function plotterFrame(id,{ctx:g,frame,seed,values:[n,speed,length,guide],palette
  }
  case 8:{
   const rate=n*.52;
-  for(let i=0;i<20;i++)line([0,27*i],[900,27*i],1,.27*G,C[1]);
+  for(let i=0;i<20;i++)line([0,27*i],[900,27*i],1,.27*G,pickInk("方眼",C[1]));
   for(let i=0;i<35;i++){
-   const x=i*27-(t*rate)%27;line([x,0],[x,540],1,.3*G,C[1]);
+   const x=i*27-(t*rate)%27;line([x,0],[x,540],1,.3*G,pickInk("方眼",C[1]));
   }
   for(let j=0;j<3;j++){
    const y=103+j*167;
@@ -137,7 +137,7 @@ function plotterFrame(id,{ctx:g,frame,seed,values:[n,speed,length,guide],palette
   const dt=n*.007,steps=floor(82*H/dt),last=floor(t/dt);
   for(let j=0;j<steps;j++){
    const u=j/steps;
-   disc(pos((last-j)*dt),3.1-u,hues[96-floor(64*u)],.99-.42*u);
+   disc(pos((last-j)*dt),3.1-u,pickInk("点列",hues[96-floor(64*u)]),.99-.42*u);
   }
   pen(pos(t));break;
  }

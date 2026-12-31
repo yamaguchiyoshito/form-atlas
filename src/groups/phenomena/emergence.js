@@ -16,7 +16,7 @@ function automatonField(id,K){
   for(let i=0;i<n;i++){
    const key=row[(i+n-1)%n]*4+row[i]*2+row[(i+1)%n];
    next[i]=(rule>>key)&1;
-   if(y>=0&&row[i])box(i*size-410,y*size-205,size+.2,size+.2,tone(.29+.36*key/7+.3*y/v))
+   if(y>=0&&row[i])box(i*size-410,y*size-205,size+.2,size+.2,K.shade(y<v/2?1:2,.29+.36*key/7+.3*y/v))
   }
   if(!next.includes(1))next[v]=1;
   row=next;
@@ -42,11 +42,11 @@ function swarmField(id,K){
  let P=Array.from({length:n},(_,i)=>{
   const p=T*i/n+t*.3,r=92+130*rand(i)+24*sin(4*p+t);
   const [x,y]=id>=5&&id!==7&&id!==9?[660*(rand(i)-.5),400*(rand(i+101)-.5)]:[1.5*r*cos(p),r*sin(p)];
-  return {x,y,dx:3*cos(p*7),dy:3*sin(p*7),c:tone(id===8?(.4+.5*(i%2)):.28+.7*i/n)}
+  return {x,y,dx:3*cos(p*7),dy:3*sin(p*7),original:tone(id===8?(.4+.5*(i%2)):.28+.7*i/n),c:K.shade(1,id===8?(.4+.5*(i%2)):.28+.7*i/n)}
  });
  for(let j=0;j<56;j++){
   const q=t+j*.04,ox=182*cos(q),oy=115*sin(2*q);
-  P=P.map(({x,y,dx,dy,c},i)=>{
+  P=P.map(({x,y,dx,dy,c,original},i)=>{
    const next=P[(i+n+(id===2?3:id===1&&i%2?-2:id===1?2:1))%n],prev=P[(i+n-1)%n];
    let X=next.x-x,Y=next.y-y;
    if(id===3&&i===n-1){X=ox-x;Y=oy-y}
@@ -70,11 +70,11 @@ function swarmField(id,K){
    if(Math.abs(x+dx)>390)dx*=-.6;
    if(Math.abs(y+dy)>230)dy*=-.6;
    line(x,y,x+dx,y+dy,c,2,.2+.6*j/56);
-   return {x:x+dx,y:y+dy,dx,dy,c}
+   return {x:x+dx,y:y+dy,dx,dy,c,original}
   });
  }
- if(id===11)ring(182*cos(t+2.2),115*sin(2*t+4.4),68,paper);
- for(const p of P)dot(p.x,p.y,5,p.c)
+ if(id===11)ring(182*cos(t+2.2),115*sin(2*t+4.4),68,K.role(3,paper));
+ for(const p of P)dot(p.x,p.y,5,K.role(2,p.original))
 }
 const colonyRows=[
  ['円盤の葉脈','中心から円盤に広がる枝。'],['沿岸の根','波打つ海岸に沿って広がる枝。'],
@@ -111,10 +111,10 @@ function colonyField(id,K){
    if(d<score){score=d;parent=pair}
   }
   const [X,Y]=parent,w=Math.min(1,u/Math.sqrt(score+1)),a=X+(x-X)*w,b=Y+(y-Y)*w;
-  const color=tone(.32+.62*i/n);
+  const color=K.shade(i<n/2?1:2,.32+.62*i/n);
   if(id===6){line(X,Y,a,Y,color,2);line(a,Y,a,b,color,2)}
   else line(X,Y,a,b,color,4-3*i/n);
-  dot(a,b,2+2*frac(i/v-t*.35),color);P.push([a,b])
+  dot(a,b,2+2*frac(i/v-t*.35),K.role(3,tone(.32+.62*i/n)));P.push([a,b])
  }
 }
 export const emergenceStudies=[

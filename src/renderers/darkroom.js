@@ -1,4 +1,5 @@
 export function darkroom(id,st,out,env){
+ const rc=st.roles??[],paper=rc[0]&&d3.rgb(rc[0]),grain=rc[1]&&d3.rgb(rc[1]);
  const {layer,cinema,ctx,pane,palettes,$,W,H,TAU}=env;
  const {sin,cos,sqrt,floor,abs,min,max,exp}=Math;
  const [a,b,d]=st.v,mode=id-348,live=out===ctx,base=layer(),work=layer(),g=work.getContext('2d'),power=d/100;
@@ -38,6 +39,12 @@ export function darkroom(id,st,out,env){
  case 10:R=screen(r*.84,second[i]/320);G=screen(u*.84,second[i+1]/320);B=screen(f*.84,second[i+2]/320);break;
  case 11:{
  let ev=(floor(x*7/W)-3)*b/10;m=Math.pow(2,ev/2.2);R=r*m;G=u*m;B=f*m;break}
+ }
+ if(paper||grain){
+  // The development curve and scratches determine exposure before tinting.
+  const v=cl(.2126*R+.7152*G+.0722*B);
+  const tint=(u,k)=>(paper?v*paper[k]/255:v*u)+(grain?(1-v)*grain[k]/255:(1-v)*u);
+  R=tint(R,'r');G=tint(G,'g');B=tint(B,'b');
  }
  z[i]=mix(src[i],255*cl(R),power);z[i+1]=mix(src[i+1],255*cl(G),power);z[i+2]=mix(src[i+2],255*cl(B),power);z[i+3]=255
  }

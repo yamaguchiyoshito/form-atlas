@@ -21,10 +21,19 @@ export const study_optics={
   draw:scene=>opticsFrame(id,scene)
  }))
 };
-function opticsFrame(id,{ctx:g,frame,seed,values:[n,speed,light],palette:C,d3}){
+function opticsFrame(id,{ctx:g,pickInk=(_,ink)=>ink,frame,seed,values:[n,speed,light],palette:C,d3}){
  const {PI,cos,sin,abs,min,max,sqrt,pow,exp}=Math,T=2*PI,L=light/100,t=frame*speed/4000+seed*.093;
  const bg='#040713',clip=x=>max(0,min(1,x)),ramp=d3.interpolateRgbBasis([bg,...C]);
  const hues=Array.from({length:161},(_,i)=>ramp(i/160)),ink=u=>hues[Math.round(clip(u)*160)];
+ // Retain calculated intensity when a user sets a light's hue. Uniform
+ // fill would erase the fringes, rings, or the polarized light pattern.
+ const ramps=new Map();
+ function lightInk(label,level){
+  const original=ink(level),color=pickInk(label,original);
+  if(color===original)return original;
+  if(!ramps.has(color))ramps.set(color,d3.interpolateRgb(pickInk('地色',bg),color));
+  return ramps.get(color)(clip(level));
+ }
  function pen(c,w,a=1){g.strokeStyle=c;g.lineWidth=w;g.globalAlpha=clip(a*L);g.stroke()}
  function line(x,y,X,Y,c,w=1,a=1){g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);pen(c,w,a)}
  function fill(c,a=1){g.fillStyle=c;g.globalAlpha=clip(a*L);g.fill()}
@@ -34,19 +43,19 @@ function opticsFrame(id,{ctx:g,frame,seed,values:[n,speed,light],palette:C,d3}){
   const d=g.createRadialGradient(x,y,0,x,y,r);d.addColorStop(0,c);d.addColorStop(1,'transparent');dot(x,y,r,d,a);
  }
  const sinc=x=>abs(x)<1e-8?1:sin(x)/x;
- g.save();g.fillStyle=bg;g.fillRect(0,0,900,540);g.translate(450,270);g.lineCap='round';
+ g.save();g.fillStyle=pickInk("地色",bg);g.fillRect(0,0,900,540);g.translate(450,270);g.lineCap='round';
  switch(id){
  case 0:{
   const y=36*sin(t),x=-y*.58;
   g.beginPath();g.moveTo(-36,-204);g.lineTo(183,175);g.lineTo(-255,175);g.closePath();
-  fill(C[1],.13);pen(C[2],2,.89);
-  for(let i=0;i<5;i++)line(-460,99+y,-154+x,y,C[3],3+i*5,.56/(i+1));
+  fill(pickInk("プリズム",C[1]),.13);pen(pickInk("プリズム",C[2]),2,.89);
+  for(let i=0;i<5;i++)line(-460,99+y,-154+x,y,pickInk("入射光",C[3]),3+i*5,.56/(i+1));
   for(let j=0;j<81;j++){
    const u=j/80,v=u-.5,Y=y-32+v*n*.24,X=82+Y*.578,c=ink(.23+.77*u);
-   line(-154+x,y,X,Y,c,1.45,.24);
-   line(X,Y,465,Y+75+v*n*1.45,c,4,.79);
+   line(-154+x,y,X,Y,pickInk("出射光",c),1.45,.24);
+   line(X,Y,465,Y+75+v*n*1.45,pickInk("出射光",c),4,.79);
   }
-  glow(-154+x,y,48,C[3],.66);glow(66+x,0,79,C[1],.38);break;
+  glow(-154+x,y,48,pickInk("光点",C[3]),.66);glow(66+x,0,79,pickInk("光点",C[1]),.38);break;
  }
  case 1:case 2:{
   const center=64*sin(t*.74),width=id===1?n:5;
@@ -56,24 +65,24 @@ function opticsFrame(id,{ctx:g,frame,seed,values:[n,speed,light],palette:C,d3}){
   }
   for(let x=-450;x<450;x+=2){
    const v=intensity(x);
-   line(x,-205,x,51,ink(L*pow(v,.33)),2.1);
+   line(x,-205,x,51,lightInk("光の帯",L*pow(v,.33)),2.1);
   }
-  line(-421,200,421,200,C[1],1.4,.65);
+  line(-421,200,421,200,pickInk("基準線",C[1]),1.4,.65);
   g.beginPath();for(let x=-420;x<=420;x++)g.lineTo(x,200-103*intensity(x));
-  pen(C[2],2.4);dot(center,97,4,C[3]);break;
+  pen(pickInk("強度曲線",C[2]),2.4);dot(center,97,4,pickInk("中心点",C[3]));break;
  }
  case 3:{
   const x=38*sin(t*.55);
   for(let j=0;j<600;j++){
    const r=j*.86,h=.5+.5*cos(T*n*(r/246)**2-2*t);
-   ring(x,0,r,ink(.08+.86*h*h),1.85,exp(-((r/320)**4)));
+   ring(x,0,r,lightInk("光輪",.08+.86*h*h),1.85,exp(-((r/320)**4)));
   }break;
  }
  case 4:
   for(let j=-270;j<270;j+=3)for(let i=-450;i<450;i+=3){
    const x=i*.009,y=j*.011;
    const d=.36*y+.19*sin(y+t+x)+.13*cos(x*1.5-y*.6+t*.74)+.11*sin(x+2*cos(y-t));
-   g.fillStyle=ink(L*(.53+.41*cos(d*n*2+t)+.06*sin(d*19)));
+   g.fillStyle=lightInk(cos(d*n*2+t)>0?'明るい干渉縞':'暗い干渉縞',L*(.53+.41*cos(d*n*2+t)+.06*sin(d*19)));
    g.fillRect(i,j,3,3);
   }break;
  case 5:{
@@ -83,20 +92,20 @@ function opticsFrame(id,{ctx:g,frame,seed,values:[n,speed,light],palette:C,d3}){
    const p=T*j/n+t*.21;
    for(const s of [-1,1])for(let k=0;k<40;k++){
     const r=s*(19+7*k)*(1+.24*cos(t+j));
-    line(X,Y,X+r*cos(p),Y+r*sin(p),ink(.31+.49*k/40),1.4+k*.18,.024);
+    line(X,Y,X+r*cos(p),Y+r*sin(p),lightInk("光芒",.31+.49*k/40),1.4+k*.18,.024);
    }
   }
-  glow(X,Y,135,C[2]);glow(X,Y,46,C[3]);dot(X,Y,11,C[3]);break;
+  glow(X,Y,135,pickInk("光源",C[2]));glow(X,Y,46,pickInk("光源",C[3]));dot(X,Y,11,pickInk("光源",C[3]));break;
  }
  case 6:{
   const y=28*sin(t);
-  for(let k=-10;k<=10;k++)line(-258,k*n-6,-258,k*n+n*.39-6,C[1],4);
-  line(-452,y,-258,0,C[3],6);line(-258,0,450,-y,C[3],2.6);
+  for(let k=-10;k<=10;k++)line(-258,k*n-6,-258,k*n+n*.39-6,pickInk("格子",C[1]),4);
+  line(-452,y,-258,0,pickInk("入射光",C[3]),6);line(-258,0,450,-y,pickInk("直進光",C[3]),2.6);
   for(let j=1;j<=3;j++)for(let k=0;k<36;k++){
    const u=k/35,angle=j*(1.17+.45*u)/n;
-   for(const s of [-1,1])line(-258,0,451,s*710*angle/sqrt(1-angle**2)-y,ink(.31+.68*u),2.6,.54);
+   for(const s of [-1,1])line(-258,0,451,s*710*angle/sqrt(1-angle**2)-y,lightInk("回折光",.31+.68*u),2.6,.54);
   }
-  glow(-258,0,92,C[2],.72);break;
+  glow(-258,0,92,pickInk("回折光",C[2]),.72);break;
  }
  case 7:{
   function pattern(x,y,c,a){
@@ -104,29 +113,29 @@ function opticsFrame(id,{ctx:g,frame,seed,values:[n,speed,light],palette:C,d3}){
    for(let i=-4;i<=4;i++)line(x-490,y+i*57,x+490,y+i*57,c,3,a);
    for(let j=1;j<=4;j++)ring(x,y,j*44,c,6,a);
   }
-  pattern(0,0,C[1],.65);g.save();g.rotate(t*.32);g.beginPath();g.rect(-201,-163,402,326);g.clip();
-  g.rotate(-t*.32);pattern(n*cos(t),n*sin(t),C[3],.96);g.restore();
-  g.rotate(t*.32);g.beginPath();g.rect(-201,-163,402,326);fill(C[2],.08);pen(C[3],2);break;
+  pattern(0,0,pickInk("第一像",C[1]),.65);g.save();g.rotate(t*.32);g.beginPath();g.rect(-201,-163,402,326);g.clip();
+  g.rotate(-t*.32);pattern(n*cos(t),n*sin(t),pickInk("第二像",C[3]),.96);g.restore();
+  g.rotate(t*.32);g.beginPath();g.rect(-201,-163,402,326);fill(pickInk("結晶",C[2]),.08);pen(pickInk("結晶",C[3]),2);break;
  }
  case 8:{
   const d=770/n,m=max(2,Math.floor(456/d));
   for(let j=0;j<m;j++)for(let i=0;i<n;i++){
    const x=(i-(n-1)/2)*d,y=(j-(m-1)/2)*d,p=PI*(i/n+j/m*.67);
-   g.fillStyle=ink(.11+.86*L*cos(t-p)**2);g.fillRect(x-d*.46,y-d*.46,d*.92,d*.92);
+   g.fillStyle=lightInk("偏光板",.11+.86*L*cos(t-p)**2);g.fillRect(x-d*.46,y-d*.46,d*.92,d*.92);
    const X=.38*d*cos(p),Y=.38*d*sin(p);
-   line(x-X,y-Y,x+X,y+Y,bg,2,.78);
+   line(x-X,y-Y,x+X,y+Y,pickInk("偏光軸",bg),2,.78);
   }break;
  }
  case 9:{
   const x=-108+45*sin(t),f=239+43*cos(t*.82);
-  g.beginPath();g.ellipse(x,0,42,218,0,0,T);fill(C[1],.16);pen(C[2],2);
+  g.beginPath();g.ellipse(x,0,42,218,0,0,T);fill(pickInk("レンズ",C[1]),.16);pen(pickInk("レンズ",C[2]),2);
   for(let j=-10;j<=10;j++){
    const y=j*19;
-   line(-465,y,x,y,C[3],1.5,.64);
+   line(-465,y,x,y,pickInk("入射光",C[3]),1.5,.64);
    for(let k=-1;k<=1;k++){
     const X=x+f+k*n;
-    line(x,y,455,y*(X-455)/(X-x),C[k+1],1.4,.58);
-    if(j===0)glow(X,0,34,C[k+1],.92);
+    line(x,y,455,y*(X-455)/(X-x),pickInk("屈折光",C[k+1]),1.4,.58);
+    if(j===0)glow(X,0,34,pickInk("焦点",C[k+1]),.92);
    }
   }break;
  }
@@ -134,19 +143,19 @@ function opticsFrame(id,{ctx:g,frame,seed,values:[n,speed,light],palette:C,d3}){
   for(let j=0;j<960;j++){
    const p=T*j/960,q=p*n-t;
    const c=ink(.14+.84*pow(.5+.5*cos(q),3)*(.69+.31*cos(4*q+t)));
-   line(44*cos(p),44*sin(p),231*cos(p),231*sin(p),c,1.8);
+   line(44*cos(p),44*sin(p),231*cos(p),231*sin(p),pickInk("虹",c),1.8);
   }
-  for(let r=46;r<230;r+=3)ring(0,0,r,bg,.95,.55);
-  ring(0,0,233,C[2],2);ring(0,0,41,C[3],1.5);ring(0,0,24,C[1],4);
+  for(let r=46;r<230;r+=3)ring(0,0,r,pickInk("溝",bg),.95,.55);
+  ring(0,0,233,pickInk("円盤の縁",C[2]),2);ring(0,0,41,pickInk("円盤の縁",C[3]),1.5);ring(0,0,24,pickInk("円盤の縁",C[1]),4);
   break;
  }
  case 11:
-  g.rotate(.55*sin(t));ring(0,0,226,C[2],2);
+  g.rotate(.55*sin(t));ring(0,0,226,pickInk("鏡筒",C[2]),2);
   for(let j=0;j<n;j++){
    const a=(j/(n-1)-.5)*PI*.96,x=225*cos(a),y=225*sin(a);
    const c=ink(.3+.68*j/n);
-   line(-600,y,x,y,c,1.1,.19);
-   line(x,y,x-2*x*cos(2*a),y-2*x*sin(2*a),c,1.5,.71);
+   line(-600,y,x,y,pickInk("入射光",c),1.1,.19);
+   line(x,y,x-2*x*cos(2*a),y-2*x*sin(2*a),pickInk("反射光",c),1.5,.71);
   }break;
  }
  g.restore();

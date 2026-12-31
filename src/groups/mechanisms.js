@@ -24,7 +24,7 @@ export const mechanisms = {
   }))
 };
 
-function drawMechanism(id,{ctx:g,frame,values:[v,speed,history,width],palette:C,seed}){
+function drawMechanism(id,{ctx:g,pickInk=(_,ink)=>ink,frame,values:[v,speed,history,width],palette:C,seed}){
   const {PI,cos,sin,sqrt,atan2,hypot}=Math, T=2*PI;
   const t=frame*speed*.00034*(id===7?2:1)+(id===7?-.65:1.1)+(seed-42)*.137;
   const base='#08131f', grey='#294254', light='#e1efee', [a,b,c,d]=C;
@@ -73,41 +73,41 @@ function drawMechanism(id,{ctx:g,frame,values:[v,speed,history,width],palette:C,
   function graph(fn,center,scale){
     const at=i=>[90+i*720,437-scale*(fn(t-T*(1-i))-center)];
     path([[90,437],[810,437]],grey,1);
-    path(points(361,i=>at(i/360)),c,width*.7);pin(at(1));
+    path(points(361,i=>at(i/360)),pickInk("変位曲線",c),width*.7);pin(at(1));
   }
-  g.fillStyle=base;g.fillRect(0,0,900,540);g.lineJoin=g.lineCap='round';
-  for(let x=0;x<900;x+=30)for(let y=0;y<540;y+=30){g.fillStyle=grey;g.fillRect(x,y,1.5,1.5)}
+  g.fillStyle=pickInk("地色",base);g.fillRect(0,0,900,540);g.lineJoin=g.lineCap='round';
+  for(let x=0;x<900;x+=30)for(let y=0;y<540;y+=30){g.fillStyle=pickInk("方眼",grey);g.fillRect(x,y,1.5,1.5)}
   const O=[450,270];
   if(id===0){
     // Ring 54, sun 18, planets 18. Carrier is the reference angle.
-    circle(O,230,b,2);circle(O,216,grey,1);
+    circle(O,230,pickInk("外輪",b),2);circle(O,216,pickInk("外輪",grey),1);
     for(let i=0;i<54;i++){
-      const u=(i+.5)*T/54;path([polar(O,213,u),polar(O,226,u)],a,6);
+      const u=(i+.5)*T/54;path([polar(O,213,u),polar(O,226,u)],pickInk("外輪",a),6);
     }
-    wheel(O,72,4*t+PI/18,c,18);
+    wheel(O,72,4*t+PI/18,pickInk("太陽歯車",c),18);
     for(let i=0;i<3;i++){
       const hub=q=>polar(O,144,q+i*T/3),tip=q=>polar(hub(q),72*v/100,-2*q);
-      wheel(hub(t),72,-2*t,b,18);trail(tip,[d,c,light][i]);pin(tip(t));
+      wheel(hub(t),72,-2*t,pickInk("遊星歯車",b),18);trail(tip,pickInk("軌跡",[d,c,light][i]));pin(tip(t));
     }
   }else if(id===1||id===2){
     const center=[262,206],tip=q=>polar(center,v,q);
     const x=q=>tip(q)[0]+(id===1?sqrt(290**2-(v*sin(q))**2):0);
     const point=[x(t),206];
-    path([[65,206],[835,206]],grey,20);
-    wheel(center,v,t,a);
+    path([[65,206],[835,206]],pickInk("ガイド",grey),20);
+    wheel(center,v,t,pickInk("歯車",a));
     if(id===1){
-      box(x(t),206,72,60,b);arm(tip(t),point);pin(point);
+      box(x(t),206,72,60,pickInk("箱",b));arm(tip(t),point,pickInk("連接棒",c));pin(point);
     }else{
-      arm([x(t)+18,206],[x(t)+388,206]);box(x(t)+388,206,76,55,b);
-      box(x(t),206,36,v*2+35,c);
+      arm([x(t)+18,206],[x(t)+388,206],pickInk("連接棒",c));box(x(t)+388,206,76,55,pickInk("箱",b));
+      box(x(t),206,36,v*2+35,pickInk("受け側",c));
     }
     pin(tip(t));graph(x,262+(id===1?290:0),.53);
   }else if(id===3){
     const A=q=>[450+224*cos(q),270],B=q=>[450,270+224*sin(q)];
-    path([[126,270],[774,270]],grey,14);path([[450,32],[450,508]],grey,14);
-    for(const f of [.15,.3,.5,.7,.85])path(points(241,i=>lerp(A(i*T/240),B(i*T/240),f)),grey,1.5);
-    box(...A(t),50,26,b);box(...B(t),26,50,b);arm(A(t),B(t));
-    const tip=q=>lerp(A(q),B(q),v/100);trail(tip);pin(tip(t),d,10);
+    path([[126,270],[774,270]],pickInk("ガイド",grey),14);path([[450,32],[450,508]],pickInk("ガイド",grey),14);
+    for(const f of [.15,.3,.5,.7,.85])path(points(241,i=>lerp(A(i*T/240),B(i*T/240),f)),pickInk("ガイド",grey),1.5);
+    box(...A(t),50,26,pickInk("箱",b));box(...B(t),26,50,pickInk("箱",b));arm(A(t),B(t),pickInk("連接棒",c));
+    const tip=q=>lerp(A(q),B(q),v/100);trail(tip,pickInk("軌跡",d));pin(tip(t),d,10);
   }else if(id===4||id===11){
     const left=[273,id===4?315:170],right=[627,id===4?315:170];
     const A=q=>polar(left,78,q),B=q=>id===4?right:polar(right,74,-q*v/100);
@@ -120,43 +120,43 @@ function drawMechanism(id,{ctx:g,frame,values:[v,speed,history,width],palette:C,
       const P=A(q),Q=joint(q);
       return id===11?Q:polar(lerp(P,Q,.51),v,atan2(Q[1]-P[1],Q[0]-P[0])-PI/2);
     }
-    wheel(left,78,t,a);if(id===11)wheel(right,74,-t*v/100,b);
-    arm(A(t),joint(t));arm(B(t),joint(t),b);
+    wheel(left,78,t,pickInk("歯車",a));if(id===11)wheel(right,74,-t*v/100,pickInk("受け輪",b));
+    arm(A(t),joint(t),pickInk("連接棒",c));arm(B(t),joint(t),pickInk("受け側",b));
     if(id===4)arm(lerp(A(t),joint(t),.51),pen(t),d,width);
     for(const p of [A(t),B(t),joint(t)])pin(p,light);
-    trail(pen,d,id===4?T:4*T,720);pin(pen(t),d,10);
+    trail(pen,pickInk("軌跡",d),id===4?T:4*T,720);pin(pen(t),d,10);
   }else if(id===5){
     const h=q=>54+30*sin(q),x=q=>sqrt(168**2-h(q)**2)/2;
     const node=(j,side,q=t)=>[450+side*x(q),475-j*h(q)];
-    path([[230,478],[670,478]],grey,13);
+    path([[230,478],[670,478]],pickInk("ガイド",grey),13);
     for(let j=0;j<v;j++){
-      for(const side of [-1,1]){arm(node(j,side),node(j+1,-side),side<0?b:c);pin(node(j,side))}
+      for(const side of [-1,1]){arm(node(j,side),node(j+1,-side),pickInk("連接棒",side<0?b:c));pin(node(j,side))}
       pin(lerp(node(j,-1),node(j+1,1),.5),light);
     }
-    const y=475-v*h(t);arm([280,y],[620,y],d,13);
-    trail(q=>[685,475-v*h(q)]);pin([685,y]);
+    const y=475-v*h(t);arm([280,y],[620,y],pickInk("受け側",d),13);
+    trail(q=>[685,475-v*h(q)],pickInk("軌跡",d));pin([685,y]);
     path([[625,y],[680,y]],d,1);
   }else if(id===6){
     const top=(i,q)=>[100+i*70,149+15*sin(q+i*v*PI/180)];
     for(let i=0;i<11;i++){
       const P=[100+i*70,319],u=t+i*v*PI/180,M=polar(P,15,u),Q=top(i,t);
-      wheel(M,18,u,b);pin(P,d,4);arm(Q,[P[0],M[1]-18],c,width);arm([Q[0]-19,M[1]-18],[Q[0]+19,M[1]-18],light,width);
+      wheel(M,18,u,pickInk("円盤",b));pin(P,d,4);arm(Q,[P[0],M[1]-18],pickInk("連接棒",c),width);arm([Q[0]-19,M[1]-18],[Q[0]+19,M[1]-18],pickInk("受け側",light),width);
       pin(Q,d,5);
     }
-    path(points(11,i=>top(i,t)),d,width*.6);
+    path(points(11,i=>top(i,t)),pickInk("軌跡",d),width*.6);
     graph(q=>top(0,q)[1],149,3.2);
   }else if(id===7){
     const A=[310,270],B=[561,270],r=251*sin(PI/v),limit=PI/2-PI/v;
     const turn=Math.floor((t+PI)/T),u=Math.max(-limit,Math.min(limit,t-turn*T));
     const phi=PI-atan2(r*sin(u),251-r*cos(u))-turn*T/v,R=251*cos(PI/v);
-    wheel(A,r,t,a);circle(B,R,b,2,b+'22');
+    wheel(A,r,t,pickInk("歯車",a));circle(B,R,pickInk("円盤",b),2,b+'22');
     for(let i=0;i<v;i++){
       const h=phi+T*i/v;
       path([polar(B,251-r-15,h),polar(B,R,h)],base,18);
-      path([polar(B,251-r-15,h),polar(B,R,h)],c,2);
+      path([polar(B,251-r-15,h),polar(B,R,h)],pickInk("連接棒",c),2);
       pin(polar(B,R*.68,h+PI/v),i?b:d,i?6:12);
     }
-    pin(B,light);trail(q=>polar(A,r,q),c);pin(polar(A,r,t),d,9);
+    pin(B,light);trail(q=>polar(A,r,q),pickInk("軌跡",c));pin(polar(A,r,t),d,9);
   }else if(id===8){
     const A=[240,270],B=[660,270],r=120,h=Math.acos((r-v)/420),L=420*sin(h);
     const top=polar(A,r,-h),topB=polar(B,v,-h),bottom=polar(A,r,h),bottomB=polar(B,v,h);
@@ -168,24 +168,24 @@ function drawMechanism(id,{ctx:g,frame,values:[v,speed,history,width],palette:C,
       s-=2*v*h;if(s<L)return lerp(bottomB,bottom,s/L);
       return polar(A,r,h+(s-L)/r)
     }
-    wheel(A,r,t,a);wheel(B,v,t*r/v,b);
-    path(points(401,i=>belt(length*i/400)),c,width+3);
+    wheel(A,r,t,pickInk("歯車",a));wheel(B,v,t*r/v,pickInk("受け輪",b));
+    path(points(401,i=>belt(length*i/400)),pickInk("連接棒",c),width+3);
     for(let i=0;i<36;i++)pin(belt(r*t+i*length/36),i===0?d:light,i===0?10:4);
-    trail(q=>belt(r*q),d,3*T);
+    trail(q=>belt(r*q),pickInk("軌跡",d),3*T);
   }else if(id===9){
     const P=[450,200],r=4*v,u=1.65*sin(t),y=P[1]+r,pitch=8*PI;
-    wheel(P,r,u,c,v);box(450,y+23,820,28,b);
+    wheel(P,r,u,pickInk("歯車",c),v);box(450,y+23,820,28,pickInk("箱",b));
     for(let i=-29;i<30;i++){
       const x=450+(i+v/4+.5)*pitch-r*u;
-      if(x>50&&x<850)path([[x-8,y+9],[x-5,y-4],[x+5,y-4],[x+8,y+9]],b,2,b);
+      if(x>50&&x<850)path([[x-8,y+9],[x-5,y-4],[x+5,y-4],[x+8,y+9]],pickInk("歯",b),2,b);
     }
     pin([450-r*u,y+22]);graph(q=>-1.65*r*sin(q),0,.27);
   }else{
     const r=222/v,hub=q=>polar(O,222-r,q);
-    circle(O,222,c,2);wheel(hub(t),r,-t*(v-1),a);
+    circle(O,222,pickInk("円盤",c),2);wheel(hub(t),r,-t*(v-1),pickInk("歯車",a));
     for(const [j,f] of [1,.72,.38].entries()){
       const tip=q=>polar(hub(q),r*f,-q*(v-1));
-      trail(tip,[d,c,b][j],T,720);pin(tip(t),[d,c,b][j],6);
+      trail(tip,pickInk("軌跡",[d,c,b][j]),T,720);pin(tip(t),[d,c,b][j],6);
     }
   }
 }

@@ -21,7 +21,7 @@ function signalWorld(id,K){
  function add(x,y,z,parents=[]){
   for(const i of parents){
    const [a,b,s]=nodes[i],h=frac(p*.37-i*w*.2);
-   line(a,b,x,y,tone(.42+.49*s),2,.65);dot(a+h*(x-a),b+h*(y-b),3,paper)
+   line(a,b,x,y,K.shade(1,.42+.49*s),2,.65);dot(a+h*(x-a),b+h*(y-b),3,K.role(2,paper))
   }
   nodes.push([x,y,z])
  }
@@ -49,8 +49,8 @@ function signalWorld(id,K){
    }break;
   }
  }
- if(id===4)line(...nodes.at(-1).slice(0,2),...nodes[0].slice(0,2),paper,2);
- for(const [x,y,z] of nodes){dot(x,y,5+12*z,tone(.31+.63*z));ring(x,y,7+14*z,paper,1,.6)}
+ if(id===4)line(...nodes.at(-1).slice(0,2),...nodes[0].slice(0,2),K.role(1,paper),2);
+ for(const [x,y,z] of nodes){dot(x,y,5+12*z,K.shade(3,.31+.63*z));ring(x,y,7+14*z,K.role(4,paper),1,.6)}
 }
 const interventionForms=`
 微小差の増幅｜初期値を少しずらし、反復写像による差を追います。
@@ -97,12 +97,12 @@ function interventionWorld(id,K){
   g.fillStyle=paper;g.globalAlpha=1;g.font='bold 20px sans-serif';g.textAlign='center';
   g.fillText(['介入なし','介入あり','絶対差'][j],0,-174);
   const s=258/n;
-  line(-129,150,129,150,paper,1);
-  if(id!==0)line(-129+cut*s,-148,-129+cut*s,150,paper,1,.4);
+  line(-129,150,129,150,K.role(4,paper),1);
+  if(id!==0)line(-129+cut*s,-148,-129+cut*s,150,K.role(4,paper),1,.4);
   ys.forEach((y,i)=>{
-   const X=-129+i*s,Y=150-y*290,k=tone(.4+.58*y);
+   const X=-129+i*s,Y=150-y*290,k=K.shade(j===2?3:1,.4+.58*y);
    box(X,Y,s*.84,y*290,k,j===2?1:.45);
-   if(i)line(X-s,150-290*ys[i-1],X,Y,k,2.4)
+   if(i)line(X-s,150-290*ys[i-1],X,Y,K.shade(j===2?3:2,.4+.58*y),2.4)
   })
  }))
 }

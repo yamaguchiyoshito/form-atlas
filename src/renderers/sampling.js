@@ -1,4 +1,5 @@
 export function sampleAtlas(id,st,out,env){
+ const rc=id===414&&st.roles?[null,...st.roles]:st.roles??[],inks=rc.map(h=>h&&d3.rgb(h));
  const {layer,cinema,ctx,pane,palettes,$,W,H,TAU}=env;
  const {sin,cos,sqrt,floor,abs,min,max,exp}=Math;
  const [a,b,d]=st.v,mode=id-408,live=out===ctx,base=layer(),work=layer(),g=work.getContext('2d'),power=d/100;
@@ -50,7 +51,11 @@ export function sampleAtlas(id,st,out,env){
  }}
  for(let i=0,j=0;i<N;i++,j+=4){
  let h=when[i],p=frames[h],c=colors[h];counts[h]++;
- for(let k=0;k<3;k++)z[j+k]=mix(src[j+k],p[j+k],power);
+ const slot=(h/6+3)%4,n=floor(slot);
+ for(let k=0;k<3;k++){
+  const ch='rgb'[k],v=p[j+k],tint=mix(inks[n]?.[ch]??v,inks[(n+1)%4]?.[ch]??v,slot-n);
+  z[j+k]=mix(src[j+k],mix(v,tint,.7),power);
+ }
  U[j]=c.r;U[j+1]=c.g;U[j+2]=c.b;U[j+3]=z[j+3]=255
  }
  if(live){
