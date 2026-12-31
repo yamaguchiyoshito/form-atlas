@@ -1,11 +1,14 @@
-import { studyNotes } from './observations.js';
-import { directions } from './directions.js?v=atlas-ia2';
+import { galleryFrame } from './preview.js';
+import { setupGallery } from './gallery.js';
+import { setupDirectionBrowser } from './direction-browser.js';
+import { studyNotes } from './observations.js?v=vg1';
+import { directions } from './directions.js?v=vg1';
 import { setupComparisons } from './comparisons.js?v=atlas-ia2';
 import { studyLink, parseStudyLink } from './recipes.js';
 import { paletteNames } from './palettes.js';
 import { setupSaved } from './saved.js';
-import { setupBrowse } from './browse.js';
-import { setupStudioUI } from './studio-ui.js';
+import { setupBrowse } from './browse.js?v=vg1';
+import { setupStudioUI } from './studio-ui.js?v=vg1';
 
 // All views share the same public, one-based study numbers.
 export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pauseCut,paletteCount,renderRecipe,applyRecipe,captureRecipe}){
@@ -55,11 +58,12 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
     if(card.isConnected&&card.getClientRects().length){
       observer.unobserve(card);
       const i=+card.dataset.index,c=card.querySelector('canvas'),g=c.getContext('2d');
-      if(card.recipe||(!plugins.has(i)&&i<300&&related[i].length)){
+      if(card.recipe){
         const off=node('canvas');off.width=900;off.height=540;
-        const config=defaults(i);
-        renderRecipe(off,card.recipe||{n:i+1,values:config.v,color:config.color,seed:config.seed});
+        renderRecipe(off,card.recipe);
         g.drawImage(off,0,0,c.width,c.height);
+      }else if(related[i].length){
+        galleryFrame({create,defaults,plugins},i,c);
       }else if(plugins.has(i)){
         g.setTransform(c.width/900,0,0,c.height/540,0,0);
         create(i,defaults(i),g,false,plugins.get(i)?.webgl ? .36 : undefined);
@@ -143,7 +147,7 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
   for(const [idx,d] of directions.entries()){
     const a=makeLink(directionLink(d)),images=node('div',undefined,'triptych');
     for(const n of [d.studies[0].n,...d.samples])images.append(tile(n));
-    const count='作例'+d.studies.length+'点'+(findComparison(d)?' ・ 比較1件':'');
+    const count=d.category+'　作例'+d.studies.length+'点'+(findComparison(d)?' ・ 比較1件':'');
     a.append(images,node('small',String(idx+1).padStart(2,'0')+' / '+d.name),node('strong',d.title),node('p',d.blurb),node('span',count+'　↗','meta'));
     $('directionGrid').append(a);
   }
@@ -154,12 +158,14 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
     $('comparisonGrid').append(a);
   }
   for(const n of [817,834,757,457])$('pickGrid').append(makeStudy(n-1));
+  const directionBrowser=setupDirectionBrowser({$,directions,node,makeLink,remember});
   function showDirection(d){
     const detail=$('directionDetail'),groupsRoot=$('directionGroups'),next=$('directionNext');
     const back=makeLink('#directions','← 方向一覧');
-    if(['browse','directions','landing'].includes(origin?.page))backLink(back);
+    if(['browse','directions','landing','gallery'].includes(origin?.page))backLink(back);
     detail.replaceChildren(back,node('div','ART DIRECTION　/　'+d.name.toUpperCase(),'atlasKicker'),
       node('h1',d.title),node('p',d.intent),node('div',d.review,'directionReview'));
+    directionBrowser.reference(d);
     clearCards(groupsRoot);
     const c=findComparison(d);
     for(const [idx,part] of d.sections.entries()){
@@ -182,12 +188,13 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
       const dest=directions.find(item=>item.id===id),a=makeLink(directionLink(dest));
       a.append(node('span',reason),node('strong',dest.title+' →'));next.append(a);
     }
-    next.append(makeLink('#directions','全12方向を見る →','pageLink'));
+    next.append(makeLink('#directions','全48方向を見る →','pageLink'));
   }
 
   const saved=setupSaved({root:$('atlasSaved'),data,groupOf,groups,related,studyNotes,readRecipe,studyLink,preview,paletteNames,renderRecipe,clearCards});
   const browse=setupBrowse({$,data,groups,groupOf,plugins,related,directions,studyNotes,cases,makeStudy,clearCards,makeLink,featured,remember});
-  const studio=setupStudioUI({$,related,studyNotes,data,cases,makeLink,saved,captureRecipe,studyLink,readRecipe});
+  const gallery=setupGallery({$,data,groups,groupOf,plugins,create,defaults,related,studyNotes,directions,node,makeLink,remember,backLink});
+  const studio=setupStudioUI({$,visuals:gallery.index,related,studyNotes,data,cases,makeLink,saved,captureRecipe,studyLink,readRecipe});
   const toggle=$('navToggle'),nav=$('exploreNav');
   function menu(open){
     toggle.setAttribute('aria-expanded',String(open));nav.classList.toggle('opened',open);
@@ -202,6 +209,7 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
   history.scrollRestoration='manual';
   let routing=false,origin=null,current='landing',currentName='';
   function snapshot(){
+    if(current==='gallery')return gallery.state();
     if(current==='browse')return browse.state();
     if(current==='saved')return saved.state();
     if(current==='landing')return {slot};
@@ -251,14 +259,14 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
     const c=cases.find(item=>path==='#compare-'+item.key);
     const d=directions.find(item=>path===directionLink(item));
     current=id>=0&&id<data.length?'studio':c?'compare':d?'direction':
-      ({'#browse':'browse','#saved':'saved','#comparisons':'comparisons','#directions':'directions'})[path]||'landing';
+      ({'#gallery':'gallery','#browse':'browse','#saved':'saved','#comparisons':'comparisons','#directions':'directions'})[path]||'landing';
     const landing=current==='landing',reading=current==='direction';
-    const names={browse:'技法を探す',saved:'保存した設定',comparisons:'比較一覧',directions:'表現の方向一覧',
+    const names={gallery:'ギャラリー',browse:'技法を探す',saved:'保存した設定',comparisons:'比較一覧',directions:'表現の方向一覧',
       direction:d?.title,compare:c?.title,landing:'トップ',studio:data[id]?.[1]};
     const returnName=current==='compare'?'比較':d?'「'+d.title+'」':names[current];
     currentName=returnName+'に戻る';
     if(!$('atlasStudio').hidden)pauseCut();
-    saved.hide();comparison.hide();studio.close();menu(false);
+    gallery.hide();saved.hide();comparison.hide();studio.close();menu(false);
     $('atlasStudio').hidden=current!=='studio';
     $('atlasHome').hidden=['compare','studio'].includes(current);
     $('atlasCompare').hidden=!c;
@@ -267,6 +275,7 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
     $('directionsSection').hidden=!(landing||current==='directions');
     $('comparisonsSection').hidden=!(landing||current==='comparisons');
     $('directionPage').hidden=!reading;
+    $('atlasGallery').hidden=current!=='gallery';
     $('atlasSaved').hidden=current!=='saved';
     $('browseSection').hidden=current!=='browse';
     for(const a of document.querySelectorAll('.atlasBar a')){
@@ -274,7 +283,7 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
       else a.removeAttribute('aria-current');
     }
     for(const a of document.querySelectorAll('#directionsSection .pageLink,#comparisonsSection .pageLink'))a.hidden=!landing;
-    for(const [index,a] of [...$('directionGrid').children].entries())a.hidden=landing&&index>=4;
+    if(landing||current==='directions')directionBrowser.show(landing,new URLSearchParams(params));
     document.title=landing?'Form Atlas — 形の生まれ方と、見せ方の図鑑':names[current]+' — Form Atlas';
     if(current==='studio'){
       const recipe=readRecipe(location.hash);
@@ -288,6 +297,7 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
       comparison.show(c.key);
       if(origin&&['browse','direction','comparisons','landing'].includes(origin.page))backLink($('atlasCompare').querySelector('.cp-back'));
     }else if(d)showDirection(d);
+    else if(current==='gallery')gallery.show(new URLSearchParams(params),state?.view,origin);
     else if(current==='browse')browse.show(new URLSearchParams(params),state?.view);
     else if(current==='saved')saved.show(state?.view);
     else if(landing&&(!scene||Number.isInteger(state?.view?.slot)&&slot!==state.view.slot))setFeature(state?.view?.slot||0);

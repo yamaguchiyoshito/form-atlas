@@ -1,12 +1,14 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="description" content="生成表現の図鑑 Form Atlas。伝えたい印象から作例を選び、形、色、動きの違いを見比べながら、自分の一枚をつくる。"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Form Atlas — 生成表現の実験室</title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/favicon.svg">
-<link rel="stylesheet" href="./src/style.css?v=atlas-ia2">
+<link rel="stylesheet" href="./src/style.css?v=vg1">
 <body>
+<noscript>作品の描画と検索にはJavaScriptが必要です。ブラウザの設定で有効にしてください。</noscript>
 <div id="atlasHome">
   <div class="atlasBar">
     <a href="#home" class="atlasBrand" aria-label="Form Atlas トップ"><span id="atlasMark"></span>Form Atlas</a>
     <button id="navToggle" aria-expanded="false" aria-controls="exploreNav">探す <span>⌄</span></button>
     <div id="exploreNav" role="navigation" aria-label="探す">
+      <a href="#gallery">ギャラリー</a>
       <a href="#directions">表現から探す</a>
       <a href="#comparisons">見比べる</a>
       <a href="#browse">技法を探す</a>
@@ -31,12 +33,19 @@
       </div>
     </div>
     <div class="entryLinks" role="navigation" aria-label="探索の入口">
-      <a href="#directions">表現から探す <span>↗</span></a><a href="#comparisons">見比べる <span>↗</span></a><a href="#browse">技法を探す <span>↗</span></a>
+      <a href="#gallery">ギャラリー <span>↗</span></a><a href="#directions">表現から探す <span>↗</span></a><a href="#comparisons">見比べる <span>↗</span></a><a href="#browse">技法を探す <span>↗</span></a>
     </div>
   </div>
   <div id="directionsSection">
     <div class="discoveryHead"><div><div class="atlasKicker">ART DIRECTION</div><h2>表現の意図から探す</h2></div>
-      <a id="expandDirections" class="pageLink" href="#directions">全12方向を見る →</a>
+      <a id="expandDirections" class="pageLink" href="#directions">全48方向を見る →</a>
+    </div>
+    <div id="directionTools" hidden>
+      <div class="dir-tools">
+        <label class="dir-search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg><input type="search" id="directionQuery" aria-label="表現の方向・作家・作品名を検索" placeholder="表現の方向・作家・作品名" maxlength="100"></label>
+        <div id="directionTopics" role="group" aria-label="分野を選ぶ"></div>
+      </div>
+      <div class="dir-count"><span id="directionTotal" role="status"></span><button id="directionClear" hidden>条件を解除 ×</button></div>
     </div>
     <div id="directionGrid"></div>
   </div>
@@ -47,11 +56,48 @@
   <div id="homePicks">
     <div class="discoveryHead"><div><div class="atlasKicker">TECHNIQUES</div><h2>技法を試す</h2></div><a class="pageLink" href="#browse" id="allStudies">すべての技法へ →</a></div>
     <div class="studyGrid" id="pickGrid"></div>
+    <a class="gallery-door" href="#gallery"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20"><path d="M2 2h8v8H2zM14 2h8v8h-8zM2 14h8v8H2zM14 14h8v8h-8z"/></svg>ギャラリーで見た目から探す</span> ↗</a>
   </div>
   <div id="directionPage" hidden>
     <div id="directionDetail"></div>
+    <div id="directionReference"></div>
     <div id="directionGroups"></div>
     <div id="directionNext"></div>
+  </div>
+  <div id="atlasGallery" hidden>
+    <a id="visualBack" href="#gallery" hidden></a>
+    <div id="visualHeader">
+      <div class="atlasKicker">VISUAL GALLERY</div>
+      <h1>見た目から探す</h1>
+      <p>作品を選ぶと編集できます。<svg width="20" height="15" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-label="重なる円"><circle cx="8" cy="9" r="6.6"/><circle cx="16" cy="9" r="6.6"/></svg> で、形や動きが似た作品を探せます。</p>
+    </div>
+    <div id="visualAnchor" hidden>
+      <div id="visualBase"></div>
+      <div class="vg-about">
+        <div class="atlasKicker">VISUAL CONNECTIONS</div>
+        <h1 id="visualName"></h1>
+        <p id="visualTags"></p><p id="visualRule"></p>
+        <div class="vg-anchor-links"><a id="visualEdit">この技法を試す ↗</a><a id="visualDirection" hidden></a><a href="#gallery">全作品へ →</a></div>
+      </div>
+      <div class="vg-method"><div id="visualAxes" role="group" aria-label="比べ方"></div><p id="visualHow"></p></div>
+    </div>
+    <details id="visualGuide"><summary>分類とおすすめの仕組み</summary>
+      <p>初期設定の見本から主な色相、明暗差、輪郭の密度と分布、短い時間での画面の変化を測りました。構図は輪郭の集まり方、質感や原理の分類は技法名や説明の語句から推定しています。編集した配色や入力素材は分類に使いません。</p>
+      <p>形は輪郭が集まる位置と向き、動きは変化量と動きの種類を照合します。印象には色や明るさに加えて、同じ表現の方向に属するかも使います。1要素だけの違いは5つの分類で比較した結果です。</p>
+    </details>
+    <div class="vg-bar">
+      <div class="vg-actions">
+        <span id="visualTotal" role="status"></span>
+        <button id="visualScope" hidden></button><button id="visualClear" hidden>解除 ×</button>
+        <button id="visualShuffle"><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 5h3q3 0 6 5t6 5h3m-4-4 4 4-4 4M1 15h3q3 0 6-5t6-5h3m-4-4 4 4-4 4"/></svg>混ぜる</button>
+        <div id="visualSize" role="group" aria-label="表示列数"><button id="visualLess" aria-label="列を減らす">−</button><span id="visualCount"></span><button id="visualMoreCols" aria-label="列を増やす">＋</button></div>
+        <button id="visualFull" aria-label="全画面で見る" aria-pressed="false" title="全画面で見る"><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5"/></svg><span>全画面</span></button>
+      </div>
+      <div id="visualFilters" role="group" aria-label="見た目で絞り込む"></div>
+    </div>
+    <div id="visualNone" hidden><p id="visualEmpty"></p><button id="visualReset">条件をすべて解除</button></div>
+    <div id="visualGrid"></div>
+    <button id="visualMore" hidden>さらに見る</button><p id="visualEnd" hidden></p>
   </div>
   <div id="atlasSaved" hidden></div>
   <div id="browseSection" hidden>
@@ -116,7 +162,7 @@
 <div class="studyHeading"><h1 id="jp"></h1><span id="title"></span><b id="index"></b></div>
 <div id="recipeStatus" role="status"></div><input id="recipeUrl" aria-label="設定の共有リンク" readonly hidden>
 <main><article><div id="stage"><button id="fullView" aria-label="全画面" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="expand" d="M9 4H4V9M15 4H20V9M4 15V20H9M15 20H20V15"/><path class="shrink" d="M4 9H9V4M15 4V9H20M4 15H9V20M15 20V15H20"/></svg></button></div><div id="penTools" hidden style="margin:10px 0;color:#b9c8d6;font:12px sans-serif"><div style="display:flex;align-items:center;gap:8px"><button id="penPlay" style="white-space:nowrap">▶ 筆順を再生</button><input id="penRange" aria-label="描画率" type="range" style="flex:1;min-width:40px;accent-color:#8ce4cc" min="0" max="100" value="100"><span id="penPct" style="color:#90e8cf;white-space:nowrap">描画率 100%</span></div></div><div id="markLegend" hidden style="margin:8px 0;background:#0a1220"><canvas id="markKey" width="720" height="104" style="display:block;width:100%;max-width:630px;height:auto;margin:auto" aria-label="入力色と対応する記号の見本"></canvas></div><div id="hourKey" hidden style="margin:9px 0;color:#b9c8d6;font:12px/1.7 sans-serif">採用時刻（時）　<span id="hourCount" style="color:#90e8cf"></span><div id="hourBar" style="display:flex;font:clamp(9px,2.3vw,12px) monospace;margin-top:4px"></div></div><div id="satInfo" hidden style="margin:9px 0;color:#b9c8d6;font:12px/1.7 sans-serif">全画面の平均彩度（HSV）　<span id="satNums" style="color:#90e8cf"></span></div><div id="histogram" hidden><div id="evGuide" hidden></div><div class="histhead"><b>明るさの分布</b><span>原景</span><span>現像後</span></div><svg viewBox="0 0 512 60" preserveAspectRatio="none" role="img" aria-label="左が暗部、右が明部。縦軸は画素数の平方根"><path id="hist0" fill="#ecb26e33" stroke="#ecb26e"/><path id="hist1" fill="#8ee7cc33" stroke="#8ee7cc"/></svg><div class="histnums"><span>暗部 0–31　<b id="darkPct"></b></span><span>明部 224–255　<b id="lightPct"></b></span></div><div class="histnote">横軸は明るさ、縦軸は画素数の平方根。割合は原景 → 現像後。</div></div><nav id="pressNav" hidden><select id="solo" aria-label="版の表示"><option value="-1">重ね刷り</option><option value="0">第1版のみ</option><option value="1">第2版のみ</option><option value="2">第3版のみ</option><option value="3">第4版のみ</option></select><button id="reverse">刷り順を逆に</button><small id="plateStatus"></small></nav><nav id="mapNav" hidden><button id="pointA">Aを移動</button><button id="pointB">Bを移動</button><i></i><button id="newLand">別の地形</button><button id="initial">初期地図</button></nav><nav id="imageNav" hidden><button id="openImage">画像を選択</button><input type="file" accept="image/png,image/jpeg,image/webp" id="localPic" hidden><button id="sample">見本に戻す</button><i></i><button id="before">原画</button><button id="both">左右比較</button><button id="after">変換後</button></nav><div id="traceNav" hidden><div class="trRow"><b id="origin">見本の軌跡</b><button id="restoreTrace" hidden>自分の線に戻す</button><i></i><output id="elapsed"></output></div><input id="scrub" aria-label="軌跡の時刻" type="range" min="0" max="360" value="105"></div><nav id="animNav"><button id="play">Ⅱ　停止</button><button id="once" title="一時停止して1フレーム進める">コマ送り</button><button id="rewind">↺　再実行</button><button hidden id="firstShot">始点</button><button hidden id="cutPlay">▶ 再生</button><button hidden id="lastShot">終点</button><button hidden id="timeChart">グラフを隠す</button><button hidden id="guides">構図線</button><button hidden id="cutSwap">時刻を交換</button><button id="flipRead" hidden>右始まり</button><button id="showClock" hidden>時刻を隠す</button><button hidden id="warpGrid" aria-pressed="false">方眼</button><button hidden id="travel" aria-pressed="false">移動距離</button><button hidden id="deltaView" aria-pressed="false">差分</button><button hidden id="satView" aria-pressed="false">彩度を見る</button><button hidden id="hourView" aria-pressed="false">時刻マップ</button><button hidden id="invertZ" aria-pressed="false">高低反転</button><button hidden id="monoMark" aria-pressed="false">単色</button><button hidden id="loupe" aria-pressed="false">4倍ルーペ</button><button id="original" hidden>原字を見る</button><button id="shuffle">シード変更</button><i></i><small id="seed"></small><output id="time"></output></nav></article>
-<aside><div class="startHere"><b>まず試す</b><p id="tip"></p></div><div class="row controlHeading">パラメータ<i></i><button id="reset">初期値に戻す</button></div><div id="panel"></div><div id="glyphTools" hidden><div class="pair"><label>主文字<input id="wordA" value="余白" maxlength="40"></label><label>副文字<input id="wordB" value="記憶" maxlength="40"></label></div><div class="pair"><select id="face" aria-label="書体"><option value="0">ゴシック</option><option value="1">明朝</option><option value="2">等幅優先</option></select><button id="setType">36図に反映</button></div><small id="glyphNote">各10文字まで。副文字は154・156・159・161〜163・167・168で使用。書体は端末の環境に依存します。</small></div><div id="bridgeTools" hidden><label for="locationBridge">橋の候補</label><select id="locationBridge"></select><button id="bridge">橋を架ける</button></div><div id="geo" hidden><b id="geoMetric"></b><div id="elev"></div><div id="geoScale" style="height:7px;border-radius:4px;margin:6px 0"></div><div id="geoLegend"></div><small id="geoNote"></small></div><details id="bridgeMatrix" hidden><summary>橋の全8候補を比較</summary><table><thead><tr><th>北から</th><th>A → B 短縮</th><th>全組平均</th></tr></thead><tbody id="scores"></tbody></table><small>単位 m。値は丸め前の距離から計算。行を押すと候補を変更します。</small></details><div id="traceInfo" hidden><div>画面をひと筆でなぞると、12図に同じ動きを記録します。最長20秒、毎秒30点。新しい線で前の記録を置き換えます。</div><div id="metric"></div></div><div id="copyTools" hidden><label for="copy">共通テキスト</label><textarea id="copy" maxlength="3000" rows="3"></textarea><div class="actions"><button id="applyText">36図に反映</button><button id="resetText">見本に戻す</button><i></i><small id="len"></small></div><div id="readout"></div><small id="note"></small></div><div class="row palette-head">配色 <b id="paletteName"></b><i></i><label><input type="checkbox" id="paletteLock">配色を固定</label></div><div id="colors" role="group" aria-label="配色 30種類"></div><div id="compare" hidden><div id="stat"></div><small>上の3項目・シード・選択は4図で共通</small><div id="tabs"></div></div><button hidden id="pulse" style="font-size:12px">中央の一点から開始</button><div id="imageNote" hidden><b id="picName"></b><div>左右にドラッグして原画と比較。PNGには変換後の全体を保存します。</div><div>画像は端末内で処理し、中央を5:3に切り抜きます。</div></div><p id="desc"></p><details id="studyReading" hidden><summary>見せ方の内訳</summary><dl></dl></details><details id="glslPanel" hidden><summary>GLSL ソースコード</summary><pre id="glslSource" style="white-space:pre;overflow:auto;max-width:100%;max-height:320px;font-size:11px;line-height:1.5"></pre></details></aside></main>
+<aside><div class="startHere"><b>まず試す</b><p id="tip"></p></div><div class="row controlHeading">パラメータ<i></i><button id="reset">初期値に戻す</button></div><div id="panel"></div><div id="glyphTools" hidden><div class="pair"><label>主文字<input id="wordA" value="余白" maxlength="40"></label><label>副文字<input id="wordB" value="記憶" maxlength="40"></label></div><div class="pair"><select id="face" aria-label="書体"><option value="0">ゴシック</option><option value="1">明朝</option><option value="2">等幅優先</option></select><button id="setType">36図に反映</button></div><small id="glyphNote">各10文字まで。副文字は154・156・159・161〜163・167・168で使用。書体は端末の環境に依存します。</small></div><div id="bridgeTools" hidden><label for="locationBridge">橋の候補</label><select id="locationBridge"></select><button id="bridge">橋を架ける</button></div><div id="geo" hidden><b id="geoMetric"></b><div id="elev"></div><div id="geoScale" style="height:7px;border-radius:4px;margin:6px 0"></div><div id="geoLegend"></div><small id="geoNote"></small></div><details id="bridgeMatrix" hidden><summary>橋の全8候補を比較</summary><table><thead><tr><th>北から</th><th>A → B 短縮</th><th>全組平均</th></tr></thead><tbody id="scores"></tbody></table><small>単位 m。値は丸め前の距離から計算。行を押すと候補を変更します。</small></details><div id="traceInfo" hidden><div>画面をひと筆でなぞると、12図に同じ動きを記録します。最長20秒、毎秒30点。新しい線で前の記録を置き換えます。</div><div id="metric"></div></div><div id="copyTools" hidden><label for="copy">共通テキスト</label><textarea id="copy" maxlength="3000" rows="3"></textarea><div class="actions"><button id="applyText">36図に反映</button><button id="resetText">見本に戻す</button><i></i><small id="len"></small></div><div id="readout"></div><small id="note"></small></div><div class="row palette-head">配色 <b id="paletteName"></b><i></i><label><input type="checkbox" id="paletteLock">配色を固定</label></div><div id="colors" role="group" aria-label="配色 30種類"></div><div id="compare" hidden><div id="stat"></div><small>上の3項目・シード・選択は4図で共通</small><div id="tabs"></div></div><button hidden id="pulse" style="font-size:12px">中央の一点から開始</button><div id="imageNote" hidden><b id="picName"></b><div>左右にドラッグして原画と比較。PNGには変換後の全体を保存します。</div><div>画像は端末内で処理し、中央を5:3に切り抜きます。</div></div><p id="desc"></p><details id="studyReading" hidden><summary>見せ方の内訳</summary><dl></dl></details><details id="visualReading"><summary>見た目の特徴と操作</summary><dl></dl><p>初期設定の描画と技法解説をもとに分類しています。</p></details><details id="glslPanel" hidden><summary>GLSL ソースコード</summary><pre id="glslSource" style="white-space:pre;overflow:auto;max-width:100%;max-height:320px;font-size:11px;line-height:1.5"></pre></details></aside></main>
 <div id="studyContext"></div>
 <section>技法を番号順に見る <b id="total"></b><select id="group" aria-label="技法のグループ"></select><i></i><small>← → キーで番号順に移動</small><button id="prev" aria-label="前の番号の技法">←</button><button id="next" aria-label="次の番号の技法">→</button></section><div id="list"></div>
 </div>
@@ -618,5 +664,5 @@ SOFTWARE.
 <script src="./vendor/d3.min.js"></script>
 <script src="./vendor/tweakpane.min.js"></script>
 <script src="./assets/previews.js"></script>
-<script type="module" src="./src/app.js?v=atlas-ia3"></script>
+<script type="module" src="./src/app.js?v=vg1"></script>
 </html>

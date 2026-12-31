@@ -11,7 +11,7 @@ const legacy = catalog.flatMap(g => g.rows.map(([, label]) => ({ label })));
 const studies = [null, ...legacy, ...extensions.flatMap(g => g.studies)];
 
 test('direction links, names and search terms are distinct and usable', () => {
-  assert.equal(directions.length, 12);
+  assert.equal(directions.length, 48);
   for (const key of ['id', 'name', 'title']) {
     assert.equal(new Set(directions.map(d => d[key])).size, directions.length, key);
   }
@@ -110,4 +110,21 @@ test('related directions have reasons and form a connected path through the atla
     }
     assert.equal(reachable.size, directions.length, id);
   }
+});
+
+test('every category has six directions, each with a separate historical reference and six readings',()=>{
+  const counts=new Map(),links=new Set(),examples=new Set();
+  for(const {category,reference,studies,sections} of directions){
+    counts.set(category,(counts.get(category)||0)+1);
+    assert.equal(sections.length,3);
+    assert.equal(studies.length,6);
+    for(const {n} of studies)examples.add(n);
+    for(const k of ['artist','work','year','context','url','source'])assert.ok(reference[k]?.trim(),k);
+    assert.equal(new URL(reference.url).protocol,'https:');
+    links.add(reference.url);
+  }
+  assert.equal(counts.size,8);
+  for(const n of counts.values())assert.equal(n,6);
+  assert.equal(links.size,48);
+  assert.equal(examples.size,288);
 });

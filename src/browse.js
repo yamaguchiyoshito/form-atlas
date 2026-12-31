@@ -2,7 +2,7 @@
 // so a study reached through a direction is not presented as an exact title hit.
 export function createAtlasSearch({data,groups,groupOf,related,directions,studyNotes,cases}){
   const norm=text=>String(text).normalize('NFKC').trim().toLowerCase();
-  const directionWords=d=>norm([d.name,d.title,d.intent,d.review,d.blurb,...d.keywords,...d.sections.map(s=>s.title)].join(' '));
+  const directionWords=d=>norm([d.name,d.title,d.category,d.intent,d.review,d.blurb,d.reference.artist,d.reference.work,d.reference.source,...d.keywords,...d.sections.map(s=>s.title)].join(' '));
   const dirIndex=directions.map(d=>[d,directionWords(d)]);
   const caseIndex=cases.map(c=>[c,norm([c.title,c.short,c.summary,...c.keywords].join(' '))]);
   const fields=data.map((row,i)=>{

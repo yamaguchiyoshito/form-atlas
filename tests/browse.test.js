@@ -61,7 +61,7 @@ test('unknown terms, invalid numbers and nonexistent groups have no results', ()
 });
 
 test('each direction leads to all its studies and any linked comparison', () => {
-  assert.equal(directions.length, 12);
+  assert.equal(directions.length, 48);
   assert.equal(cases.length, 3);
   for (const d of directions) {
     const result = search(d.name.toUpperCase());

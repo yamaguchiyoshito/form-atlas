@@ -302,3 +302,146 @@ body.comic #animNav{flex-wrap:wrap;row-gap:6px}body.comic #animNav button{paddin
  #atlasStudio header{gap:6px}
  .atlasControls button{width:31px;height:31px}
 }
+
+/* Collection index and notes on historical works */
+#atlasHome .gallery-door{display:flex;justify-content:space-between;color:var(--a);padding:20px 0;border-block:1px solid var(--line);margin-top:28px}
+.gallery-door span,.dir-tools,.dir-search,#directionTopics,.dir-count,.vg-actions,#visualFilters,#visualSize,#visualAxes,.vg-anchor-links,.vg-bar,.vg-actions button{display:flex;align-items:center;gap:10px}
+.dir-tools{gap:16px;justify-content:space-between;flex-wrap:wrap}
+.dir-search{padding:11px 14px;background:#191e25;border:1px solid #3c4854;border-radius:9px;flex:1;min-width:min(100%,260px);max-width:480px;color:#acbbc9}
+.dir-search:focus-within{border-color:var(--a)}
+.dir-search input{background:none;color:inherit;border:0;outline:none;flex:1;font:inherit;min-width:0}
+.dir-search input::placeholder{color:#b3becd}
+#directionTopics,#visualAxes{flex-wrap:wrap;gap:6px}
+#directionTopics button,#visualAxes button{background:none;border-radius:30px;font-size:13px;color:#d6dce4;min-height:38px;padding:7px 16px}
+#directionTopics button[aria-pressed=true],#visualAxes button[aria-pressed=true],.vg-actions #visualFull[aria-pressed=true]{background:#193530;border-color:#477c70;color:var(--a)}
+.dir-count{font-size:13px;color:#acbac8;min-height:53px;margin-bottom:7px}
+#directionClear,.vg-actions #visualClear{background:none;border:0;padding:5px;color:var(--a);font-size:13px}
+.dir-artist{border-top:1px solid var(--line);color:#b9c2cc;font-size:12px;line-height:1.65;margin-top:11px;padding-top:9px;overflow-wrap:anywhere}
+#directionGrid a{display:flex;flex-direction:column}
+#directionGrid a>.meta{margin-top:auto}
+#directionGrid .triptych{width:100%}
+#directionReference{display:grid;grid-template-columns:minmax(210px,32%) 1fr;gap:3vw;padding:21px 24px;margin:2px 0 26px;background:#191f25;border-left:2px solid #8ee7cc;overflow-wrap:anywhere}
+#directionReference h2{font-size:20px;letter-spacing:0;margin:7px 0}
+#directionReference small{color:var(--a);font-size:12px}
+#directionReference p{font-size:14px;line-height:1.8;margin:0;color:#cbd4de}
+#directionReference>div:first-child p{font-size:13px;color:#aab8c5}
+#atlasHome .dir-source,#atlasHome #directionDetail .dir-gallery{display:inline-block;color:var(--a);font-size:13px;margin-top:10px;line-height:1.65}
+#atlasHome :is(.dir-source,.dir-gallery,.vg-anchor-links a):hover{text-decoration:underline;text-underline-offset:4px}
+#visualReading{font-size:12px;color:#bbc7d5}
+#visualReading summary{color:var(--a);padding:5px 0}
+#visualReading dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 10px;line-height:1.7}
+#visualReading dd{margin:0;color:#e6ecf1}
+
+/* Visual gallery */
+#atlasGallery{padding:34px 0 14px;color-scheme:dark}
+#atlasGallery h1{font-size:clamp(27px,3vw,43px);margin:9px 0}
+#visualHeader p,.vg-about p,#visualHow,#visualGuide p,#visualEnd,#visualNone{font-size:14px;color:#bac6d3;line-height:1.8;margin:0}
+#visualHeader p svg{color:var(--a);vertical-align:-3px}
+.vg-bar{position:sticky;top:0;z-index:2;flex-wrap:wrap-reverse;border-block:1px solid var(--line);padding:11px 0;background:#101317f5;backdrop-filter:blur(16px);margin:22px 0 16px;justify-content:space-between;gap:10px}
+#visualFilters{order:-1;gap:7px}
+#visualFilters select{color:#dce5ed;background-color:#191f25;font-size:13px;line-height:1.35;min-width:0;max-width:132px;height:38px;padding:6px 8px}
+#visualFilters select.chosen{color:var(--a);background:#193530;border-color:#477c70}
+.vg-actions{margin-left:auto;gap:8px;flex-wrap:wrap}
+.vg-actions button,#visualMore,#visualReset{justify-content:center;gap:7px;background:none;min-height:38px;color:#d5e0e8;font-size:13px;line-height:1.35}
+#visualScope{color:var(--a);max-width:265px}
+#visualSize{border:1px solid #39404a;border-radius:7px;gap:0}
+#visualSize span{min-width:32px;text-align:center}
+#visualSize button{border:0;min-height:36px;min-width:33px;padding:0;font-size:17px}
+#visualSize button:disabled{opacity:.4}
+#visualTotal,#visualCount{white-space:nowrap;font:13px/1.5 monospace;color:#cedae6}
+#visualTotal{margin-right:9px}
+#visualGrid{--columns:4;display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:24px 13px}
+.vg-tile,.vg-edit{position:relative;min-width:0;display:block}
+.vg-art{position:relative;aspect-ratio:5/3;background:#171c23;overflow:hidden;border-radius:8px}
+.vg-art canvas{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.vg-ready canvas{opacity:1}
+.vg-tile:not(.vg-ready,.vg-error) .vg-art:after{content:"";display:block;position:absolute;left:50%;top:50%;width:14%;height:1px;background:#4f6566;transform:translate(-50%,-50%)}
+.vg-error .vg-art:after{content:"編集画面で見る";color:#cae0da;position:absolute;inset:0;display:grid;place-items:center;font-size:12px}
+.vg-tile:hover .vg-art,.vg-tile:focus-within .vg-art{outline:1px solid #8ee7cca0;outline-offset:1px}
+.vg-title{display:flex;gap:8px;align-items:baseline;margin-top:9px;line-height:1.5;font-size:14px}
+.vg-title b{font:11px/1.5 monospace;letter-spacing:.03em;color:var(--a)}
+.vg-title span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.vg-edit small{display:block;font-size:12px;color:#aabac8;line-height:1.65;margin-top:3px;overflow-wrap:anywhere}
+#atlasHome .vg-related,.vg-play{display:flex;gap:5px;align-items:center;justify-content:center;background:#090f17c9;backdrop-filter:blur(8px);border:1px solid #ffffff38;color:#f8fcff;position:absolute;top:8px;border-radius:24px;font-size:12px;transition:opacity .16s}
+#atlasHome .vg-related{padding:7px 10px;right:8px;min-height:34px}
+.vg-play{width:34px;height:34px;left:8px;padding:0}
+.vg-play:before{content:"";border:5px solid transparent;border-left:8px solid currentColor;border-right:0;margin-left:2px}
+.vg-running .vg-play:before{border:0;border-inline:3px solid currentColor;width:4px;height:10px;margin-left:0}
+#atlasHome .vg-related:hover,.vg-play:hover,.vg-running .vg-play{color:var(--a);border-color:var(--a);background:#0d181bee}
+@media(hover:hover) and (pointer:fine){
+ #atlasHome .vg-tile:not(:hover,:focus-within,.vg-running) :is(.vg-play,.vg-related){opacity:0}
+}
+#visualGrid[data-compact=true]{gap:17px 9px}
+#visualGrid[data-compact=true] .vg-title{font-size:13px;gap:5px}
+#visualGrid[data-compact=true] .vg-related span,#visualGrid[data-tiny=true] .vg-title b,#visualGrid[data-tiny=true] .vg-edit small{display:none}
+#visualGrid[data-compact=true] .vg-related{right:4px;top:4px;padding:0;width:34px}
+#visualGrid[data-compact=true] .vg-play{top:4px;left:4px}
+#visualGrid[data-tiny=true] .vg-title{font-size:12px;margin-top:5px}
+#visualMore,#visualEnd,#visualNone{text-align:center;margin:32px auto}
+#visualMore{display:block;min-width:180px}
+#visualGuide{font-size:13px;line-height:1.8;margin:8px 0 0}
+#visualGuide p{max-width:68em;margin-top:12px}
+#visualGuide summary,#atlasHome .vg-anchor-links a,#atlasHome #visualBack{color:var(--a)}
+#atlasHome #visualBack{display:inline-block;margin-bottom:23px}
+#visualAnchor{display:grid;grid-template-columns:minmax(200px,25%) minmax(0,1fr);gap:18px 28px;align-items:center}
+#visualBase .vg-title{display:none}
+#visualAnchor h1{font-size:clamp(24px,2.2vw,34px)}
+.vg-anchor-links{font-size:13px;margin-top:12px;gap:10px 20px;flex-wrap:wrap}
+.vg-method{grid-column:1/-1}
+#visualHow{font-size:13px;margin-top:10px}
+#visualAnchor:not([hidden])+.vg-bar{margin-top:12px}
+body.viewing-art{max-width:none;padding:0 12px}
+body.viewing-art :is(.atlasBar,#visualHeader,#visualAnchor,#visualBack,#visualGuide,footer),body.viewing-art .vg-title,body.viewing-art .vg-edit small{display:none!important}
+body.viewing-art #atlasGallery{padding:0;background:#101317}
+body.viewing-art #atlasGallery:fullscreen{overflow:auto;padding:0 12px 12px}
+body.viewing-art .vg-bar{margin:0 0 8px}
+body.viewing-art #visualGrid{gap:5px}
+body.viewing-art .vg-art{border-radius:3px}
+@media(max-width:1120px){
+ .vg-actions{margin:0;flex:1}
+ #visualTotal{margin-right:auto}
+ .vg-bar{flex-flow:column nowrap;align-items:stretch}
+ .vg-actions,#visualFilters{min-width:0;width:100%}
+ #visualFilters{order:0}
+ #visualFilters select{flex:1 1 0;width:0;max-width:none}
+}
+@media(max-width:825px){
+ .dir-search{max-width:none}
+ #directionTopics button,#visualAxes button{font-size:12px;padding:7px 13px}
+ #directionReference{grid-template-columns:1fr;gap:12px;padding:17px;margin-bottom:20px}
+ #visualAnchor{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px}
+ #visualAnchor .vg-about{display:contents}
+ #visualAnchor .atlasKicker{display:none}
+ #visualBase{grid-row:1/3}
+ #visualAnchor h1{font-size:20px;margin:0}
+ #visualTags,#visualRule{font-size:12px;line-height:1.6}
+ #visualRule,.vg-anchor-links{grid-column:1/-1;margin:0}
+ #atlasGallery{padding-top:22px}
+ #visualHeader p{font-size:13px}
+}
+@media(max-width:590px){
+ .vg-bar{padding:8px 0;gap:7px;margin:15px 0}
+ .vg-actions{gap:6px}
+ .vg-actions button{font-size:12px;padding:7px;gap:5px}
+ #visualFilters{gap:4px}
+ #visualFilters select{font-size:12px;padding:3px}
+ #visualFilters:has(.chosen){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #visualFilters:has(.chosen) select{width:100%}
+ #visualFilters:has(.chosen) select:last-child{grid-column:span 2}
+ #visualFull span{display:none}
+ #visualFull{min-width:38px}
+ #visualTotal,#visualCount{font-size:12px}
+ #visualSize button{min-width:30px}
+ #visualAxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #visualAxes button{padding:7px 1px}
+ .entryLinks{justify-content:space-between}
+ .entryLinks span{display:none}
+ #directionTopics{display:grid;width:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ #directionTopics button{padding:8px 0}
+ #directionTopics button:first-child{grid-row:1/3}
+ #directionReference h2{font-size:18px}
+ #visualScope{max-width:100%;order:5}
+ .dir-count{font-size:12px}
+ .vg-anchor-links{font-size:12px;gap:10px}
+}
+@media(prefers-reduced-motion:reduce){#atlasHome .vg-related,.vg-play{transition:none}}

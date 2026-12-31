@@ -1,6 +1,6 @@
 // Prompts use the actual parameter and a visible cue. Other studies keep their
 // original catalog instructions and can acquire dedicated prompts independently.
-export function setupStudioUI({$,related,studyNotes,data,cases,makeLink,saved,captureRecipe,studyLink,readRecipe}){
+export function setupStudioUI({$,visuals,related,studyNotes,data,cases,makeLink,saved,captureRecipe,studyLink,readRecipe}){
   const tips={
     1753:'通行の記憶を68から0に下げて、右端の白い点の偏りを見てください。',
     1754:'混雑の影響を0と68で切り替えて、線が別の出口へ分かれる様子を見てください。',
@@ -62,6 +62,16 @@ export function setupStudioUI({$,related,studyNotes,data,cases,makeLink,saved,ca
         term.textContent=label;description.textContent=note[key];list.append(term,description);
       }
     }
+    const item=visuals[i],a=item.anatomy;
+    const traits=$('visualReading').querySelector('dl');
+    traits.replaceChildren();
+    for(const [label,value] of [
+      ['形',a.geometry],['構図',a.composition],['配色',item.label('color')],['光',a.light.mean<50?'暗部が多い':a.light.mean<135?'中間調が多い':'明部が多い'],
+      ['動き',a.motion],['質感',a.texture],['原理・技法群',a.rule],['調整できる項目',a.interaction.map(x=>x.title).join('、')]
+    ]){
+      const dt=document.createElement('dt'),dd=document.createElement('dd');
+      dt.textContent=label;dd.textContent=value;traits.append(dt,dd);
+    }
     const links=$('studyContext');links.replaceChildren();
     const c=cases.find(item=>item.numbers.includes(n));
     if(c)links.append(makeLink('#compare-'+c.key,c.short+'を見比べる ↗'));
@@ -74,6 +84,7 @@ export function setupStudioUI({$,related,studyNotes,data,cases,makeLink,saved,ca
       sibling.dataset.sibling='';links.append(sibling);
     }
     if(!links.childElementCount)links.append(makeLink('#directions','表現の意図から探す ↗'));
+    links.append(makeLink('#gallery?from='+n+'&by=form','この作品から似た表現を探す ↗'));
     links.append(makeLink('#saved','保存した設定を開く ↗'));
   }
   return {selected,close};

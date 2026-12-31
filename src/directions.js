@@ -1,6 +1,9 @@
+import { collectionA, referencesA } from './curation-a.js';
+import { collectionB, referencesB } from './curation-b.js';
+import { collectionC, referencesC } from './curation-c.js';
 // Study numbers follow the public #study-N links. The first study is the cover.
 // Notes describe a way to look at each work within this particular direction.
-export const directions = [
+const firstDirections = [
   {
     id: 'silent-depth', name: 'Silent Depth', title: '静かな奥行き',
     blurb: '手前を速く、奥をゆっくり動かし、視差で距離を見せる。',
@@ -114,7 +117,7 @@ export const directions = [
       { title: '円板に映した道の曲がり方や距離を比べる', numbers: [1733, 1735] }
     ],
     related: [
-      { id: 'silent-depth', reason: '手前と奥が自然に見える距離の手掛かりを確かめる' },
+      { id: 'infinite-passage', reason: 'ありえない建築から、いくつもの枠が奥へ続く回廊へ' },
       { id: 'optical-tension', reason: '平面の線や点だけで、見え方が切り替わる条件を探す' }
     ],
     studies: [
@@ -140,7 +143,7 @@ export const directions = [
     ],
     related: [
       { id: 'temporal-echoes', reason: '街の窓や水面に別の時刻を重ね、過ぎた時間を見せる' },
-      { id: 'atmospheric-light', reason: '街灯の下を通る雪や、窓を伝う雨粒に焦点を移す' }
+      { id: 'uneasy-stillness', reason: '街の灯りを減らし、静けさに不安が混じる境目を探す' }
     ],
     studies: [
       { n: 541, note: '車の光跡を短くして、行きと帰りの流れがどこですれ違うかを追う。' },
@@ -165,7 +168,7 @@ export const directions = [
     ],
     related: [
       { id: 'impossible-space', reason: '平面で起きた錯覚を、階段や部屋の奥行きに広げる' },
-      { id: 'mechanical-poetry', reason: '車輪の錯覚から、実際に回転と停止を繰り返す仕組みへ' }
+      { id: 'apparent-motion', reason: '静止した形の位置や明暗を変え、動きが生まれる瞬間を見る' }
     ],
     studies: [
       { n: 539, note: '細い縞を一本ずつ追った後に画面全体を見る。太い帯の移動が浮かび上がる。' },
@@ -302,3 +305,10 @@ export const directions = [
     ]
   }
 ];
+
+const originalCategories=['空間','時間','秩序','知覚','空間','光','知覚','物質','物質','秩序','光','時間'];
+const directionWorks={...referencesA,...referencesB,...referencesC};
+export const directions=[
+  ...firstDirections.map((d,i)=>({...d,category:originalCategories[i]})),
+  ...collectionA,...collectionB,...collectionC
+].map(d=>({...d,reference:directionWorks[d.id]}));

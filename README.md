@@ -1,12 +1,13 @@
 # Form Atlas
 
-[トップページ](https://yamaguchiyoshito.github.io/form-atlas/) · [表現から探す](https://yamaguchiyoshito.github.io/form-atlas/#directions) · [見比べる](https://yamaguchiyoshito.github.io/form-atlas/#comparisons) · [技法を探す](https://yamaguchiyoshito.github.io/form-atlas/#browse) · [保存した設定](https://yamaguchiyoshito.github.io/form-atlas/#saved)
+[トップページ](https://yamaguchiyoshito.github.io/form-atlas/) · [見た目から探す](https://yamaguchiyoshito.github.io/form-atlas/#gallery) · [表現から探す](https://yamaguchiyoshito.github.io/form-atlas/#directions) · [見比べる](https://yamaguchiyoshito.github.io/form-atlas/#comparisons) · [技法を探す](https://yamaguchiyoshito.github.io/form-atlas/#browse) · [保存した設定](https://yamaguchiyoshito.github.io/form-atlas/#saved)
 
 トップでは作品の問いを読み、そのまま調整を試せます。左右の矢印で作品を切り替えます。スマホは上部の「探す」から各一覧に移れます。従来の技法番号（例 `#study-601`）と最新グループ（`#lab`）も直接開けます。
 
 ## 表現を選んで試す
 
-- **表現から探す**　トップには4方向、Art Direction 一覧には12方向を掲載しています。各方向の6作例を3つの方法に分け、観察点と関連する方向を添えました。編集画面では「見せ方の内訳」で様式・原理・構図を読めます。
+- **見た目から探す**　全1,776技法を実際に描画したギャラリーです。配色・密度・動き・質感・構図で絞り込み、重なる円から形・動き・原理・印象・1要素の違い・対照の6通りでたどれます。[長時間露光の彫刻と1要素だけ違う例](https://yamaguchiyoshito.github.io/form-atlas/#gallery?from=505&by=single) では、5分類のうち4つが一致する作品を表示します。個々の制作パラメータの一致は保証しません。
+- **表現から探す**　トップに4方向、Art Direction 一覧に8分野×6方向の計48方向を掲載しています。作家名や作品名で検索でき、各方向の参考作品から所蔵館や作家などの出典を開けます。各方向の6作例を3つの方法に分け、観察点と関連する方向を添えました。編集画面では「見せ方の内訳」で様式・原理・構図を読めます。
 - **見比べる**　[灯台と遠近感](https://yamaguchiyoshito.github.io/form-atlas/#compare-port)、[筆跡と時間](https://yamaguchiyoshito.github.io/form-atlas/#compare-trace?value=36&trace=stop&study=119)、[履歴と流れ](https://yamaguchiyoshito.github.io/form-atlas/#compare-flow) で条件を揃えて比較します。スマホは同じ位置での切り替えと縦一覧を選べます。比較リンクには操作値・選択中の作例・表示方法が入ります。
 - **技法を探す**　技法名・番号・グループ・原理・意図のほか、「途中で停止」のように比較で使う操作名でも検索できます。[時間の痕跡](https://yamaguchiyoshito.github.io/form-atlas/#browse?q=時間の痕跡) なら1方向・1比較・関連技法6件が見つかります。検索語と絞り込みはURLに、表示件数や元の位置はそのタブの履歴に保ちます。
 - **保存した設定**　「設定を残す」からこのブラウザに保存した案を再開できます。名前・コレクション・コメントを付けて、保存した案の中だけを検索できます。2案を選ぶと図と設定の違いを確認できます。
@@ -19,7 +20,11 @@
 
 `src/home.js` で画面遷移とトップの作品を管理し、`src/directions.js` に方向・作例番号・方法・関連する方向、`src/observations.js` に様式・原理・構図、`src/comparisons.js` に比較条件を定義しています。検索は `src/browse.js`、編集メニューは `src/studio-ui.js`、保存画面は `src/saved.js`、設定URLの符号化と検査は `src/recipes.js` が担当します。技法の公開番号は1始まりです。
 
-`npm test` と `npm run build` でデータと単一HTMLの生成を確認します。Python の Playwright と Chromium があれば、ビルド後に `python3 tests/home.py`、`python3 tests/discovery.py`、`python3 tests/comparisons.py`、`python3 tests/saved.py` で画面遷移・比較・保存を検証できます。各スクリプトの第1引数にローカルサーバーのURLを指定すると、モジュール版で同じ操作を試せます。
+`npm test` と `npm run build` でデータと単一HTMLの生成を確認します。Python の Playwright と Chromium があれば、ビルド後に `python3 tests/home.py`、`python3 tests/gallery.py`、`python3 tests/discovery.py`、`python3 tests/comparisons.py`、`python3 tests/saved.py` で画面遷移・比較・保存を検証できます。各スクリプトの第1引数にローカルサーバーのURLを指定すると、モジュール版で同じ操作を試せます。
+
+追加した36方向と全48方向の出典は `src/curation-a.js`、`src/curation-b.js`、`src/curation-c.js` に記録しています。各作例の解説は Form Atlas が参考作品から読み取った表現上の解釈です。
+
+`src/traits.js` は、見本から計測した特徴と技法の説明から推定した属性を組み合わせ、形・構図・色・光・動き・質感・原理・操作の8項目を編集画面に渡します。技法の追加や初期設定の変更時は `npm run build` → `python3 tools/measure-gallery.py` → `npm test` → `npm run build` の順で更新します。計測は Chromium でローカルの見本だけを描画し、サムネイルの特徴量を公開番号順に `src/measurements.js` に保存します。範囲を指定する例は `python3 tools/measure-gallery.py 109 120 /tmp/trace.json` です。
 
 ## 収録技法
 

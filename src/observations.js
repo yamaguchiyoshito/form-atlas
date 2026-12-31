@@ -1,3 +1,4 @@
+import { directions } from './directions.js?v=vg1';
 // Editorial readings keyed by public study number, independent of generator settings.
 export const studyNotes = {
   // Silent Depth
@@ -96,3 +97,9 @@ export const studyNotes = {
   850: {style:'オルゴールの内部図',principle:'突起が歯に触れる時刻を発光で示す',composition:'円筒の突起と櫛の歯を上下に対応させる'},
   1758: {style:'振り子の環状配置',principle:'隣同士の位相が近いほど結合を強める',composition:'円周上の振り子の列に拍子がそろう区間をつくる'}
 };
+
+for(const d of directions){
+  for(const {n,style,principle,composition} of d.studies){
+    if(style)studyNotes[n]={style,principle,composition};
+  }
+}
