@@ -1,4 +1,5 @@
-import { galleryFrame } from './preview.js';
+import { toneProfile } from './tone-profiles.js';
+import { galleryFrame } from './preview.js?v=tone1';
 
 // Match human-facing language as well as numbers. Keep evidence for the match
 // so a study reached through a direction is not presented as an exact title hit.
@@ -106,7 +107,23 @@ export function setupBrowse(api){
   control.append(label,value,slider);
   preview.append(canvas,failure,caption,explanation,control);
   const edit=button(preview,'この技法を試す　→',()=>go(editorLink(),edit));edit.id='indexEdit';
-  let selected=null,active=null,pending=0,anim=0,advance=null,playing=false;
+  const tools=el('div','ix-tone-tools'),lookPicker=el('select');
+  lookPicker.id='indexLook';lookPicker.setAttribute('aria-label','図版の配色');
+  const lookKeys=['light','dark','accent'],lookLabels=['明るい地','暗い地','差し色'];
+  preview.append(tools);tools.append(edit,lookPicker);
+  let selected=null,active=null,pending=0,anim=0,advance=null,playing=false,look=-1,frame=0;
+  const toneFor=i=>look<0?null:{...toneProfile(i+1).looks[look],look};
+  function rowLink(i){
+    const tone=toneFor(i);
+    if(!tone)return '#study-'+(i+1);
+    const {v,color,seed}=defaults(i);
+    return studyLink({n:i+1,values:v,color,seed,tone});
+  }
+  lookPicker.onchange=()=>{
+    look=Number(lookPicker.value);
+    for(const b of rows.querySelectorAll('button[data-i]'))b.nextElementSibling.href=b===active?editorLink():rowLink(+b.dataset.i);
+    draw();changed();
+  };
   function recipe(){
     const st=defaults(selected);
     st.v[0]=slider.valueAsNumber;
@@ -114,8 +131,8 @@ export function setupBrowse(api){
   }
   function editorLink(){
     const {v,color,seed}=recipe();
-    return v[0]===data[selected][5][1]?'#study-'+(selected+1):
-      studyLink({n:selected+1,values:v,color,seed});
+    return v[0]===data[selected][5][1]&&look<0&&!frame?'#study-'+(selected+1):
+      studyLink({n:selected+1,values:v,color,seed,tone:toneFor(selected),frame});
   }
   function pause(){
     cancelAnimationFrame(anim);playing=false;
@@ -128,14 +145,14 @@ export function setupBrowse(api){
     pause();advance=null;play.hidden=canvas.hidden=control.hidden=true;failure.hidden=false;
   }
   play.onclick=()=>{
-    if(playing){pause();return}
+    if(playing){pause();active.nextElementSibling.href=editorLink();return}
     if(!advance)return;
     playing=true;play.textContent='Ⅱ　停止';play.setAttribute('aria-pressed','true');
     let last=0;
     function tick(t){
       if(!playing)return;
       if(t-last>=40){
-        try{advance()}catch{unavailable();return}
+        try{advance();if(plugins.has(selected)&&frame<1000000)frame++}catch{unavailable();return}
         last=t;
       }
       anim=requestAnimationFrame(tick);
@@ -148,20 +165,24 @@ export function setupBrowse(api){
     value.textContent=slider.value;
     slider.style.setProperty('--ix-position',100*(slider.valueAsNumber-slider.min)/(slider.max-slider.min)+'%');
     pending=requestAnimationFrame(()=>{
-      try{advance=galleryFrame({create,defaults:recipe,plugins},selected,canvas)}
+      try{advance=galleryFrame({create,defaults:recipe,plugins},selected,canvas,frame,toneFor(selected))}
       catch{unavailable()}
     });
   }
   slider.oninput=()=>{active.nextElementSibling.href=editorLink();draw()};
   slider.onchange=()=>changed();
-  function select(b,restoreValue){
+  function select(b,restoreValue,restoreFrame=0){
     const i=+b.dataset.i,row=data[i];
     hide();
     if(active){
       active.setAttribute('aria-pressed','false');
-      active.nextElementSibling.href='#study-'+(selected+1);
+      active.nextElementSibling.href=rowLink(selected);
       active.tabIndex=active.nextElementSibling.tabIndex=-1;
     }
+    frame=restoreFrame;
+    const profile=toneProfile(i+1);
+    lookPicker.replaceChildren(new Option('初期配色','-1'),...profile.looks.map(({name},n)=>new Option(lookLabels[n]+' ・ '+name,String(n))));
+    lookPicker.value=String(look);
     active=b;selected=i;b.setAttribute('aria-pressed','true');
     b.tabIndex=b.nextElementSibling.tabIndex=0;
     title.replaceChildren(el('span','ix-number','図版 '+number(i)),row[1]);
@@ -199,9 +220,9 @@ export function setupBrowse(api){
       b.dataset.i=i;b.setAttribute('aria-controls',preview.id);b.setAttribute('aria-pressed','false');
       b.append(el('span','ix-number',number(i)),name,el('span','ix-surface',visuals[i].label('surface')));
       b.onclick=()=>{if(active!==b){select(b);changed()}};
-      const a=makeLink('#study-'+(i+1),'↗','studyCard');
+      const a=makeLink(rowLink(i),'↗','studyCard');
       a.setAttribute('aria-label',data[i][1]+'を編集する');a.title='編集画面で開く';
-      a.onclick=e=>{if(!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&active!==b)select(b)};
+      a.onclick=e=>{if(!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&active!==b)select(b);if(active===b)a.href=editorLink()};
       a.tabIndex=b.tabIndex=-1;
       b.setAttribute('aria-keyshortcuts','ArrowUp ArrowDown Home End');
       row.append(b,a);batch.append(row);
@@ -240,7 +261,7 @@ export function setupBrowse(api){
     append(Math.max(24,state?.shown||0));
     if(results.length){
       const button=Number.isInteger(state?.selected)&&rows.querySelector('[data-i="'+state.selected+'"]');
-      select(button||rows.querySelector('button'),button?state.value:undefined);
+      select(button||rows.querySelector('button'),button?state.value:undefined,button?state.frame:0);
       rows.scrollTop=state?.offset||0;
     }
   }
@@ -249,6 +270,7 @@ export function setupBrowse(api){
     if(query.value)params.set('q',query.value);
     if(group.value)params.set('group',group.value);
     if(!query.value&&!group.value&&mode!=='picks')params.set('view',mode);
+    if(look>=0)params.set('look',lookKeys[look]);
     remember('#browse'+(params.size?'?'+params:''));
   }
   function update(){mode='all';filter();changed()}
@@ -270,12 +292,13 @@ export function setupBrowse(api){
     hide,
     show(params,state){
       hints.open=false;
+      look=lookKeys.indexOf(params.get('look'));
       query.value=(params.get('q')||'').slice(0,100);
       group.value=params.get('group')||'';
       mode=query.value||group.value?'all':['new','all'].includes(params.get('view'))?params.get('view'):'picks';
       filter(state);
     },
-    state:()=>({shown,selected,value:slider.valueAsNumber,offset:rows.scrollTop}),
+    state:()=>({shown,selected,frame,value:slider.valueAsNumber,offset:rows.scrollTop}),
     label(){
       if(query.value){
         const label=results.length?results.length+'件':'検索結果';

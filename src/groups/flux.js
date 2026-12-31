@@ -21,12 +21,12 @@ export const study_flux={
   draw:scene=>fluxFrame(id,scene)
  }))
 };
-function fluxFrame(id,{ctx:g,frame,seed,values:[n,speed,light],palette:C,d3}){
+function fluxFrame(id,{ctx:g,frame,seed,values:[n,speed,light],art:R,palette:C,d3}){
  const {PI,sin,cos,sqrt,abs,min,max,floor,exp}=Math,T=2*PI,L=light/100;
  let z=seed;
  const rnd=()=> (z=Math.imul(z,1664525)+1013904223>>>0)/4294967296;
  const t=frame*speed/4000+rnd()*T,frac=x=>x-floor(x),clip=x=>min(1,max(0,x));
- const bg='#050a17',ramp=d3.interpolateRgbBasis([bg,...C]);
+ const bg=R?R.bg:'#050a17',ramp=d3.interpolateRgbBasis([bg,...C]);
  const hues=Array.from({length:121},(_,i)=>ramp(i/120)),ink=u=>hues[Math.round(120*clip(u))];
  function stroke(c,w,a){g.strokeStyle=c;g.lineWidth=w;g.globalAlpha=clip(a*L);g.stroke()}
  function line(x,y,X,Y,c,w=1,a=1){g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);stroke(c,w,a)}
@@ -48,13 +48,13 @@ function fluxFrame(id,{ctx:g,frame,seed,values:[n,speed,light],palette:C,d3}){
  case 0:
  case 1:{
   const a=.62*sin(t*.87),x=151*cos(a),y=151*sin(a),cx=id?154*sin(t):0;
-  const poles=[[cx-x,-y,1],[cx+x,y,-1]];
+  const poles=[[cx-x,-y,1],[cx+x,y,-1]], iron=R?d3.interpolateRgb(C[0],C[1]):null;
   if(!id){
    for(let j=0;j<n;j++){
     const X=900*rnd()-450,Y=540*rnd()-270,[dx,dy]=direction(X,Y,poles),r=3+6*rnd();
-    line(X-r*dx,Y-r*dy,X+r*dx,Y+r*dy,ink(.29+.68*rnd()),1.6,.95);
+    line(X-r*dx,Y-r*dy,X+r*dx,Y+r*dy,R?iron(rnd()):ink(.29+.68*rnd()),1.6,R ? .12+.88*R.t:.95);
    }
-   line(-x,-y,x,y,bg,44);line(-x,-y,0,0,C[1],32);line(0,0,x,y,C[2],32);
+   line(-x,-y,x,y,bg,44);line(-x,-y,0,0,R?C[2]:C[1],32);line(0,0,x,y,R?C[3]:C[2],32);
   }else{
    const step=864/n;
    for(let j=0;j<n;j++)for(let k=-floor(245/step);k<=floor(245/step);k++){

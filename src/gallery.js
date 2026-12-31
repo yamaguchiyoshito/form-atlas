@@ -1,9 +1,9 @@
 import { galleryData } from './measurements.js';
-import { galleryFrame } from './preview.js';
+import { galleryFrame } from './preview.js?v=tone1';
 import { galleryFacets, galleryAxes, createVisualIndex, findVisualMatches } from './traits.js';
 
 export function setupGallery(api){
-  const {$,node,makeLink,remember,directions,backLink}=api;
+  const {$,node,makeLink,remember,directions,backLink,lookRecipe,lookKeys,lookLabels}=api;
   const root=$('atlasGallery'),grid=$('visualGrid'),base=$('visualBase'),axes=$('visualAxes');
   const opts=$('visualFilters'),more=$('visualMore'),reset=$('visualClear'),full=$('visualFull');
   const index=createVisualIndex({...api,measurements:galleryData});
@@ -14,7 +14,7 @@ export function setupGallery(api){
   const axesList=Object.keys(galleryAxes);
   const number=x=>String(x).padStart(3,'0');
   const header=$('visualHeader');
-  let anchor,axis,filters,direction,columns,seed,open=false,items=[],shown=0,observer,drawId=0;
+  let anchor,axis,filters,direction,look=-1,columns,seed,open=false,items=[],shown=0,observer,drawId=0;
   let manual=false,playing=null,anim=0,pending=0;
   // Keep a bounded cache of stills. Empty offscreen canvases have a CSS aspect
   // ratio but no backing store. Only the active preview owns a running scene.
@@ -31,12 +31,12 @@ export function setupGallery(api){
     const i=+tile.dataset.visual;
     const c=tile.querySelector('canvas');
     sizeCanvas(c);
-    const key=i+'/'+c.width;
+    const key=i+'/'+c.width+'/'+(tile.studyTone?.look??-1);
     let frame=cache.get(key);
     if(frame)cache.delete(key);
     else{
       frame=document.createElement('canvas');frame.width=c.width;frame.height=c.height;
-      try{galleryFrame(api,i,frame)}catch{
+      try{galleryFrame(api,i,frame,0,tile.studyTone)}catch{
         tile.classList.add('vg-error');return;
       }
       pixels+=frame.width*frame.height;
@@ -82,7 +82,7 @@ export function setupGallery(api){
       const i=+tile.dataset.visual;
       sizeCanvas(canvas);
       let advance;
-      try{advance=galleryFrame(api,i,canvas)}catch{return}
+      try{advance=galleryFrame(api,i,canvas,0,tile.studyTone)}catch{return}
       playing=tile;manual=explicit;
       tile.classList.add('vg-running','vg-ready');
       tile.querySelector('.vg-play')?.setAttribute('aria-pressed','true');
@@ -123,7 +123,9 @@ export function setupGallery(api){
   function tileFor(item,reason,isBase=false){
     const el=node('div',undefined,'vg-tile'),n=item.n;
     el.dataset.visual=item.i;
-    const edit=makeLink('#study-'+n,undefined,'vg-edit');
+    const {href,tone}=lookRecipe(n,look);
+    el.studyTone=tone;
+    const edit=makeLink(href,undefined,'vg-edit');
     edit.setAttribute('aria-label',number(n)+' '+item.title+'を調整する'+(reason?'、'+reason:''));
     edit.dataset.restoreKey='gallery-'+n;
     const c=node('canvas');c.width=c.height=0;c.setAttribute('aria-hidden','true');
@@ -230,6 +232,18 @@ export function setupGallery(api){
       update();
     };
   }
+  // Color facets describe the original previews. When a direction is shown
+  // with a chosen look, let the reader switch looks in place of this filter.
+  const theme=node('select');
+  theme.id='visualLook';theme.setAttribute('aria-label','作例の配色');
+  theme.add(new Option('初期配色',''));
+  lookLabels.forEach((text,i)=>theme.add(new Option(text,lookKeys[i])));
+  const colorFilter=controls.get('color');
+  theme.classList.add('chosen');
+  theme.onchange=()=>{
+    look=lookKeys.indexOf(theme.value);update();
+    if(look<0)colorFilter.focus({preventScroll:true});
+  };
   function append(to=shown+36){
     const end=Math.min(items.length,to);
     const nodes=document.createDocumentFragment();
@@ -252,6 +266,7 @@ export function setupGallery(api){
     const p=new URLSearchParams();
     if(anchor){p.set('from',anchor.n);p.set('by',axis)}
     if(direction)p.set('direction',direction.id);
+    if(direction&&look>=0)p.set('look',lookKeys[look]);
     for(const [k,v] of Object.entries(filters))p.set(k,v);
     if(seed)p.set('mix',seed);
     if(columns)p.set('cols',columns);
@@ -260,6 +275,11 @@ export function setupGallery(api){
   function persist(){remember(encode())}
   function display(limit=36){
     stop();
+    if(!direction)look=-1;
+    if(look>=0)delete filters.color;
+    theme.value=lookKeys[look]||'';
+    if(look<0)theme.replaceWith(colorFilter);
+    else colorFilter.replaceWith(theme);
     for(const [k,select] of controls){
       select.value=String(filters[k]||'');
       select.classList.toggle('chosen',!!filters[k]);
@@ -313,6 +333,7 @@ export function setupGallery(api){
     axis=axesList.includes(params.get('by'))?params.get('by'):'form';
     anchor=index[Number(params.get('from'))-1];
     direction=anchor?null:directions.find(d=>d.id===params.get('direction'));
+    look=direction?lookKeys.indexOf(params.get('look')):-1;
     $('visualAnchor').hidden=!anchor;header.hidden=!!anchor;
     const back=$('visualBack');
     delete back.dataset.atlasBack;back.href='#gallery';back.textContent='← ギャラリーへ';

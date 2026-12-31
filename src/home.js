@@ -1,23 +1,31 @@
-import { setupPlates } from './plates.js';
-import { galleryFrame } from './preview.js';
-import { setupGallery } from './gallery.js?v=paper1';
+import { setupPlates } from './plates.js?v=tone1';
+import { galleryFrame } from './preview.js?v=tone1';
+import { setupGallery } from './gallery.js?v=tone1';
 import { setupDirectionBrowser } from './direction-browser.js?v=paper1';
 import { studyNotes } from './observations.js?v=vg1';
 import { directions } from './directions.js?v=vg1';
 import { setupComparisons } from './comparisons.js?v=paper1';
-import { studyLink, parseStudyLink } from './recipes.js';
+import { studyLink, parseStudyLink } from './recipes.js?v=tone1';
+import { toneProfile, directionLook, directionText } from './tone-profiles.js';
 import { paletteNames } from './palettes.js';
-import { setupSaved } from './saved.js?v=paper1';
-import { setupBrowse } from './browse.js?v=paper1';
-import { setupStudioUI } from './studio-ui.js?v=paper1';
+import { setupSaved } from './saved.js?v=tone1';
+import { setupBrowse } from './browse.js?v=tone1';
+import { setupStudioUI } from './studio-ui.js?v=tone1';
 
 // All views share the same public, one-based study numbers.
-export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pauseCut,paletteCount,renderRecipe,applyRecipe,captureRecipe}){
+export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pauseCut,paletteCount,renderRecipe,applyRecipe,captureRecipe,colorApi}){
   const home=()=>!$('atlasHome').hidden;
   const groups=new Map([...$('group').options].map(o=>[+o.value,o.textContent.split('　').slice(1).join('　')]));
   const related=data.map(()=>[]);
   for(const d of directions)for(const {n,note} of d.studies)related[n-1].push({d,note});
   const directionLink=d=>'#direction-'+d.id;
+  const lookKeys=['light','dark','accent'],lookLabels=['明るい地','暗い地','差し色'];
+  function lookRecipe(n,look){
+    if(look<0)return {href:'#study-'+n,tone:null};
+    const {v:values,color,seed}=defaults(n-1);
+    const tone={...toneProfile(n).looks[look],look};
+    return {href:studyLink({n,values,color,seed,tone}),tone};
+  }
   const link=i=>'#study-'+(i+1);
   const readRecipe=hash=>parseStudyLink(hash,data,paletteCount);
   function node(tag,text,cls){
@@ -62,7 +70,7 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
         renderRecipe(off,card.recipe);
         g.drawImage(off,0,0,c.width,c.height);
       }else if(related[i].length){
-        galleryFrame({create,defaults,plugins},i,c);
+        galleryFrame({create,defaults,plugins},i,c,0,card.studyTone);
       }else if(plugins.has(i)){
         g.setTransform(c.width/900,0,0,c.height/540,0,0);
         create(i,defaults(i),g,false,plugins.get(i)?.webgl ? .36 : undefined);
@@ -123,7 +131,7 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
   }
   for(const n of [834,757,457,1753])$('pickGrid').append(makeStudy(n-1));
   const directionBrowser=setupDirectionBrowser({$,directions,node,makeLink,remember});
-  function showDirection(d,state){
+  function showDirection(d,state,params){
     const detail=$('directionDetail'),groupsRoot=$('directionGroups'),next=$('directionNext');
     const back=makeLink('#directions','← 方向一覧');
     if(['browse','directions','landing','gallery'].includes(origin?.page))backLink(back);
@@ -131,7 +139,53 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
     title.append(node('h1',d.title),node('p',d.review,'directionReview'));
     const no=String(directions.indexOf(d)+1).padStart(2,'0');
     detail.replaceChildren(back,node('span',d.category+'　/　'+no+'　'+d.name,'directionNo'),title,node('p',d.intent,'directionIntent'));
-    plates.showDirection(d,detail,state);
+    let look=lookKeys.indexOf(params.get('look'));
+    const cover=d.studies[0].n,rec=directionLook(d.id,cover);
+    const plate=plates.showDirection(d,detail,state,lookRecipe(cover,look).tone);
+    const tones=node('div'),options=node('div',undefined,'directionLooks');
+    tones.id='directionTones';
+    options.setAttribute('role','group');options.setAttribute('aria-label','6作例の配色');
+    const titleLine=node('div',undefined,'directionToneTitle');
+    const status=node('span');
+    status.setAttribute('role','status');
+    titleLine.append(node('span','6作例の配色'),status);
+    const tip=node('p','おすすめの見方　'+directionText(d.id));
+    tones.append(titleLine,options,tip);plate.caption.append(tones);
+    const variants=[];
+    function applyLook(){
+      const {tone}=lookRecipe(cover,look);
+      detail.querySelector('.dir-gallery').href='#gallery?direction='+d.id+(look<0?'':'&look='+lookKeys[look]);
+      status.textContent=tone?tone.name:'図版ごとの初期配色';
+      if(tone){
+        const colors=node('span',undefined,'directionToneSwatch');
+        colors.setAttribute('aria-hidden','true');
+        for(const color of tone.colors){
+          const block=node('i');block.style.backgroundColor=color;colors.append(block);
+        }
+        status.append(colors);
+      }
+      for(const button of options.children)button.setAttribute('aria-pressed',String(Number(button.value)===look));
+      for(const [n,a] of variants){
+        const recipe=lookRecipe(n,look);
+        a.studyTone=recipe.tone;
+        a.href=recipe.href;
+        observer.observe(a);
+      }
+    }
+    for(const [i,label] of ['初期配色',...lookLabels].entries()){
+      const value=i-1,button=node('button',label);
+      button.type='button';button.value=String(value);
+      if(value===rec){
+        button.append(node('small','おすすめ'));button.dataset.recommended='true';
+      }
+      button.onclick=()=>{
+        if(look===value)return;
+        look=value;
+        plate.setTone(lookRecipe(cover,look).tone);applyLook();
+        remember(directionLink(d)+(look<0?'':'?look='+lookKeys[look]));
+      };
+      options.append(button);
+    }
     directionBrowser.reference(d);
     clearCards(groupsRoot);
     for(const [idx,part] of d.sections.entries()){
@@ -145,10 +199,12 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
       for(const n of part.numbers){
         const card=makeStudy(n-1,d.studies.find(s=>s.n===n).note);
         card.dataset.restoreKey='method-'+n;
+        variants.push([n,card]);
         cards.append(card);
       }
       area.append(head,cards);groupsRoot.append(area);
     }
+    applyLook();
     next.replaceChildren(node('h2','別の表現へ'));
     for(const {id,reason} of d.related){
       const dest=directions.find(item=>item.id===id),a=makeLink(directionLink(dest));
@@ -158,9 +214,9 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
   }
 
   const saved=setupSaved({root:$('atlasSaved'),data,groupOf,groups,related,studyNotes,readRecipe,studyLink,preview,paletteNames,renderRecipe,clearCards});
-  const gallery=setupGallery({$,data,groups,groupOf,plugins,create,defaults,related,studyNotes,directions,node,makeLink,remember,backLink});
+  const gallery=setupGallery({$,data,groups,groupOf,plugins,create,defaults,related,studyNotes,directions,node,makeLink,remember,backLink,lookRecipe,lookKeys,lookLabels});
   const browse=setupBrowse({$,data,groups,groupOf,plugins,create,defaults,visuals:gallery.index,studyLink,go,related,directions,studyNotes,cases,makeStudy,clearCards,makeLink,featured,remember});
-  const studio=setupStudioUI({$,visuals:gallery.index,related,studyNotes,data,cases,makeLink,saved,captureRecipe,studyLink,readRecipe});
+  const studio=setupStudioUI({$,defaults,renderRecipe,visuals:gallery.index,related,studyNotes,data,cases,makeLink,saved,captureRecipe,studyLink,readRecipe,colorApi});
   const toggle=$('navToggle'),nav=$('exploreNav');
   function menu(open){
     toggle.setAttribute('aria-expanded',String(open));nav.classList.toggle('opened',open);
@@ -263,7 +319,7 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
     }else if(c){
       comparison.show(c.key);
       if(origin&&['browse','direction','comparisons','landing'].includes(origin.page))backLink($('atlasCompare').querySelector('.cp-back'));
-    }else if(d)showDirection(d,state?.view);
+    }else if(d)showDirection(d,state?.view,new URLSearchParams(params));
     else if(current==='gallery')gallery.show(new URLSearchParams(params),state?.view,origin);
     else if(current==='browse')browse.show(new URLSearchParams(params),state?.view);
     else if(current==='saved')saved.show(state?.view);
@@ -271,7 +327,7 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
     schedule();restorePosition(state);
   }
   window.addEventListener('hashchange',route);
-  return {route,draw:plates.draw,selected(i){
+  return {route,draw:plates.draw,refreshColor:()=>studio.refreshColor(),selected(i){
     if($('atlasStudio').hidden)return;
     if(!routing&&location.hash.split('?')[0]!==link(i))history.replaceState({origin},'',link(i));
     studio.selected(i,origin);

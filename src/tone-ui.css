@@ -1,0 +1,117 @@
+/* The reference plates remain still. Only the selected study is interactive. */
+#atlasStudio #tonePanel{border-top:1px solid var(--line);color:var(--ink);font:14px/1.7 var(--sans)}
+#tonePanel .tone-heading,#toneTransfer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#tonePanel .tone-heading{padding:14px 0 11px}
+#tonePanel h3{font:500 19px/1.55 var(--serif);letter-spacing:.04em}
+#atlasStudio #toneReset{color:var(--soft);font-size:13px}
+#toneLooks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1vw,16px)}
+#atlasStudio #toneLooks button{min-width:0;text-align:left;align-self:start;padding:2px 0 0;font:13px/1.6 var(--sans);white-space:normal;overflow-wrap:anywhere}
+#toneLooks canvas{display:block;width:100%;aspect-ratio:5/3;height:auto;margin-bottom:9px;background:var(--wash)}
+#toneLooks button[aria-pressed=true] canvas{outline:1px solid var(--ink);outline-offset:3px}
+#toneLooks button[aria-pressed=true] span,#tonePresets [aria-pressed=true]{color:var(--accent);font-weight:500;text-decoration:underline;text-underline-offset:5px}
+#atlasStudio #tonePanel p,#toneList{font-size:13px;color:var(--soft);line-height:1.8;margin:10px 0}
+#atlasStudio #tonePanel #toneHint{font-size:12px;margin:9px 0 0}
+#atlasStudio #tonePanel details{margin:0;border:0}
+#atlasStudio #tonePanel details>summary{min-height:48px;padding:10px 0;font:14px/1.6 var(--sans)}
+#atlasStudio #tonePanel details>summary:after{margin-left:0}
+#atlasStudio #tonePanel #toneAdjust{margin:12px 0 2px;border-top:1px solid var(--line)}
+#toneCount{font:12px/1.6 var(--mono);color:var(--soft);margin-left:auto}
+#tonePanel .tone-swatch{display:inline-flex;align-items:stretch;width:80px;height:16px;outline:1px solid #0001;flex-shrink:0}
+#toneCurrent{margin-left:auto}
+#tonePanel .tone-swatch span{flex:1}
+#toneWells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding-top:5px;align-items:start}
+#toneWells label{display:grid;gap:6px;cursor:pointer;font:12px/1.5 var(--sans);min-width:0;overflow-wrap:anywhere}
+#toneWells input{display:block;width:100%;height:36px;padding:0;margin:0;border:0;border-radius:0;cursor:pointer;background:none}
+#toneWells input::-webkit-color-swatch-wrapper{padding:0}
+#toneWells input::-webkit-color-swatch{border:1px solid #15171614;border-radius:0}
+#toneWells input::-moz-color-swatch{border:1px solid #15171614;border-radius:0}
+#toneRanges{display:grid;gap:6px;padding-top:3px}
+#toneRanges label{display:grid;grid-template-columns:1fr auto;align-items:center}
+#toneRanges output{font:14px/1.6 var(--mono);color:var(--ink)}
+#toneRanges input{grid-column:1/-1;width:100%;height:30px;margin:0;appearance:none;cursor:ew-resize;touch-action:pan-y;background:linear-gradient(to right,var(--ink) var(--fill),var(--rule) var(--fill)) center/100% 1px no-repeat}
+#toneRanges input::-webkit-slider-thumb{appearance:none;border-radius:50%;width:13px;height:13px;background:var(--ink);box-shadow:0 0 0 3px var(--paper)}
+#toneRanges input::-moz-range-thumb{border:0;border-radius:50%;width:13px;height:13px;background:var(--ink);box-shadow:0 0 0 3px var(--paper)}
+#tonePresets{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 9px;margin-bottom:7px}
+#atlasStudio #tonePresets button{font-size:13px}
+#toneTransfer{gap:2px 6px;padding:4px 0 9px}
+#toneTransfer label{display:flex;align-items:center;cursor:pointer;min-height:36px;color:var(--soft);font-size:13px}
+#atlasStudio #toneLockMode{min-height:35px;font-size:13px}
+#atlasStudio #tonePanel #toneLibrary{border-top:1px solid var(--line)}
+#toneSaveForm{display:flex;gap:8px;align-items:stretch;margin:7px 0 15px}
+#toneSaveForm input{flex:1;min-width:0;border:1px solid var(--rule);padding:8px 10px;background:transparent;border-radius:0;font:14px/1.5 var(--sans);color:var(--ink)}
+#toneSaveForm input::placeholder{color:var(--soft)}
+#atlasStudio #toneSave{color:var(--paper);background:var(--ink);font:13px/1.6 var(--sans);padding:7px 14px}
+#atlasStudio #toneSave:hover{background:var(--accent);text-decoration:none}
+#toneList{list-style:none;padding:0;max-height:min(42vh,320px);overflow:auto}
+#toneList li{display:flex;align-items:center;gap:9px;border-top:1px solid var(--line)}
+#atlasStudio #toneList button{min-height:45px;flex:none;color:var(--soft)}
+#atlasStudio #toneList .tone-use{flex:1;display:flex;align-items:center;gap:12px;min-width:0;font:14px/1.5 var(--sans);overflow-wrap:anywhere;white-space:normal;text-align:left;color:var(--ink)}
+#toneList button:focus-visible{outline-offset:-2px}
+#toneList .tone-swatch{width:65px;margin-left:2px}
+#toneStatus:empty{display:none}
+#atlasStudio #tonePanel #toneStatus{color:var(--accent)}
+#atlasStudio #paletteDisclosure>summary{gap:10px}
+#atlasStudio #paletteDisclosure[data-tone] summary:after{margin-left:auto}
+#atlasStudio #paletteDisclosure[open]>summary,#atlasStudio #tonePanel details[open]>summary{color:var(--accent)}
+/* Keep the plate in view while changing a color at the end of a long panel. */
+@media(min-width:781px) and (min-height:680px){
+ #atlasStudio main:has(#toneAdjust[open]:not([hidden]))>article:not(:has(#stage.expanded)){position:sticky;top:24px}
+}
+@media(max-width:780px){
+ #toneSaveForm input{font-size:16px}
+ #atlasStudio #toneLockMode{font-size:14px}
+ #toneWells input{height:40px}
+}
+@media(max-width:520px) and (min-height:650px){
+ #atlasStudio main:has(#toneAdjust[open]:not([hidden]))>article:not(:has(#stage.expanded)){position:sticky;top:0;z-index:3;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:-6px 0 var(--paper),6px 0 var(--paper)}
+ #tonePanel :is(button,input,summary,select){scroll-margin-top:calc(54vw + 100px)}
+}
+@media(max-width:380px),(min-width:781px) and (max-width:980px){
+ #tonePanel h3{font-size:17px}
+ #toneWells label{font-size:11px}
+ #tonePresets{display:grid;grid-template-columns:repeat(3,1fr)}
+ #atlasStudio #tonePresets button{text-align:left}
+ #atlasStudio #paletteDisclosure>summary{gap:6px}
+ #atlasStudio .activeSwatch span{width:14px}
+}
+
+
+#atlasStudio #toneCompare{font-size:14px;color:var(--accent);border-bottom:1px solid currentColor;padding:2px 0;margin-bottom:12px}
+#atlasStudio #toneCompare:hover{text-decoration:none}
+body:has(#toneComparison[open]){overflow:hidden}
+#toneComparison{width:min(94vw,calc((100dvh - 148px)*5/3),1100px);min-width:min(280px,94vw);max-width:none;max-height:98dvh;background:var(--paper);border:0;padding:0;color:var(--ink)}
+#toneComparison::backdrop{background:#151715de}
+#toneComparison form,#toneComparison .tone-caption{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px clamp(12px,2.5vw,24px)}
+#toneComparison h2{font:500 clamp(17px,2vw,23px)/1.5 var(--serif)}
+#toneComparison button{font:14px/1.6 var(--sans);white-space:nowrap;min-height:38px}
+#toneComparison .tone-caption{padding-block:15px;gap:6px;font-size:13px}
+#toneComparison .tone-caption span:nth-child(2){font-size:12px;color:var(--soft)}
+#tonePair{position:relative;overflow:hidden;isolation:isolate}
+#tonePair canvas{display:block;width:100%;height:auto}
+#toneBefore{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--divide)) 0 0)}
+#tonePair i{position:absolute;top:0;left:var(--divide);width:1px;height:100%;background:white;box-shadow:0 0 3px #0008}
+#tonePair i:after{content:'↔';position:absolute;top:50%;left:0;transform:translate(-50%,-50%);height:34px;width:34px;border-radius:50%;font:19px/34px var(--serif);color:var(--ink);background:var(--paper);box-shadow:0 1px 5px #0003;text-align:center}
+#toneSplit{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;opacity:0;touch-action:pan-y}
+#tonePair:has(input:focus-visible) i:after{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:420px){#toneComparison .tone-caption span:nth-child(2){font-size:11px}}
+@media(max-width:350px){#toneComparison .tone-caption span:nth-child(2){display:none}}
+
+
+#atlasGrid .ix-tone-tools{display:flex;gap:6px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#atlasGrid #indexLook{width:auto;max-width:100%;min-height:36px;padding:2px 3px;font:14px var(--sans);border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+@media(max-width:540px){#atlasGrid #indexLook{font-size:13px}}
+
+#toneSeries{border-top:1px solid var(--line);padding-top:24px;margin-top:42px}
+#toneSeries h2{margin:0 0 18px;font:400 20px/1.55 var(--serif,serif)}
+#toneSeries>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 1.6%}
+#toneSeries a{display:block;font-size:14px;color:inherit;line-height:1.55;overflow-wrap:anywhere;text-decoration:none}
+#toneSeries canvas{display:block;width:100%;height:auto;aspect-ratio:5/3;margin-bottom:9px;background:var(--line)}
+#toneSeries a:is(:focus-visible,:hover){color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:790px){
+ #toneSeries>div{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:12px}
+ #toneSeries a{font-size:13px}
+}
+@media(max-width:520px){
+ #toneSeries>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #toneSeries h2{font-size:17px}
+}

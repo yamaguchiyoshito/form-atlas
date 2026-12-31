@@ -38,7 +38,7 @@ export function setupPlates({$,data,groups,groupOf,related,create,defaults,study
     if(!on&&scene)updateLinks();
   }
   function updateLinks(){
-    const hash=studyLink({n:active,values:settings.v,color:settings.color,seed:settings.seed,frame});
+    const hash=studyLink({n:active,values:settings.v,color:settings.color,seed:settings.seed,frame,tone:settings.tone});
     for(const a of edit)a.setAttribute('href',hash);
   }
   function leaveRoom(){
@@ -67,9 +67,10 @@ export function setupPlates({$,data,groups,groupOf,related,create,defaults,study
     scene=create(active-1,{...settings,frame},ctx);
     updateLinks();
   }
-  function mount(n,target,actions,links,play,full,state){
+  function mount(n,target,actions,links,play,full,state,tone){
     viewport.disconnect();figure=target;visible=true;
     active=n;settings=defaults(n-1);
+    if(tone)settings.tone=tone;
     frame=Number.isInteger(state?.frame)?Math.min(1000000,Math.max(0,state.frame)):0;
     const [,,min,max]=data[n-1][5];
     if(Number.isFinite(state?.value)&&state.value>=min&&state.value<=max)settings.v[0]=state.value;
@@ -117,7 +118,7 @@ export function setupPlates({$,data,groups,groupOf,related,create,defaults,study
   $('featureNext').onclick=()=>showFront(slot+1);
   $('featurePrev').onclick=()=>showFront(slot-1);
 
-  function showDirection(d,detail,state){
+  function showDirection(d,detail,state,tone){
     const n=d.studies[0].n;
     const target=node('figure',undefined,'atlasPlate'),canvas=node('canvas');
     canvas.width=900;canvas.height=540;
@@ -127,7 +128,11 @@ export function setupPlates({$,data,groups,groupOf,related,create,defaults,study
     caption.append(label,play,full);target.append(canvas,caption);
     const action=makeLink('#study-'+n,'この技法を試す　→','plateAction');
     detail.append(target,action);
-    mount(n,target,label,[action],play,full,state);
+    mount(n,target,label,[action],play,full,state,tone);
+    return {caption,setTone(next){
+      // Keep the current pose so a change of palette can be judged in isolation.
+      toggle(false);settings.tone=next;render();
+    }};
   }
   function hide(){
     leaveRoom();viewport.disconnect();visible=false;playing=false;

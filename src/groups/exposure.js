@@ -23,9 +23,9 @@ export const study_exposure={
   }))
 };
 
-function exposureFrame(id,{ctx:g,frame,seed,values:[v,speed,n],palette:C,d3}){
+function exposureFrame(id,{ctx:g,frame,seed,values:[v,speed,n],art:R,palette:C,d3}){
   const {PI,sin,cos}=Math,T=2*PI,t=frame*speed/100+seed%211;
-  const colors=d3.interpolateRgbBasis(C),ink='#040817';
+  const colors=d3.interpolateRgbBasis(C),ink=R?R.bg:'#040817';
   // Precompute translation and tilt once per exposure.
   function pose(time){
     const a=time*.024,x=184*sin(a),y=53*cos(a*1.72);
@@ -48,15 +48,15 @@ function exposureFrame(id,{ctx:g,frame,seed,values:[v,speed,n],palette:C,d3}){
     for(const [w,a] of [[32,.09],[13,.25],[5,.72],[1.7,1]])line(p,180,c,w,a);
   }
   g.save();g.fillStyle=ink;g.fillRect(0,0,900,540);g.translate(450,270);
-  g.lineJoin='round';g.lineCap='round';g.globalCompositeOperation='lighter';
+  g.lineJoin='round';g.lineCap='round';g.globalCompositeOperation=R?(R.paper?'multiply':'screen'):'lighter';
   const now=pose(t);
   switch(id){
     case 0:
       for(let i=126;i>=0;i--){
         const p=pose(t-v*i/126),c=colors(1-i/126);
-        line(p,134,c,1,.72);
+        line(p,134,c,1,R?.density??.72);
       }
-      line(now,200,C[3],2,.9);break;
+      if(R)g.globalCompositeOperation='source-over';line(now,200,C[3],2,.9);break;
     case 1:
       for(let i=11;i>=0;i--){
         const p=pose(t-i*v);

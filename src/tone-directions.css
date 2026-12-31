@@ -1,0 +1,46 @@
+/* Keep the tone choice next to the six examples it modifies. */
+#plateRoom #directionTones {display:none}
+#directionTones {
+  flex-basis:100%;min-width:0;border-top:1px solid var(--line);padding-top:15px;
+  font:14px/1.7 var(--sans);letter-spacing:.02em
+}
+.directionToneTitle,.directionToneTitle [role=status] {
+  display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;
+}
+.directionToneTitle [role=status] {color:var(--soft);font-size:13px}
+.directionToneSwatch,.sv-swatches {
+  display:inline-grid;grid-template-columns:repeat(5,1fr);width:90px;height:14px;outline:1px solid #15171312;
+}
+.directionLooks {display:flex;align-items:center;justify-content:space-between;gap:0 15px;margin:4px 0}
+#directionTones button {
+  display:flex;align-items:center;gap:6px;min-height:40px;font-size:14px;
+  white-space:nowrap;color:var(--soft)
+}
+#directionTones button:is(:hover,[aria-pressed=true]) {
+  color:var(--accent);text-decoration:underline;text-underline-offset:6px
+}
+#directionTones button[aria-pressed=true] {font-weight:600}
+#directionTones button small {font-size:11px;color:var(--accent)}
+#directionTones p {font-size:13px;color:var(--soft);line-height:1.8}
+#directionPage:has(#directionTones) #directionGroups {margin-top:clamp(36px,4vw,64px)}
+@media(max-width:980px){
+  #directionTones button {font-size:13px}
+  .directionLooks {gap:0 8px}
+}
+@media(max-width:860px){
+  #directionTones button small {font-size:10px}
+  #directionTones button {gap:3px}
+}
+@media(max-width:490px){
+  #directionTones {padding-top:12px;margin-top:9px;font-size:13px}
+  #directionTones p,.directionToneTitle [role=status] {font-size:12px}
+  .directionToneSwatch {width:65px;height:12px}
+  #directionTones button {font-size:12px}
+}
+@media(max-width:365px){
+  #directionTones button {font-size:11px}
+  .directionLooks {gap:0 4px}
+}
+
+#atlasSaved .sv-tone {display:flex;align-items:center;gap:12px;margin:10px 0 5px;font-size:13px;color:var(--soft)}
+#atlasSaved :is(.sv-diffs,.sv-detail) {overflow-wrap:anywhere}

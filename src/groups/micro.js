@@ -21,7 +21,7 @@ export const study_micro={
   draw:scene=>microFrame(id,scene)
  }))
 };
-function microFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C}){
+function microFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],art:R,palette:C}){
  const {sin,cos,PI,sqrt,abs,pow}=Math,T=2*PI,t=frame*speed/4000+seed*.093;
  const [a,b,c,d]=C;
  function at(x,y,r,fn){g.save();g.translate(x,y);g.rotate(r);fn();g.restore()}
@@ -39,7 +39,7 @@ function microFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C}){
  }
  function line(x,y,X,Y,h=c,w=1.5,o=.8){g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);stroke(h,w,o)}
  function spokes(m,fn){for(let j=0;j<m;j++)at(0,0,j*T/m,()=>fn(j))}
- g.save();g.fillStyle='#040d18';g.fillRect(0,0,900,540);g.translate(450,270);
+ g.save();g.fillStyle=R?R.bg:'#040d18';g.fillRect(0,0,900,540);g.translate(450,270);
  g.scale(zoom/100,zoom/100);g.lineCap='round';g.lineJoin='round';
  const haze=g.createRadialGradient(0,0,0,0,0,490);haze.addColorStop(0,b);haze.addColorStop(1,'transparent');
  dot(0,0,490,haze,.19);
@@ -50,9 +50,9 @@ function microFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C}){
   spokes(n,j=>{const r=213+27*sin(t+5*j);
    path(3,u=>[[131,-7],[r,0],[131,7],[131,-7]][u*3],d,1,.9,.42);dot(r,0,2.4)
   });
-  oval(0,0,155,155,b);oval(0,0,149,149,d,.03);
+  oval(0,0,155,155,R?a:b,R ? .64*R.t:.15);oval(0,0,149,149,R?b:d,.03);
   for(let k=1;k<=8;k++)at(0,0,k*.33+.07*sin(t+k),()=>{
-   spokes(6*k,()=>oval(153*sin(.17*k),0,12*cos(.17*k)+1,11,k%2?c:d,.09))
+   spokes(6*k,()=>oval(153*sin(.17*k),0,12*cos(.17*k)+1,11,k%2?c:R?b:d,.09))
   });
   dot(0,0,13);break;
  case 1:

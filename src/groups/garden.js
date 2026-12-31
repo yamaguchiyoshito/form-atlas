@@ -21,12 +21,12 @@ export const study_garden={
   draw:scene=>gardenFrame(id,scene)
  }))
 };
-function gardenFrame(id,{ctx:g,frame,seed,values:[n,speed,light],palette:C,d3}){
+function gardenFrame(id,{ctx:g,frame,seed,values:[n,speed,light],art:R,palette:C,d3}){
  const {PI,sin,cos,sqrt,min,max,abs,pow}=Math,T=2*PI,L=light/100;
  let z=seed;
  const rnd=()=> (z=Math.imul(z,1664525)+1013904223>>>0)/4294967296;
  const t=frame*speed/4000+rnd()*T,frac=x=>x-Math.floor(x),clip=x=>max(0,min(1,x));
- const bg='#050918',ramp=d3.interpolateRgbBasis([bg,...C]);
+ const bg=R?R.bg:'#050918',ramp=d3.interpolateRgbBasis([bg,...C]);
  const hues=Array.from({length:121},(_,i)=>ramp(i/120)),ink=u=>hues[Math.round(120*clip(u))];
  function fill(c,a=1){g.globalAlpha=clip(a);g.fillStyle=c;g.fill()}
  function pen(c,w,a=1){g.globalAlpha=clip(a);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
@@ -38,14 +38,14 @@ function gardenFrame(id,{ctx:g,frame,seed,values:[n,speed,light],palette:C,d3}){
   const d=g.createRadialGradient(x,y,0,x,y,r);d.addColorStop(0,c);d.addColorStop(1,'transparent');oval(x,y,r,r,d,L*a);
  }
  function sky(h=540){
-  const d=g.createLinearGradient(0,0,0,h);d.addColorStop(0,bg);d.addColorStop(1,ink(.58*L));rect(0,0,900,h,d);
+  const d=g.createLinearGradient(0,0,0,h);d.addColorStop(0,R?C[0]:bg);d.addColorStop(1,R?C[1]:ink(.58*L));rect(0,0,900,h,d);
  }
- function moon(x,y,r){glow(x,y,r*2.2,C[2],.58);oval(x,y,r,r,C[3],L)}
+ function moon(x,y,r){glow(x,y,r*(R?1+2.7*R.t:2.2),C[2],R?R.t:.58);oval(x,y,r,r,C[3],L)}
  function hills(y){
   for(let j=0;j<3;j++){
    g.beginPath();g.moveTo(0,580);
    for(let x=0;x<=900;x+=4)g.lineTo(x,y+37*j+32*sin(x*.012+3*j)+13*cos(.031*x+seed+j)+3*sin(.099*x));
-   g.lineTo(900,580);fill(ink(.29-.11*j));
+   g.lineTo(900,580);fill(R?d3.interpolateRgb(C[0],bg)(.45+j*.2):ink(.29-.11*j));
   }
  }
  g.save();g.lineCap='round';g.lineJoin='round';rect(0,0,900,540,bg);
@@ -55,7 +55,7 @@ function gardenFrame(id,{ctx:g,frame,seed,values:[n,speed,light],palette:C,d3}){
   sky();moon(532,183,76);
   for(let j=0;j<n;j++){
    const x=frac(rnd()+t*(.018+.019*rnd()))*820+40;
-   oval(x,99+168*rnd(),50+109*rnd(),2+6*rnd(),C[1],.32);
+   oval(x,99+168*rnd(),50+109*rnd(),2+6*rnd(),C[1],R ? .6:.32);
   }
   hills(291);
   line(246,426,329,252,bg,15);line(329,252,306,185,bg,10);

@@ -1,3 +1,5 @@
+import { toneProfile } from './tone-profiles.js';
+
 // The original hash list stays readable by older builds. Private annotations never
 // travel with a recipe. Identical recipes share a single annotation and entry.
 export function setupSaved({root,data,groupOf,groups,related,studyNotes,readRecipe,studyLink,preview,paletteNames,renderRecipe,clearCards}){
@@ -7,7 +9,12 @@ export function setupSaved({root,data,groupOf,groups,related,studyNotes,readReci
   const stamp=new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const traceNames={example:'見本の軌跡',stop:'途中で停止',repeat:'同じ道を往復'};
   const code=n=>'#'+String(n).padStart(3,'0');
-  const palette=r=>paletteNames[r.color]||'配色 '+(r.color+1);
+  const modes=['明るい地','暗い地','差し色'];
+  const palette=r=>{
+    if(!r.tone)return paletteNames[r.color]||'配色 '+(r.color+1);
+    const {look,colors}=r.tone,preset=toneProfile(r.n).looks[look];
+    return colors.every((c,i)=>c===preset.colors[i])?preset.name:'独自配色';
+  };
   const kind=r=>data[r.n-1][1];
   const label=r=>kind(r)+' ｜ '+palette(r);
   const format=(title,value)=>/[%％]）?$/.test(title)
@@ -18,6 +25,18 @@ export function setupSaved({root,data,groupOf,groups,related,studyNotes,readReci
     if(cls)e.className=cls;
     if(text!==undefined)e.textContent=text;
     return e;
+  }
+  function colorCaption(holder,r){
+    if(!r.tone)return;
+    const swatches=node('span','sv-swatches'),row=node('div','sv-tone');
+    swatches.setAttribute('aria-hidden','true');
+    for(const color of r.tone.colors){
+      const chip=node('i');
+      chip.style.backgroundColor=color;swatches.append(chip);
+    }
+    const {look,focus,light,sat}=r.tone;
+    row.append(swatches,node('span','',modes[look]));
+    holder.append(row,node('div','sv-sub',toneProfile(r.n).tone+' '+focus+'%　明るさ '+light+'　彩度 '+sat+'%'));
   }
   function read(){
     const items=JSON.parse(localStorage.getItem(key)??'[]');
@@ -100,6 +119,14 @@ export function setupSaved({root,data,groupOf,groups,related,studyNotes,readReci
   const folder=v=>v.collection?'folder:'+v.collection:'none';
   function fields(r){
     const pairs=[['配色',palette(r)],...r.values.map((v,i)=>[data[r.n-1][i+5][0],String(v)])];
+    if(r.baseColor!==undefined)pairs.push(['描画元の色',paletteNames[r.baseColor]]);
+    if(r.legacyGrade&&r.color===data[r.n-1][4])pairs.push(['旧版の色補正','あり']);
+    if(r.tone){
+      const profile=toneProfile(r.n),{look,colors,focus,light,sat}=r.tone;
+      pairs.push(['配色の種類',modes[look]],['元の配色',paletteNames[r.color]]);
+      colors.forEach((value,i)=>pairs.push(['色・'+profile.roles[i],value.toUpperCase()]));
+      pairs.push(['トーン・'+profile.tone,focus+'%'],['トーン・明るさ',String(light)],['トーン・彩度',sat+'%']);
+    }
     if(r.trace)pairs.push(['筆跡',traceNames[r.trace]],['再生位置',progress(r.traceFraction)]);
     if(r.frame)pairs.push(['フレーム',String(r.frame)]);
     pairs.push(['シード',String(r.seed)]);
@@ -109,7 +136,11 @@ export function setupSaved({root,data,groupOf,groups,related,studyNotes,readReci
   // slot does not mean the same thing across different generators.
   function differences(a,b){
     const aa=fields(a),bb=fields(b);
-    if(a.n!==b.n)return [['技法',code(a.n)+' '+kind(a),code(b.n)+' '+kind(b)],['配色',palette(a),palette(b)],['原理',rule(a),rule(b)]];
+    if(a.n!==b.n){
+      const rows=[['技法',code(a.n)+' '+kind(a),code(b.n)+' '+kind(b)],['配色',palette(a),palette(b)],['原理',rule(a),rule(b)]];
+      if(a.tone||b.tone)for(const key of ['配色の種類','トーン・明るさ','トーン・彩度'])rows.push([key,aa.get(key)??'—',bb.get(key)??'—']);
+      return rows;
+    }
     if(aa.has('フレーム')||bb.has('フレーム')){
       aa.set('フレーム',String(a.frame||0));bb.set('フレーム',String(b.frame||0));
     }
@@ -157,8 +188,9 @@ export function setupSaved({root,data,groupOf,groups,related,studyNotes,readReci
   function search(v,words){
     const {r}=v,i=r.n-1;
     const text=normalize([v.name,v.comment,v.collection,dateText(v),palette(r),...data[i].slice(0,2),
+      ...(r.tone?[modes[r.tone.look],toneProfile(r.n).tone,...r.tone.colors]:[]),
       groups.get(groupOf[i]),...dirs(r),rule(r),traceNames[r.trace],...(related[i]||[]).map(({d})=>d.name)].join(' '));
-    return words.every(w=>/^#?\d+$/.test(w)?Number(w.replace('#',''))===r.n:text.includes(w));
+    return words.every(w=>/^#?\d{1,4}$/.test(w)?Number(w.replace('#',''))===r.n:text.includes(w));
   }
   function facets(list){
     const host=$('savedFacets');
@@ -207,6 +239,7 @@ export function setupSaved({root,data,groupOf,groups,related,studyNotes,readReci
       const details=node('div','sv-caption');
       a.append(art,details);
       details.append(node('strong','sv-title',label(r)));
+      colorCaption(details,r);
       const desc=descriptor(r);
       if(desc)details.append(node('div','sv-spec',desc));
       if(v.name)details.append(node('div','sv-name',v.name));
@@ -325,6 +358,7 @@ export function setupSaved({root,data,groupOf,groups,related,studyNotes,readReci
       canvas.width=900;canvas.height=540;
       canvas.setAttribute('aria-label',id+' '+label(r));
       panel.append(canvas,node('strong','sv-title',id+'　'+label(r)));
+      colorCaption(panel,r);
       if(name)panel.append(node('div','sv-name',name));
       if(descriptor(r))panel.append(node('div','sv-spec',descriptor(r)));
       if(missing(r))panel.append(node('div','sv-sub',missing(r)));

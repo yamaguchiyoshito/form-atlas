@@ -1,4 +1,6 @@
-import { setupAtlasHome } from './home.js?v=paper1';
+import { setupAtlasHome } from './home.js?v=tone1';
+import { toneProfile } from './tone-profiles.js';
+import { objectInk, paintTone, sceneInk } from './tone-render.js';
 import { setupFullscreen } from './fullscreen.js?v=paper1';
 import { palettes, palettePicker, paintPalette } from './palettes.js';
 import { lighting } from './renderers/lighting.js';
@@ -16,7 +18,7 @@ import { modelAtlas } from './renderers/model.js';
 import { symbolAtlas } from './renderers/symbol.js';
 import { penAtlas } from './renderers/pen.js';
 import { catalog } from './catalog.js';
-import { extensions } from './extensions.js?v=adaptive1776';
+import { extensions } from './extensions.js?v=tone1';
 import { setupExport } from './export/controller.js';
 const renderers = [lighting,atelier,press,textile,glass,darkroom,warpAtlas,reorderAtlas,featureAtlas,colorAtlas,sampleAtlas,modelAtlas,symbolAtlas,penAtlas];
 const $=id=>document.getElementById(id),W=900,H=540,TAU=2*Math.PI,{sin,cos,sqrt,floor,abs,min,max,exp}=Math,bg='#070b11';
@@ -1148,12 +1150,14 @@ const env={
   set hourBank(value){hourBank=value}
 };
 function create(id,st,c,one=false,previewScale){
+  if(st.baseColor!=null)st={...st,color:st.baseColor};
   if(plugins.has(id)){
     const item=plugins.get(id);
+    const art=st.tone&&hasObjects(id)?(hasLayers(id)?sceneInk(st.tone):objectInk(st.tone)):null;
     let frame=(st.frame??0)-1;
     function redraw(){
       c.save();
-      try {item.draw({ctx:c,width:W,height:H,values:st.v,seed:st.seed,palette:palettes[st.color],frame,p,d3,previewScale})}
+      try {item.draw({ctx:c,width:W,height:H,values:st.v,seed:st.seed,palette:art?.palette??palettes[st.color],art,frame,p,d3,previewScale})}
       finally {c.restore()}
     }
     function advance(){frame++;redraw()}
@@ -1808,43 +1812,155 @@ let base=layer();base.getContext('2d').drawImage(c.canvas,0,0);step=()=>{c.drawI
 }
 function advance(){step();t++}while(warm--)advance();return {advance,touch,release}
 }
-const updatePicker=palettePicker($('colors'),id=>{
-  s.color=id;
-  if($('paletteLock').checked)lockedColor=id;
-  choose(k);
+// Keep evolving simulations separate from their displayed pixels. They must
+// never sample a recolored frame as the starting point of the next one.
+const evolves=i=>i<84||(i>=96&&i<108)||(i>=144&&i<168);
+const hasLayers=i=>i>=1368&&i<1776;
+const hasObjects=i=>hasLayers(i)||toneProfile(i+1).native;
+const snapshotColors=st=>({
+  ...(st.tone?{tone:st.tone}:{}),
+  ...(st.baseColor!=null?{baseColor:st.baseColor}:{}),
+  ...(st.legacyGrade?{legacyGrade:true}:{})
 });
-let lockedColor=null;
-$('paletteLock').onchange=()=>{lockedColor=$('paletteLock').checked?s.color:null};
-function colorRender(id,st,target,one=false,live=false){
-  const color=st.color, grade=!plugins.get(id)?.nativePalette&&(color>=5||color!==data[id][4]);
-  const raw=grade?layer().getContext('2d',{willReadFrequently:true}):target;
+function mapPalette(id,st){
+  return !plugins.get(id)?.nativePalette&&
+    (st.color!==data[id][4]||st.baseColor!=null||(st.legacyGrade&&st.color>=5));
+}
+function colorRender(id,st,target,one=false,live=false,previewScale){
+  const objects=!!st.tone&&hasObjects(id);
+  const keepSource=live&&id<legacyCount;
+  if(!keepSource&&(!st.tone?!mapPalette(id,st):objects&&st.tone.sat!==0)){
+    if(live)ctx=target;
+    return create(id,st,target,one,previewScale);
+  }
+  const buffer=layer(),w=target.canvas.width,h=target.canvas.height;
+  if(w!==W||h!==H){buffer.width=w;buffer.height=h}
+  const raw=buffer.getContext('2d',{willReadFrequently:true});
+  raw.setTransform(target.getTransform());
+  raw.lineCap=target.lineCap;
   if(live)ctx=raw;
-  const view=create(id,st,raw,one);
-  if(!grade)return view;
+  const view=create(id,st,raw,one,previewScale);
+  const originalResult=view.result;
+  function finish(source,dest,from,to){
+    if(st.tone&&!objects)paintTone(source,dest,st.tone,from,to);
+    else if(objects&&st.tone.sat===0)paintTone(source,dest,neutralRamp,from,to);
+    else if(!st.tone&&mapPalette(id,st))paintPalette(source,dest,st.color,from,to);
+    else dest.drawImage(source.canvas,0,0);
+  }
   function present(){
-    const original=live&&plainType;
+    // Only grade the processed half of before/after comparisons. Leave
+    // diagnostic overlays and the original image unchanged.
     const diagnostic=live&&((id>=372&&id<384&&travel)||(id>=384&&id<396&&deltaView)||
       (id>=396&&id<408&&satView)||(id>=408&&id<420&&hourView));
-    if(original||diagnostic){
-      target.drawImage(raw.canvas,0,0);
+    if((live&&plainType)||diagnostic){
+      target.drawImage(buffer,0,0);
       return;
     }
-    const startX=live&&id>=84&&id<96?Math.round(split*W):0;
-    const endX=id>=336&&id<legacyCount?Math.round(st.v[3]*W/100):W;
-    paintPalette(raw,target,color,startX,endX);
+    const startX=live&&id>=84&&id<96?Math.round(split*w):0;
+    const endX=id>=336&&id<legacyCount?Math.round(st.v[3]*w/100):w;
+    finish(raw,target,startX,endX);
+  }
+  function repaint(){
+    if(originalResult){
+      if(view.result===originalResult)view.result=layer();
+      finish(originalResult.getContext('2d'),view.result.getContext('2d'),0,W);
+    }
+    present();
   }
   for(const method of ['advance','redraw','touch','release','tracePen']){
     const run=view[method];
     if(run)view[method]=(...args)=>{run(...args);present()};
   }
-  if(view.result){
-    const result=layer();
-    paintPalette(view.result.getContext('2d'),result.getContext('2d'),color);
-    view.result=result;
-  }
-  present();
+  view.repaint=repaint;
+  view.ungraded=buffer;
+  repaint();
   return view;
 }
+const neutralRamp={colors:['#000000','#404040','#808080','#bfbfbf','#ffffff'],light:0,sat:0,focus:50};
+function previewScene(id,st,target,one=false,scale){
+  // Default previews use the original image. Older settings links explicitly
+  // opt back into their historical extra palette pass.
+  return colorRender(id,st,target,one,false,scale);
+}
+let lockedColor=null,lockedTone=null,lockSource=null;
+function rememberLock(){
+  const fixed=$('paletteLock').checked;
+  lockedColor=fixed?s.color:null;
+  lockedTone=fixed?s.tone:null;
+  lockSource=fixed?k:null;
+}
+function useLock(){
+  if(lockedColor===null||lockSource===k)return;
+  if(!lockedTone){
+    s.color=lockedColor;
+    delete s.tone;
+  }else if($('toneLockMode').value==='mood'){
+    const {look,sat,light}=lockedTone;
+    const {colors,focus}=toneProfile(k+1).looks[look];
+    s.tone={look,sat,light,colors:[...colors],focus};
+  }else s.tone=lockedTone;
+  delete s.baseColor;delete s.legacyGrade;
+}
+function changeColor(color,tone){
+  if(dirty)start();
+  const frame=sim.getFrame?.()??clock,base=s.baseColor??s.color,old=s.color;
+  s.color=color;
+  s.tone=tone;
+  delete s.legacyGrade;
+  // Time-based studies address any individual frame. The older interactive
+  // studies retain their live source buffer, including gestures and trails.
+  if(plugins.has(k)){
+    s.frame=frame;
+    try{sim=colorRender(k,s,p.drawingContext,false,true)}
+    finally{delete s.frame}
+  }else if(evolves(k)||old===color){
+    if(color!==base)s.baseColor=base;
+    else delete s.baseColor;
+    sim.repaint();
+  }else{
+    sim=colorRender(k,s,p.drawingContext,false,true);
+    if(k>=444&&k<legacyCount)sim.tracePen?.(Number($('penRange').value));
+  }
+  updatePicker(s.color);
+  rememberLock();
+}
+const updatePicker=palettePicker($('colors'),id=>{
+  changeColor(id,null);
+  atlasHomeView?.refreshColor();
+});
+$('paletteLock').onchange=rememberLock;
+const colorApi={
+  get:()=>({n:k+1,color:s.color,tone:s.tone??null}),
+  apply(tone){changeColor(tone?s.color:data[k][4],tone)},
+  reference(canvas){
+    const g=canvas.getContext('2d');
+    if(!sim.ungraded||hasObjects(k)){
+      g.lineCap='round';
+      previewScene(k,{...s,tone:null,frame:sim.getFrame?.()??clock},g);
+      return;
+    }
+    const source=sim.ungraded.getContext('2d');
+    if(mapPalette(k,s))paintPalette(source,g,s.color,
+      k>=84&&k<96?Math.round(split*W):0,
+      k>=336&&k<legacyCount?Math.round(s.v[3]*W/100):W);
+    else g.drawImage(sim.ungraded,0,0);
+  },
+  preview(canvas,tone){
+    if(!sim||!s)return;
+    const g=canvas.getContext('2d',{willReadFrequently:true});
+    const w=canvas.width,h=canvas.height;
+    if(tone&&!hasObjects(k)){
+      // Reuse the current frame even for simulations, user images and WebGL.
+      g.drawImage(sim.ungraded||p.drawingContext.canvas,0,0,w,h);
+      paintTone(g,g,tone);
+      return;
+    }
+    g.save();g.setTransform(w/W,0,0,h/H,0,0);g.lineCap='round';
+    try{previewScene(k,{...s,tone,frame:sim.getFrame?.()??clock},g)}
+    finally{g.restore()}
+  }
+};
+
 function start(one=false){stopPen();if(k>=444&&k<legacyCount)penLabel(100);sim=colorRender(k,s,p.drawingContext,one===true,true);clock=0;dirty=false;$('seed').textContent='SEED '+s.seed;$('time').textContent='0000';if((k>=108&&k<120)){$('scrub').max=trace.length-1;showMoment()}}
 function single(){if(!paused)$('play').click();if(dirty)start();if((k>=108&&k<120)){cursor=(cursor+1)%trace.length;showMoment();return}sim.advance();$('time').textContent=String(++clock).padStart(4,'0')}
 const picked=[-1,-1,-1];
@@ -1911,7 +2027,7 @@ $('mapNav').hidden=$('geo').hidden=k<120||k>=144;document.body.classList.toggle(
 $('group').value=String(groupOf[k]);$('pulse').hidden=![72,80,81].includes(k);$('pulse').onclick=()=>start(true);
 $('compare').hidden=k<48||k>=60;$('tabs').replaceChildren();
 if(k>=48&&k<60)for(let h=k-k%4;h<k-k%4+4;h++){let el=document.createElement('button');el.textContent=h+1;el.title=data[h][1];el.classList.toggle('active',h===k);el.onclick=()=>choose(h);$('tabs').append(el)}
-[...$('list').children].forEach((el,n)=>{el.hidden=groupOf[n]!==groupOf[k];if(!el.hidden)el.preview?.()});s=states[k];if(lockedColor!==null)s.color=lockedColor;let info=data[k];const glsl=plugins.get(k)?.glsl; $('glslPanel').hidden=!glsl; $('glslPanel').open=false; $('glslSource').textContent=glsl||''; $('index').textContent='STUDY  '+num(k+1)+'  /  '+data.length;['title','jp','desc','tip'].forEach((key,n)=>$(key).textContent=info[n]);
+[...$('list').children].forEach((el,n)=>{el.hidden=groupOf[n]!==groupOf[k];if(!el.hidden)el.preview?.()});s=states[k];useLock();let info=data[k];const glsl=plugins.get(k)?.glsl; $('glslPanel').hidden=!glsl; $('glslPanel').open=false; $('glslSource').textContent=glsl||''; $('index').textContent='STUDY  '+num(k+1)+'  /  '+data.length;['title','jp','desc','tip'].forEach((key,n)=>$(key).textContent=info[n]);
 [...$('list').children].forEach((el,n)=>{el.classList.toggle('active',n===k);el.setAttribute('aria-pressed',n===k)});
 pane?.dispose();pane=new Pane({container:$('panel')});let opts={};if(k>=180)s.controls=opts;info.slice(5).forEach(([label,init,min,max,step=1],n)=>{let key='v'+n;opts[key]=s.v[n];pane.addBinding(opts,key,{label,min,max,step}).on('change',ev=>{s.v[n]=ev.value;if(plugins.get(k)?.overlayParam===n&&!dirty){sim.redraw();return}if(k>=252&&k<legacyCount&&(k>=276?n!==1:k>=264||n!==2))setCut(n,ev.value);if(k>=300&&k<legacyCount&&n===3&&!dirty){if(k>=312)allPlates();sim.advance();return}if(k>=216&&k<252&&n===0)for(let o of states.slice(216,252))o.v[0]=ev.value;geoSync();syncGroup(n<2&&k<56||k>=56&&n===0);dirty=true})});
 updatePicker(s.color);start();atlasHomeView?.selected(k)
@@ -1978,7 +2094,7 @@ $('reverse').onclick=()=>{if(plainType)$('original').click();reversePress=!rever
 $('loupe').onclick=()=>{pauseCut();inspectCloth=!inspectCloth;$('loupe').textContent=inspectCloth?'ルーペ解除':'4倍ルーペ';$('loupe').setAttribute('aria-pressed',inspectCloth);sim.release()};
 // Comparisons render into isolated canvases, through the same palette pass as the editor.
 function renderRecipe(target,r){
-  const g=target.getContext('2d'),st={v:[...r.values],seed:r.seed,color:r.color,frame:r.frame};
+  const g=target.getContext('2d'),st={v:[...r.values],seed:r.seed,color:r.color,frame:r.frame,...snapshotColors(r)};
   if(r.trace){st.trace=samplePath(r.trace);st.traceFraction=r.traceFraction}
   g.save();
   // Match p5.Renderer2D's initial stroke caps on a canvas created outside p5.
@@ -1989,13 +2105,13 @@ function applyRecipe(r){
   const i=r.n-1;
   p.drawingContext.lineCap='round';
   paused=true;$('play').textContent='▶　再生';
-  if(lockedColor!==null)lockedColor=r.color;
+  if(lockedColor!==null){lockedColor=r.color;lockedTone=r.tone;lockSource=i}
   if(r.trace)usePath(r.trace,r.traceFraction);
   if(i>=264&&i<276){
     guides=false;$('guides').textContent='構図線';
     for(const target of states.slice(264,276))target.v=[...r.values];
   }
-  const state=states[i]={v:[...r.values],seed:r.seed,color:r.color,frame:r.frame};
+  const state=states[i]={v:[...r.values],seed:r.seed,color:r.color,frame:r.frame,...snapshotColors(r)};
   choose(i);
   // The captured frame applies once. Rewind must still start at frame zero.
   delete state.frame;
@@ -2003,15 +2119,15 @@ function applyRecipe(r){
 }
 function captureRecipe(){
   if(dirty)start();
-  const r={n:k+1,values:[...s.v],seed:s.seed,color:s.color,frame:sim.getFrame?.()??0};
+  const r={n:k+1,values:[...s.v],seed:s.seed,color:s.color,frame:sim.getFrame?.()??0,...snapshotColors(s)};
   if(k>=108&&k<120&&traceMode!=='custom')Object.assign(r,{trace:traceMode,traceFraction:cursor/(trace.length-1)});
   return r;
 }
-atlasHomeView=setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pauseCut,
+atlasHomeView=setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create:previewScene,pauseCut,colorApi,
   paletteCount:palettes.length,renderRecipe,applyRecipe,captureRecipe});
 atlasHomeView.route();
 setupExport({$,layer,create:colorRender,data,plugins,legacyCount,
-  current:()=>({id:k,config:{v:[...s.v],seed:s.seed,color:s.color}}),
+  current:()=>({id:k,config:{v:[...s.v],seed:s.seed,color:s.color,...snapshotColors(s)}}),
   freeze(){pauseCut();p.noLoop()},
   resume(){p.noiseSeed(s.seed);p.noiseDetail(k===6?s.v[1]:4,.5);p.loop()}
 });

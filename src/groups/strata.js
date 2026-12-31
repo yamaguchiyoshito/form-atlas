@@ -21,12 +21,12 @@ export const study_strata={
   draw:scene=>strataFrame(id,scene)
  }))
 };
-function strataFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
+function strataFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],art:R,palette:C,d3}){
  const {PI,sin,cos,abs,min,max,floor,exp,pow}=Math,T=2*PI,A=amp/100;
  let z=seed;
  const rnd=()=> (z=Math.imul(z,1664525)+1013904223>>>0)/4294967296;
  const phase=T*rnd(),t=frame*speed/4000+phase,frac=x=>x-floor(x);
- const dark='#060d1c',ramp=d3.interpolateRgbBasis([dark,...C]);
+ const dark=R?C[0]:'#060d1c',ramp=d3.interpolateRgbBasis([dark,...C]);
  const tones=Array.from({length:101},(_,i)=>ramp(i/100));
  const ink=u=>tones[max(0,min(100,Math.round(100*u)))];
  function dot(x,y,r,c,a=1){g.beginPath();g.arc(x,y,r,0,T);g.fillStyle=c;g.globalAlpha=a;g.fill()}
@@ -41,7 +41,7 @@ function strataFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
  }
  function sky(){
   const grad=g.createLinearGradient(0,0,0,540);
-  grad.addColorStop(0,ink(.18));grad.addColorStop(.59,ink(.91));grad.addColorStop(1,C[0]);
+  if(R){grad.addColorStop(0,R.bg);grad.addColorStop(.45,d3.interpolateRgb(R.bg,C[2])(.18));grad.addColorStop(1,C[1])}else{grad.addColorStop(0,ink(.18));grad.addColorStop(.59,ink(.91));grad.addColorStop(1,C[0])}
   g.fillStyle=grad;g.fillRect(0,0,900,540);
  }
  g.save();g.lineJoin='round';g.lineCap='round';g.fillStyle=dark;g.fillRect(0,0,900,540);
@@ -131,13 +131,13 @@ function strataFrame(id,{ctx:g,frame,seed,values:[n,speed,amp],palette:C,d3}){
    curve(1,u=>[x+188*u,540*u]);pen(C[3],2,.08*sin(i*PI/60));
   }break;
  case 7:
-  sky();dot(617,142,74,C[3]);
+  sky();dot(617,142,74,C[3]);const mtn=R?d3.interpolateRgbBasis([d3.interpolateRgb(C[2],R.bg)(R.t*.92),C[1],C[0]]):null;
   for(let j=0;j<n;j++){
    const u=j/n;
    ridge(x=>{
     const p=(x+t*(6+115*u*u))*.011+phase+4*j;
     return 173+360*u+A*(43*sin(p)+23*cos(2.1*p)+9*sin(p*5)+4*sin(p*19)+2*cos(p*32));
-   },ink(.67-.65*u),ink(.76-.67*u));
+   },R?mtn(u):ink(.67-.65*u),R?d3.interpolateRgb(mtn(u),R.bg)(.10):ink(.76-.67*u));
   }break;
  case 8:
   for(let j=0;j<n;j++){

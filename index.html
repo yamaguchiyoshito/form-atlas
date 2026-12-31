@@ -5,6 +5,8 @@
 <link rel="stylesheet" href="./src/collections.css?v=paper1">
 <link rel="stylesheet" href="./src/studio-print.css?v=paper1">
 <link rel="stylesheet" href="./src/index-view.css?v=paper1">
+<link rel="stylesheet" href="./src/tone-ui.css?v=tone1">
+<link rel="stylesheet" href="./src/tone-directions.css?v=tone1">
 <body data-page="landing">
 <noscript>作品の描画と検索にはJavaScriptが必要です。ブラウザの設定で有効にしてください。</noscript>
 <div id="atlasHome">
@@ -675,5 +677,6 @@ SOFTWARE.
 <script src="./vendor/d3.min.js"></script>
 <script src="./vendor/tweakpane.min.js"></script>
 <script src="./assets/previews.js"></script>
-<script type="module" src="./src/app.js?v=paper1"></script>
+<script type="importmap">{"imports":{"./src/groups/phenomena/kit.js":"./src/groups/phenomena/kit.js?v=tone1"}}</script>
+<script type="module" src="./src/app.js?v=tone1"></script>
 </html>

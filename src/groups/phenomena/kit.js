@@ -10,12 +10,12 @@ export function phenomenonGroup(title, prefix, rows, render, controls, tip) {
   }))};
 }
 function phenomenonKit(scene){
-  const {ctx:g,frame,palette:C,values,seed,d3}=scene;
+  const {ctx:g,frame,palette:C,values,seed,d3,art}=scene;
   const [a,b,c,d]=C,[u,v,speed]=values,t=frame*speed/3000,T=Math.PI*2;
-  const bg='#070b17',paper='#fff6da',frac=x=>x-Math.floor(x);
+  const bg=art?.bg??'#070b17',paper=art?.ink??'#fff6da',frac=x=>x-Math.floor(x);
   const rand=i=>frac(Math.sin(i*137.73+seed*.931)*43758.545);
   const clamp=x=>Math.max(0,Math.min(1,x));
-  const ramp=d3.interpolateRgbBasis([bg,...C,paper]);
+  const ramp=art?.ramp??d3.interpolateRgbBasis([bg,...C,paper]);
   const colors=Array.from({length:128},(_,i)=>ramp(i/127)),tone=x=>colors[Math.round(127*clamp(x))];
   function fill(k,o=1){g.fillStyle=k;g.globalAlpha=clamp(o);g.fill()}
   function pen(k,w=1,o=1){g.strokeStyle=k;g.lineWidth=w;g.globalAlpha=clamp(o);g.stroke()}

@@ -1,4 +1,5 @@
-import { palettes, paletteNames } from './palettes.js';
+import { toneProfile } from './tone-profiles.js';
+import { setupToneUI } from './tone-ui.js';
 
 // Keep the original picker and Tweakpane instances. Every study, including
 // those with special input modes, continues to use the same editor state.
@@ -15,10 +16,7 @@ function setupPlateControls($){
   const heading=document.createElement('summary');
   const swatch=document.createElement('span');
   swatch.className='activeSwatch';swatch.setAttribute('aria-hidden','true');
-  const fixed=document.createElement('small');
-  fixed.textContent='固定中';fixed.hidden=!lock.checked;
-  lock.addEventListener('change',()=>fixed.hidden=!lock.checked);
-  heading.append('配色',fixed,swatch,label);
+  heading.append('標準の30配色',swatch,label);
   const old=root.querySelector('.palette-head');
   old.replaceWith(picker);
   picker.append(heading,lock.closest('label'),$('colors'));
@@ -75,12 +73,6 @@ function setupPlateControls($){
     feedback.textContent='';
     notice.hidden=!(n>=85&&n<=180);
     notice.textContent=notice.hidden?'':warning;
-    const current=palettes[paletteNames.indexOf(label.textContent)];
-    swatch.replaceChildren(...current.map(color=>{
-      const block=document.createElement('span');
-      block.style.background=color;
-      return block;
-    }));
     const rows=[...panel.querySelectorAll('.tp-lblv')];
     more.hidden=rows.length<2;
     const titles=params.slice(1).map(([title])=>title.replace('％',''));
@@ -112,8 +104,9 @@ function setupPlateControls($){
 
 // Prompts use the actual parameter and a visible cue. Other studies keep their
 // original catalog instructions and can acquire dedicated prompts independently.
-export function setupStudioUI({$,visuals,related,studyNotes,data,cases,makeLink,saved,captureRecipe,studyLink,readRecipe}){
+export function setupStudioUI({$,defaults,renderRecipe,visuals,related,studyNotes,data,cases,makeLink,saved,captureRecipe,studyLink,readRecipe,colorApi}){
   const plate=setupPlateControls($);
+  const refreshColor=setupToneUI($,colorApi,{defaults,renderRecipe,related,data,studyLink});
   const tips={
     1753:'通行の記憶を68から0に下げて、右端の白い点の偏りを見てください。',
     1754:'混雑の影響を0と68で切り替えて、線が別の出口へ分かれる様子を見てください。',
@@ -165,6 +158,7 @@ export function setupStudioUI({$,visuals,related,studyNotes,data,cases,makeLink,
       'パラメータ・配色・シードと現在のフレームを記録します。';
     $('settingNote').textContent=warning;
     plate(n,data[i].slice(5),warning);
+    refreshColor();
     $('pngNote').textContent=n>=85&&n<=96?'比較線を含めず、変換後の画像全体を書き出します。':'いまの一枚を画像として保存します。';
     $('tip').textContent=tips[n]||data[i][3];
     reading.hidden=!note;
@@ -189,17 +183,23 @@ export function setupStudioUI({$,visuals,related,studyNotes,data,cases,makeLink,
     const links=$('studyContext');links.replaceChildren();
     const c=cases.find(item=>item.numbers.includes(n));
     if(c)links.append(makeLink('#compare-'+c.key,c.short+'を見比べる ↗'));
-    const collection=related[i].find(({d})=>'#direction-'+d.id===origin?.hash)||related[i][0];
+    const [from,query]=origin?.hash?.split('?')||[];
+    const collection=related[i].find(({d})=>'#direction-'+d.id===from)||related[i][0];
     if(collection){
       const d=collection.d,examples=d.studies,index=examples.findIndex(item=>item.n===n);
       const next=examples[(index+1)%examples.length].n;
-      links.append(makeLink('#direction-'+d.id,d.title+'　'+(index+1)+' / '+examples.length));
-      const sibling=makeLink('#study-'+next,'同じ意図の次の作例　'+data[next-1][1]+' →');
+      const sameDirection=from==='#direction-'+d.id;
+      links.append(makeLink(sameDirection?origin.hash:'#direction-'+d.id,d.title+'　'+(index+1)+' / '+examples.length));
+      const look=sameDirection?['light','dark','accent'].indexOf(new URLSearchParams(query).get('look')):-1;
+      const row=data[next-1],nextHash=look<0?'#study-'+next:studyLink({
+        n:next,values:row.slice(5).map(p=>p[1]),color:row[4],seed:42,tone:{...toneProfile(next).looks[look],look}
+      });
+      const sibling=makeLink(nextHash,'同じ意図の次の作例　'+row[1]+' →');
       sibling.dataset.sibling='';links.append(sibling);
     }
     if(!links.childElementCount)links.append(makeLink('#directions','表現の意図から探す ↗'));
     links.append(makeLink('#gallery?from='+n+'&by=form','この作品から似た表現を探す ↗'));
     links.append(makeLink('#saved','保存した設定を開く ↗'));
   }
-  return {selected,close};
+  return {selected,close,refreshColor};
 }

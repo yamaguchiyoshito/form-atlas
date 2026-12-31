@@ -21,9 +21,9 @@ export const study_ceramics={
   draw:scene=>ceramicsFrame(id,scene)
  }))
 };
-function ceramicsFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3}){
+function ceramicsFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],art:R,palette:C,d3}){
  const {sin,cos,PI,pow,max,min,sqrt}=Math,T=2*PI,t=frame*speed/4000+seed*.093;
- const [a,b,c,d]=C,black='#100e14',cream='#fff4db',base=d3.interpolateRgb(a,black)(.35);
+ const [a,b,c,d]=C,black=R?d3.interpolateRgb(a,'#231919')(.70):'#100e14',cream=R?d3.interpolateRgb(d,'#fffcda')(.74):'#fff4db',base=R?d3.interpolateRgb(a,b)(R.t*.84):d3.interpolateRgb(a,black)(.35);
  const rand=j=>.5+.5*sin(347*j+seed*1.12);
  function fill(h,o=1){g.fillStyle=h;g.globalAlpha=o;g.fill()}
  function pen(h,w,o=1){g.strokeStyle=h;g.globalAlpha=o;g.lineWidth=w;g.stroke()}
@@ -35,10 +35,10 @@ function ceramicsFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3})
  function curve(m,fn,h,w,o=1){g.beginPath();trace(m,fn);pen(h,w,o)}
  const polar=(r,p)=>[r*cos(p),r*sin(p)];
  function stops(gradient,colors){colors.forEach((v,j)=>gradient.addColorStop(j/(colors.length-1),v));return gradient}
- g.save();g.fillStyle='#121117';g.fillRect(0,0,900,540);g.translate(450,270);g.scale(zoom/100,zoom/100);
+ g.save();g.fillStyle=R?R.bg:'#121117';g.fillRect(0,0,900,540);g.translate(450,270);g.scale(zoom/100,zoom/100);
  g.lineJoin='round';g.lineCap='round';
  const halo=stops(g.createRadialGradient(0,0,0,0,0,490),[b,'transparent']);
- oval(0,0,490,490,halo,.25);
+ oval(0,0,490,490,halo,R?.paper ? .055:.25);
  if(id%2===0){
   const H=id===2?270:408,phase=t*.32;
   function radius(u){
@@ -116,8 +116,8 @@ function ceramicsFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3})
   }
  }else{
   const theta=t*.19;
-  oval(6,12,236,236,black,.75);
-  const glaze=stops(g.createRadialGradient(-24,-32,0,0,0,235),[b,base,a,base,b]);
+  oval(6,12,236,236,black,R?.paper ? .15:.75);
+  const glaze=stops(g.createRadialGradient(-24,-32,0,0,0,235),R?[a,base,a,base,b]:[b,base,a,base,b]);
   if(id===1){
    const rim=p=>219+13*cos(p*n);
    g.beginPath();trace(500,u=>polar(rim(T*u+theta),T*u));fill(glaze);pen(d,4);
@@ -132,7 +132,7 @@ function ceramicsFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3})
    for(let k=0;k<4;k++)curve(480,u=>polar(112+25*k+(k+1)*2.5*cos((T*u+theta)*n),T*u),d,1.5,.75);
    oval(0,0,94,94,base);ring(94,d,4);ring(86,c,2)
   }else{
-   oval(0,0,232,232,glaze);ring(231,d,4);ring(221,c,2);
+   oval(0,0,232,232,glaze);ring(231,R?c:d,4);ring(221,c,2);
    g.rotate(theta);
    if(id===3){
     for(let k=0;k<n;k++){
@@ -150,14 +150,14 @@ function ceramicsFrame(id,{ctx:g,frame,seed,values:[n,speed,zoom],palette:C,d3})
     });
     const gold=(points,delay)=>{
      g.beginPath();points.forEach(([x,y])=>g.lineTo(x,y));pen(black,8);
-     pen('#e4b365',4);const glow=.5+.5*sin(t-delay);
+     pen(R?d:'#e4b365',4);const glow=.5+.5*sin(t-delay);
      const progress=glow*(points.length-1),i=min(points.length-2,Math.floor(progress));
      const [x,y]=points[i],[X,Y]=points[i+1],f=progress-i;
      oval(x+(X-x)*f,y+(Y-y)*f,5,5,cream,.9)
     };
     for(let j=0;j<n;j++){
      const left=seam(j),right=seam(j+1);
-     g.beginPath();[...left,...right.reverse()].forEach(([x,y])=>g.lineTo(x,y));fill(C[j%4],.24)
+     g.beginPath();[...left,...right.reverse()].forEach(([x,y])=>g.lineTo(x,y));fill(R?[a,b,c][j%3]:C[j%4],R ? .14*R.t:.24)
     }
     for(let j=0;j<n;j++){
      const points=seam(j);gold(points,j*1.2);
