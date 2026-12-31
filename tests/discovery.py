@@ -53,6 +53,7 @@ with sync_playwright() as pw:
     p.fill('#atlasQuery','時間の痕跡')
     p.click('#directionMatches a[href="#direction-temporal-echoes"]')
     p.click('#directionGroups a[href="#compare-trace"]')
+    expect(p.locator('.cp-back')).to_have_text('← 「過ぎた時間を重ねる」に戻る')
     p.click('.cp-options button:nth-child(2)')
     p.click('.cp-edit')
     p.wait_for_selector('#stage canvas')

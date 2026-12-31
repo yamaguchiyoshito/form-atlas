@@ -255,7 +255,8 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
     const landing=current==='landing',reading=current==='direction';
     const names={browse:'技法を探す',saved:'保存した設定',comparisons:'比較一覧',directions:'表現の方向一覧',
       direction:d?.title,compare:c?.title,landing:'トップ',studio:data[id]?.[1]};
-    currentName=current==='compare'?'比較に戻る':names[current]+'に戻る';
+    const returnName=current==='compare'?'比較':d?'「'+d.title+'」':names[current];
+    currentName=returnName+'に戻る';
     if(!$('atlasStudio').hidden)pauseCut();
     saved.hide();comparison.hide();studio.close();menu(false);
     $('atlasStudio').hidden=current!=='studio';
