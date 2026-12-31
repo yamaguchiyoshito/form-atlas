@@ -129,6 +129,7 @@ def compare(page, key):
     assert pixels(page.locator('#stage canvas')) == expected[-1], ('recipe link', key)
 
     # A palette lock follows ordinary study links. An explicit recipe takes precedence.
+    page.click('#paletteDisclosure summary')
     page.check('#paletteLock')
     page.locator('#colors button').nth(3).click()
     page.goto(BASE + '#study-267')
@@ -139,6 +140,32 @@ def compare(page, key):
     expect(page.locator('#paletteName')).to_have_text(palette)
     assert pixels(page.locator('#stage canvas')) == expected[-1], ('recipe overrides lock', key)
     print('OK', key, numbers)
+
+
+def exposure(page):
+    page.goto(BASE + '#compare-exposure')
+    slides = page.locator('.cp-exposure input')
+    images = page.locator('.cp-exposure canvas')
+    expect(slides.first).to_have_value('36')
+    expect(slides.last).to_have_value('154')
+    before = [pixels(c) for c in images.all()]
+    assert len(before) == 2 and before[0] != before[1]
+    slides.first.press('ArrowRight')
+    settle(page)
+    changed = pixels(images.first)
+    assert changed != before[0] and before[1] == pixels(images.last)
+    assert page.url.endswith('#compare-exposure?a=37&b=154')
+    page.reload()
+    expect(slides.first).to_have_value('37')
+    assert pixels(images.first) == changed
+    page.locator('.cp-exposure .cp-edit').first.click()
+    editor(page, 505)
+    assert pixels(page.locator('#stage canvas')) == changed
+    page.go_back()
+    page.locator('.cp-reset').click()
+    settle(page)
+    assert [pixels(c) for c in images.all()] == before
+    print('OK exposure', 505)
 
 
 def mobile(page):
@@ -210,6 +237,11 @@ def mobile(page):
             expect(images.first).to_be_visible()
             expect(images.last).to_be_hidden()
             assert 'view=list' not in page.url
+        page.click('#atlasCompare .cp-links a[href="#compare-exposure"]')
+        views = page.locator('.cp-exposure canvas')
+        expect(views).to_have_count(2)
+        assert views.first.bounding_box()['y'] < views.last.bounding_box()['y']
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         print('OK mobile', width)
 
 
@@ -221,6 +253,7 @@ with sync_playwright() as pw:
     try:
         for key in CASES:
             compare(page, key)
+        exposure(page)
         mobile(page)
         assert not errors, errors
     finally:

@@ -23,6 +23,8 @@ with sync_playwright() as pw:
             assert button.text_content()=='' and button.get_attribute('aria-label')=='全画面を終了'
             assert button.locator('.shrink').is_visible() and not button.locator('.expand').is_visible()
             assert p.evaluate('!!document.fullscreenElement')!=fallback
+            label=p.locator('#darkroomLabel')
+            assert label.is_visible() and p.inner_text('#jp') in label.inner_text()
             w,h=p.evaluate('[innerWidth,innerHeight]')
             box=canvas.bounding_box()
             print(fallback,exit_method,w,h,box)
@@ -32,6 +34,7 @@ with sync_playwright() as pw:
             # Even a keyboard-focused button must disappear in screenshots.
             p.keyboard.press('Tab')
             p.wait_for_function("getComputedStyle(document.querySelector('#fullView')).opacity==='0'",timeout=3500)
+            p.wait_for_function("getComputedStyle(document.querySelector('#darkroomBar')).opacity==='0'",timeout=1200)
             assert canvas.evaluate("c=>getComputedStyle(c).cursor")=='none'
             assert button.evaluate("b=>getComputedStyle(b).pointerEvents")=='none'
             if exit_method=='button':
@@ -54,6 +57,15 @@ with sync_playwright() as pw:
           const d=c.getContext('2d').getImageData(671,110,9,1).data;
           return [0,4,8,12,16,20,24,28,32].some(k=>d[k]===255&&d[k+1]===255&&d[k+2]===255)
         }""")
-        p.keyboard.press('Escape')
+        # Switching studies doesn't leave the stage. Mobile back navigation
+        # must restore page scrolling even without a native fullscreen event.
+        title=p.inner_text('#jp')
+        p.keyboard.press('ArrowRight')
+        assert title!=p.inner_text('#jp') and p.inner_text('#jp') in label.inner_text()
+        if fallback:
+            p.evaluate("location.hash='browse'")
+            p.wait_for_function("!document.documentElement.classList.contains('viewOnly')",timeout=4000)
+        else:
+            p.keyboard.press('Escape')
         assert not errors,errors
         p.close()

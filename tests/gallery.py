@@ -47,9 +47,11 @@ def check_desktop(p):
     expect(total).to_have_text(f"{count:,} 点")
     tiles = p.locator("#visualGrid .vg-tile")
     expect(tiles).to_have_count(36)
-    columns(p, 4)
+    columns(p, 3)
     first = tiles.first
     expect(first.locator(".vg-edit")).to_have_attribute("href", "#study-505")
+    expect(tiles.nth(1).locator(".vg-edit")).to_have_attribute("href", "#study-817")
+    expect(tiles.nth(2).locator(".vg-edit")).to_have_attribute("href", "#study-680")
     expect(p.locator("#visualGrid .vg-ready").first).to_be_visible()
     first.hover()
     expect(first.locator(".vg-play")).to_have_attribute("aria-pressed", "true")
@@ -64,10 +66,10 @@ def check_desktop(p):
     expect(p.locator(".vg-running")).to_have_count(0)
     full_screen(p)
     p.click("#visualMoreCols")
-    columns(p, 5)
-    assert param(p, "cols") == "5"
-    p.click("#visualLess")
     columns(p, 4)
+    assert param(p, "cols") == "4"
+    p.click("#visualLess")
+    columns(p, 3)
     print("OK gallery layout, actual preview frames, native fullscreen and Escape")
 
     facets = p.locator("#visualFilters select")
@@ -135,7 +137,7 @@ def check_desktop(p):
             expect(reason).to_contain_text("→")
     p.select_option('select[data-facet="motion"]', "1")
     p.click("#visualLess")
-    columns(p, 3)
+    columns(p, 2)
     previous = p.url
     edit = tiles.nth(4).locator(".vg-edit")
     study = edit.get_attribute("href")
@@ -148,10 +150,10 @@ def check_desktop(p):
     expect(edit).to_have_attribute("href", study)
     expect(p.locator('select[data-facet="motion"]')).to_have_value("1")
     expect(p.locator('[data-axis="feel"]')).to_have_attribute("aria-pressed", "true")
-    columns(p, 3)
+    columns(p, 2)
     p.click("#visualBack")
     expect(p.locator("#visualHeader")).to_be_visible()
-    columns(p, 4)
+    columns(p, 3)
     fits(p)
     print("OK infinite scroll, six relationships, editing, selection and back navigation")
 

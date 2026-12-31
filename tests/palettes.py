@@ -1,5 +1,5 @@
 """Exercise the palette picker, lock and PNG output on the standalone build."""
-import os
+import os,sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageChops
@@ -9,9 +9,12 @@ with sync_playwright() as pw:
     page=browser.new_page()
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
-    page.goto((Path('dist/FormAtlas.html').resolve().as_uri())+'#lab')
+    page.goto((sys.argv[1] if len(sys.argv)>1 else Path('dist/FormAtlas.html').resolve().as_uri())+'#lab')
     page.wait_for_selector('#list button.active')
     page.click('#play')
+    assert page.locator('#colors').is_hidden()
+    assert page.locator('.activeSwatch span').count()==4
+    page.click('#paletteDisclosure summary')
     page.check('#paletteLock')
     choices=page.locator('#colors button')
     assert choices.count()==30
@@ -36,6 +39,7 @@ with sync_playwright() as pw:
             assert not ImageChops.difference(r,b).getbbox(),i
             assert r.getextrema()[0]!=r.getextrema()[1],i
         print('PNG',i)
+    if page.locator('#paletteLock').is_hidden():page.click('#paletteDisclosure summary')
     page.uncheck('#paletteLock')
     page.click('#reset')
     assert page.inner_text('#paletteName')!='白黒'

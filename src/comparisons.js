@@ -1,5 +1,5 @@
-// Each comparison binds one shared control to existing studies. The editor
-// receives the very same recipe that produced the current still.
+// A comparison can change a shared parameter across several studies or
+// compare two settings of one study. Editing uses the currently shown recipe.
 export function setupComparisons({root,render,open}){
   const sets={
     port:{
@@ -58,6 +58,14 @@ export function setupComparisons({root,render,open}){
         [1754,'混雑が開く脇道','流れを散らす','先に通った粒が多い場所を避けて、後から来る粒が別の経路を選びます。']
       ],
       recipe:(n,v)=>({n,values:[v,28,100],color:10,seed:42,frame:60})
+    },
+    exposure:{
+      short:'露光の長さ',title:'露光の長さで見比べる',cover:0,
+      summary:'同じ光の輪を、同じ時刻で止めました。輪郭が重なり、面に見えてくる位置を探してください。',
+      aliases:['光の線','光の輪','長時間露光','光跡','露光時間','長時間露光の彫刻','Light Sculpture'],
+      previews:[[0,'露光 36',36],[0,'露光 154',154]],
+      label:'露光の長さ',initial:154,items:[[505,'長時間露光の彫刻']],
+      recipe:(n,value)=>({n,values:[value,100,5],color:0,seed:42,frame:0})
     }
   };
   const keys=Object.keys(sets);
@@ -66,105 +74,55 @@ export function setupComparisons({root,render,open}){
     const [n,,,,params]=spec.items[index];
     return spec.recipe(n,value,trace,params);
   };
-  const style=document.createElement('style');
-  style.textContent=`
-#atlasCompare{--cp-muted:#b3c0cf;--cp-bg:#101317;display:block;color:#edf1f5;font:14px/1.6 Arial,"Hiragino Sans",sans-serif;letter-spacing:normal;margin:0;min-width:0}
-#atlasCompare :is(a,button,input):focus-visible{outline:2px solid var(--a);outline-offset:4px}
-#atlasCompare :is(a,button,input){scroll-margin-top:140px}
-#atlasCompare :is(.cp-head,.cp-options,.cp-row,.cp-links,.cp-share){display:flex;align-items:center;flex-wrap:wrap}
-#atlasCompare .cp-head{min-height:76px;gap:20px;border-bottom:1px solid var(--line);padding:10px 0}
-#atlasCompare a{text-decoration:none;color:var(--cp-muted);font-size:14px}
-#atlasCompare a:hover{color:var(--a);text-decoration:underline;text-underline-offset:4px}
-#atlasCompare .atlasBrand{font-size:23px;color:#fff;line-height:1.1}
-#atlasCompare button{border-radius:22px;min-height:40px;font-size:13px;line-height:1.45;padding:8px 16px}
-#atlasCompare .cp-share{gap:2px 12px}
-#atlasCompare .cp-share small{font-size:13px;color:var(--cp-muted)}
-#atlasCompare .cp-copy{color:var(--a);background:transparent;border-color:#416357;min-width:11em}
-#atlasCompare .cp-copy:hover{background:#193530}
-#atlasCompare .cp-url{color:inherit;background:#1b2027;padding:10px;border:1px solid var(--line);width:100%;font-size:16px}
-#atlasCompare .cp-intro{margin:clamp(22px,2.8vw,42px) 0 12px}
-#atlasCompare h1{font-size:clamp(26px,3.1vw,42px);line-height:1.35;letter-spacing:-.035em;margin:12px 0 8px;text-wrap:balance}
-#atlasCompare p{font-size:14px;line-height:1.8;color:#c5ceda;margin:0}
-#atlasCompare .cp-intro p{font-size:15px}
-#atlasCompare .cp-conditions{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;line-height:1.7;margin:14px 0 0}
-#atlasCompare .cp-conditions dt{color:var(--a);font-weight:bold}
-#atlasCompare .cp-conditions dd{margin:0;color:var(--cp-muted);text-wrap:balance}
-#atlasCompare .cp-conditions dd:last-child{display:flex;flex-wrap:wrap;column-gap:1.3em}
-#atlasCompare .cp-controls{padding:15px 0;display:grid;grid-template-columns:auto minmax(110px,1fr) auto;gap:18px;align-items:center;background:var(--cp-bg);position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)}
-#atlasCompare .cp-row{gap:10px;justify-content:space-between}
-#atlasCompare label{font-weight:600}
-#atlasCompare output{min-width:4.5ch;text-align:right;font:bold 16px/1.5 monospace;letter-spacing:.2px}
-#atlasCompare input[type=range]{width:100%;height:38px;margin:0;accent-color:var(--a);cursor:pointer}
-#atlasCompare .cp-options{gap:6px}
-#atlasCompare :is(.cp-options,.cp-switch,.cp-view) button,#atlasCompare .cp-select{color:#cfdae3;background:transparent}
-#atlasCompare button[aria-pressed=true]{color:var(--a);background:#193530;border-color:#548477;font-weight:700}
-#atlasCompare button:hover{border-color:var(--a)}
-#atlasCompare .cp-switch,#atlasCompare .cp-view{display:none}
-#atlasCompare .cp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.5vw,24px);margin:24px 0}
-#atlasCompare .cp-grid.cp-double{grid-template-columns:repeat(2,minmax(0,1fr))}
-#atlasCompare figure{margin:0;min-width:0;display:flex;flex-direction:column}
-#atlasCompare canvas{display:block;width:100%;height:auto;aspect-ratio:5/3;background:#070b11;border:1px solid #ffffff18;border-radius:10px}
-#atlasCompare figure[data-selected=true] canvas{border-color:var(--a)}
-#atlasCompare figcaption{display:flex;flex:1;flex-direction:column;align-items:flex-start;padding:16px 0 0}
-#atlasCompare .cp-name{font-size:13px;line-height:1.55;color:var(--cp-muted);display:flex;gap:8px;align-items:center;width:100%}
-#atlasCompare .cp-select{margin-left:auto;min-width:5em;padding:6px 8px}
-#atlasCompare h2{font-size:clamp(17px,1.4vw,21px);line-height:1.5;letter-spacing:-.01em;margin:5px 0}
-#atlasCompare figcaption p{flex:1;margin-bottom:16px}
-#atlasCompare .cp-edit{display:flex;align-items:center;gap:18px;background:#193530;color:var(--a);border-color:#3d695e}
-#atlasCompare .cp-edit:hover{background:var(--a);color:#10241f}
-#atlasCompare .cp-reading{display:block;color:var(--a);margin-top:4px}
-#atlasCompare .cp-links{gap:10px 24px;margin-top:10px;padding:14px 0;border-top:1px solid var(--line)}
-#atlasCompare .cp-links a{display:inline-flex;min-height:40px;align-items:center}
-#atlasCompare .cp-links [aria-current]{color:var(--a);text-decoration:underline;text-underline-offset:6px}
-@media(max-width:910px){
- #atlasCompare .cp-controls{grid-template-columns:minmax(0,1fr) auto;gap:0 18px;padding:8px 0}
- #atlasCompare .cp-options{grid-row:1/3;grid-column:2}
- #atlasCompare .cp-grid{gap:14px}
- #atlasCompare .cp-name{gap:5px;font-size:12px}
-}
-@media(max-width:730px){
- #atlasCompare .cp-head{min-height:62px;gap:10px}
- #atlasCompare .atlasBrand{font-size:18px;gap:5px}
- #atlasCompare .atlasBrand svg{width:26px;height:26px}
- #atlasCompare .cp-head .cp-back{font-size:13px;display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
- #atlasCompare .cp-share{flex-direction:column;gap:3px;margin-left:auto}
- #atlasCompare .cp-share small{font-size:12px}
- #atlasCompare .cp-copy{min-width:0;padding:8px 10px}
- #atlasCompare .cp-grid,#atlasCompare .cp-grid.cp-double{grid-template-columns:1fr;gap:28px;margin:16px 0}
- #atlasCompare .cp-intro{margin:16px 0 4px}
- #atlasCompare .cp-intro p{font-size:14px;line-height:1.65}
- #atlasCompare .cp-conditions{font-size:13px;gap:4px 10px;margin-top:10px}
- #atlasCompare .cp-controls{grid-template-columns:auto minmax(0,1fr);gap:3px 10px;padding:8px 0 12px}
- #atlasCompare .cp-options{grid-column:1/3;grid-row:2}
- #atlasCompare .cp-options,#atlasCompare .cp-switch{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
- #atlasCompare :is(.cp-options,.cp-switch,.cp-view) button{padding:7px 2px;font-size:13px;min-height:44px}
- #atlasCompare .cp-row{gap:5px;font-size:13px}
- #atlasCompare .cp-view{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}
- #atlasCompare .cp-view button{padding-inline:10px;border-radius:7px}
- #atlasCompare .cp-view span{margin-right:auto;color:var(--cp-muted)}
- #atlasCompare .cp-switch button{border-radius:7px}
- #atlasCompare [data-view=list] .cp-switch,#atlasCompare [data-view=single] .cp-select{display:none}
- /* Stack all candidates in the same grid cell. The tallest caption reserves
-    its space even when hidden, so switching at the end never scrolls the page. */
- #atlasCompare [data-view=single] .cp-grid{margin-top:10px;gap:0}
- #atlasCompare [data-view=single] figure{grid-area:1/1}
- #atlasCompare [data-view=single] figure[data-selected=false]{visibility:hidden}
- #atlasCompare .cp-grid figcaption{padding-top:10px}
- #atlasCompare .cp-edit,#atlasCompare .cp-select{min-height:44px}
- #atlasCompare .cp-links{gap:6px 16px}
- #atlasCompare .cp-links a{font-size:13px}
-}
-@media(max-width:420px){
- #atlasCompare .atlasBrand svg{display:none}
- #atlasCompare .cp-head{gap:7px}
- #atlasCompare .cp-head button{padding-inline:7px}
- #atlasCompare h1{font-size:clamp(22px,6.5vw,26px)}
-}
-@media(max-height:460px){#atlasCompare .cp-controls{position:static}}
-`;
   const page=document.createElement('div');
-  root.append(style,page);
+  root.append(page);
   let frame=0,resetMessage;
+  const get=s=>page.querySelector(s);
+  const header=()=>`
+      <div class="cp-head">
+        <a class="atlasBrand" href="#home" aria-label="Form Atlas トップ">Form Atlas</a>
+        <a class="cp-back" href="#comparisons">比較一覧</a>
+        <div class="cp-share">
+          <small id="cpShareInfo"></small>
+          <button class="cp-copy" type="button" aria-live="polite" aria-describedby="cpShareInfo">比較リンクをコピー</button>
+        </div>
+        <input class="cp-url" type="text" aria-label="この比較の共有リンク" readonly hidden>
+      </div>
+    `;
+  const navigation=key=>`
+      <div class="cp-links" role="navigation" aria-label="ほかの比較">
+        ${keys.map(k=>`<a href="#compare-${k}" ${k===key?'aria-current="page"':''}>${sets[k].short}</a>`).join('')}
+      </div>`;
+  function bindHeader(){
+    const logo=document.getElementById('logo')?.cloneNode(true);
+    if(logo){logo.removeAttribute('id');logo.setAttribute('aria-hidden','true');get('.atlasBrand').prepend(logo)}
+  }
+  function bindShare(hash){
+    const copy=get('.cp-copy'),url=get('.cp-url');
+    function remember(){
+      const next=hash();
+      if(location.hash!==next)history.replaceState(history.state,'',next);
+      copy.textContent='比較リンクをコピー';
+      if(!url.hidden)url.value=new URL(next,location.href).href;
+    }
+    copy.onclick=async()=>{
+      const link=new URL(hash(),location.href).href;
+      clearTimeout(resetMessage);
+      try{
+        await navigator.clipboard.writeText(link);
+        if(link!==new URL(hash(),location.href).href)return;
+        url.hidden=true;
+        copy.textContent='コピーしました';
+        resetMessage=setTimeout(()=>copy.textContent='比較リンクをコピー',2200);
+      }catch{
+        url.value=new URL(hash(),location.href).href;
+        url.hidden=false;
+        url.focus();url.select();
+        copy.textContent='リンクを選択中';
+      }
+    };
+    return remember;
+  }
   function hide(){
     cancelAnimationFrame(frame);
     clearTimeout(resetMessage);
@@ -178,6 +136,7 @@ export function setupComparisons({root,render,open}){
     // Explicit links, including legacy links without a study number, must
     // resolve identically in an empty tab and after another comparison.
     const params=new URLSearchParams(path==='#compare-'+key?query:'');
+    if(key==='exposure'){showExposure(spec,params,query);return}
     const value=params.get('value'),trace=params.get('trace'),study=Number(params.get('study'));
     const state=!query&&memory.has(key)?memory.get(key):{
       value:/^\d{1,3}$/.test(value)?Math.min(100,Number(value)):spec.initial,
@@ -187,17 +146,8 @@ export function setupComparisons({root,render,open}){
     };
     memory.set(key,state);
     page.innerHTML=`
-      <div class="cp-head">
-        <a class="atlasBrand" href="#home" aria-label="Form Atlas トップ">Form Atlas</a>
-        <a class="cp-back" href="#comparisons">比較一覧</a>
-        <div class="cp-share">
-          <small id="cpShareInfo"></small>
-          <button class="cp-copy" type="button" aria-live="polite" aria-describedby="cpShareInfo">比較リンクをコピー</button>
-        </div>
-        <input class="cp-url" type="text" aria-label="この比較の共有リンク" readonly hidden>
-      </div>
+      ${header()}
       <div class="cp-intro">
-        <div class="atlasKicker">COMPARISON　0${keys.indexOf(key)+1} / 03</div>
         <h1>${spec.title}</h1>
         <p>${spec.lead}</p>
         <dl class="cp-conditions">
@@ -234,26 +184,16 @@ export function setupComparisons({root,render,open}){
             </figcaption>
           </figure>`).join('')}
       </div>
-      <div class="cp-links" role="navigation" aria-label="ほかの比較">
-        ${keys.map(k=>`<a href="#compare-${k}" ${k===key?'aria-current="page"':''}>${sets[k].short}</a>`).join('')}
-      </div>`;
-    const get=s=>page.querySelector(s);
-    const logo=document.getElementById('logo')?.cloneNode(true);
-    if(logo){logo.removeAttribute('id');logo.setAttribute('aria-hidden','true');get('.atlasBrand').prepend(logo)}
+      ${navigation(key)}`;
+    bindHeader();
     const range=get('#cpRange'),output=get('output'),reading=get('.cp-reading');
     const options=page.querySelectorAll('.cp-options button'),canvases=page.querySelectorAll('canvas');
     const figures=page.querySelectorAll('figure'),picks=page.querySelectorAll('.cp-select');
     const switches=page.querySelectorAll('.cp-switch button'),views=page.querySelectorAll('.cp-view button');
-    const copy=get('.cp-copy'),url=get('.cp-url');
     const recipe=i=>makeRecipe(spec,i,state.value,state.trace);
     const hash=()=>'#compare-'+key+'?value='+state.value+(isTrace?'&trace='+state.trace:'')
       +'&study='+state.study+(state.view==='list'?'&view=list':'');
-    function remember(){
-      const next=hash();
-      if(location.hash!==next)history.replaceState(history.state,'',next);
-      copy.textContent='比較リンクをコピー';
-      if(!url.hidden)url.value=new URL(next,location.href).href;
-    }
+    const remember=bindShare(hash);
     function showSelection(){
       page.dataset.view=state.view;
       views.forEach(button=>button.setAttribute('aria-pressed',button.dataset.viewMode===state.view));
@@ -282,7 +222,7 @@ export function setupComparisons({root,render,open}){
       canvases.forEach((canvas,i)=>render(canvas,recipe(i)));
     }
     function refresh(initial=false){
-      range.value=state.value;
+      range.value=state.value;range.style.setProperty('--fill',state.value+'%');
       output.value=state.value+spec.unit;
       range.setAttribute('aria-valuetext',output.value);
       options.forEach((button,i)=>button.setAttribute('aria-pressed',spec.steps[i][0]===(isTrace?state.trace:state.value)));
@@ -306,31 +246,76 @@ export function setupComparisons({root,render,open}){
       select(i);
       open(recipe(i));
     });
-    copy.onclick=async()=>{
-      const link=new URL(hash(),location.href).href;
-      clearTimeout(resetMessage);
-      try{
-        await navigator.clipboard.writeText(link);
-        if(link!==new URL(hash(),location.href).href)return;
-        url.hidden=true;
-        copy.textContent='コピーしました';
-        resetMessage=setTimeout(()=>copy.textContent='比較リンクをコピー',2200);
-      }catch{
-        url.value=new URL(hash(),location.href).href;
-        url.hidden=false;
-        url.focus();url.select();
-        copy.textContent='リンクを選択中';
-      }
-    };
     showSelection();
     refresh(true);
   }
+  function showExposure(spec,params,query){
+    // Two independent exposures of the same frame. Keep the 505 seed, palette,
+    // speed and waveform identical so the difference can be read directly.
+    const choices=['a','b'];
+    const original=spec.previews.map(([, ,value])=>value);
+    const values=(!query&&memory.get('exposure'))||choices.map((key,i)=>{
+      const raw=params.get(key);
+      return /^\d{1,3}$/.test(raw)&&+raw>=8&&+raw<=310?+raw:original[i];
+    });
+    memory.set('exposure',values);
+    delete page.dataset.view;
+    const hash=()=>'#compare-exposure?a='+values[0]+'&b='+values[1];
+    page.innerHTML=`
+      ${header()}
+      <div class="cp-intro">
+        <div class="cp-title"><h1>${spec.title}</h1><button type="button" class="cp-reset">初期値に戻す　↺</button></div>
+        <p>${spec.summary}</p>
+      </div>
+      <div class="cp-grid cp-double cp-exposure">
+        ${choices.map(k=>`
+          <figure>
+            <canvas width="900" height="540" role="img" aria-label="長時間露光の彫刻　案 ${k.toUpperCase()}" aria-describedby="cpValue-${k}"></canvas>
+            <figcaption>
+              <div class="cp-name"><b>505　/　${k.toUpperCase()}</b>
+                <button type="button" class="cp-edit" aria-label="案 ${k.toUpperCase()} をこの設定で編集">この設定を試す　↗</button>
+              </div>
+              <div class="cp-row"><label for="cpRange-${k}">${spec.label}</label>
+              <output id="cpValue-${k}" for="cpRange-${k}"></output></div>
+              <input type="range" aria-label="案 ${k.toUpperCase()} の${spec.label}" min="8" max="310" id="cpRange-${k}">
+            </figcaption>
+          </figure>`).join('')}
+      </div>
+      ${navigation('exposure')}`;
+    bindHeader();
+    get('#cpShareInfo').textContent='2案の設定を共有';
+    const remember=bindShare(hash);
+    const recipe=i=>makeRecipe(spec,0,values[i]);
+    const figures=[...page.querySelectorAll('figure')];
+    const paint=()=>{
+      frame=0;
+      figures.forEach((figure,i)=>render(figure.querySelector('canvas'),recipe(i)));
+    };
+    const update=()=>{
+      figures.forEach((figure,i)=>{
+        const range=figure.querySelector('input');
+        range.value=values[i];
+        range.style.setProperty('--fill',(values[i]-8)/302*100+'%');
+        figure.querySelector('output').value=String(values[i]);
+      });
+    };
+    const change=()=>{
+      update();remember();
+      if(!frame)frame=requestAnimationFrame(paint);
+    };
+    figures.forEach((figure,i)=>{
+      figure.querySelector('input').oninput=e=>{values[i]=Number(e.target.value);change()};
+      figure.querySelector('.cp-edit').onclick=()=>open(recipe(i));
+    });
+    get('.cp-reset').onclick=()=>{values.splice(0,2,...original);change()};
+    update();paint();
+  }
   const entries=keys.map(key=>{
     const spec=sets[key];
-    const keywords=[...spec.aliases,spec.short,spec.title,spec.summary,spec.label,spec.lead,spec.change,...spec.conditions,
-      ...spec.choices,...spec.steps.map(([,label])=>label),...spec.items.flatMap(([,name,role,observe])=>[name,role,observe])];
+    const keywords=[...spec.aliases,spec.short,spec.title,spec.summary,spec.label,spec.lead,spec.change,...(spec.conditions||[]),
+      ...(spec.choices||[]),...(spec.steps||[]).map(([,label])=>label),...spec.items.flatMap(([,name,role,observe])=>[name,role,observe])];
     return {key,direction:spec.direction,title:spec.title,short:spec.short,numbers:spec.items.map(item=>item[0]),
-      summary:spec.summary,keywords:[...new Set(keywords)],cover:makeRecipe(spec,spec.cover),
+      summary:spec.summary,keywords:[...new Set(keywords.filter(Boolean))],cover:makeRecipe(spec,spec.cover),
       covers:spec.previews.map(([i,,value,trace])=>makeRecipe(spec,i,value,trace)),
       coverLabels:spec.previews.map(([,label])=>label)};
   });

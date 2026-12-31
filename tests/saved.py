@@ -21,13 +21,15 @@ with sync_playwright() as pw:
     grid = p.locator("#savedGrid")
     cards = grid.locator(".savedStudy")
     query = p.locator("#savedQuery")
-    expect(query).to_be_visible()
+    expect(query).to_be_hidden()
+    expect(p.locator("#savedResult a")).to_have_attribute("href", "#browse")
     expect(p.locator("#savedResult")).to_contain_text("まだ設定がありません")
     # Recipes from the original saved list have no associated metadata.
     p.evaluate("([name,items])=>localStorage.setItem(name,JSON.stringify(items))",
                [storage, [study(1), study(3), "#study-99999?invalid"]])
     p.reload()
     expect(cards).to_have_count(2)
+    expect(query).to_be_visible()
     query.fill("２６９")
     expect(cards).to_have_count(2)
     assert p.url.endswith("#saved")

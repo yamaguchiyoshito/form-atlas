@@ -1,0 +1,68 @@
+"""Front plates, darkroom and editor must show one continuous study."""
+from pathlib import Path
+import os
+import sys
+from playwright.sync_api import expect, sync_playwright
+
+url = sys.argv[1] if len(sys.argv) > 1 else Path('dist/FormAtlas.html').resolve().as_uri()
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'), args=['--disable-gpu'])
+    errors = []
+    for width in (1360, 390):
+        p = browser.new_page(viewport={'width': width, 'height': 900}, reduced_motion='reduce')
+        p.on('pageerror', lambda error: errors.append(str(error)))
+        p.goto(url)
+        canvas = p.locator('#featureCanvas')
+        slider = p.locator('#featureRange')
+        play = p.locator('#featurePause')
+        edit = p.locator('#featureOpen')
+        expect(p.locator('#featureQuestion')).to_contain_text('光の線は、')
+        expect(play).to_have_attribute('aria-pressed', 'false')
+        expect(slider).to_have_value('154')
+        p.evaluate("window.firstCanvas=document.querySelector('#featureCanvas').toDataURL()")
+        slider.press('ArrowLeft')
+        expect(slider).to_have_value('153')
+        assert canvas.evaluate("c => c.toDataURL() !== window.firstCanvas")
+        expect(p.locator('#featureCompare')).to_have_attribute('href', '#compare-exposure?a=36&b=153')
+        p.click('#featureFull')
+        expect(p.locator('#plateRoom[open] canvas')).to_be_visible()
+        assert canvas.evaluate("c => (window.still=c.toDataURL()).length>5000")
+        play.click()
+        p.wait_for_function("document.querySelector('#featureCanvas').toDataURL() !== window.still")
+        play.click()
+        paused = edit.get_attribute('href')
+        assert paused.startswith('#study-505?v=153')
+        p.keyboard.press('Escape')
+        expect(p.locator('#plateRoom')).to_be_hidden()
+        expect(p.locator('#featureFull')).to_be_focused()
+        edit.click()
+        expect(p.locator('#atlasStudio')).to_be_visible()
+        assert p.url.endswith(paused)
+        p.click('.atlasBack')
+        expect(slider).to_have_value('153')
+        expect(edit).to_have_attribute('href', paused)
+        seen = set()
+        for _ in range(14):
+            seen.add(edit.get_attribute('href').split('?')[0])
+            assert canvas.evaluate('c=>c.toDataURL().length>5000')
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            p.click('#featureNext')
+        assert len(seen) == 14
+        p.click('#featureFull')
+        p.keyboard.press('ArrowRight')
+        expect(p.locator('#featureLabel')).to_contain_text('放散虫の透かし殻')
+        p.keyboard.press('ArrowLeft')
+        p.click('#exitRoom')
+        p.click('#featureDirection')
+        expect(p.locator('#directionDetail')).to_be_visible()
+        assert p.url.endswith('#direction-temporal-echoes')
+        p.click('#directionDetail [aria-haspopup="dialog"]')
+        expect(p.locator('#plateRoom[open] canvas')).to_be_visible()
+        p.keyboard.press('Escape')
+        p.click('#directionReference summary')
+        expect(p.locator('#directionReference a').first).to_be_visible()
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        assert not errors, errors
+        print('OK plates', width)
+        p.close()
+    browser.close()

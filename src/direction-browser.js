@@ -10,6 +10,7 @@ export function setupDirectionBrowser({$,directions,node,makeLink,remember}){
     const terms=normalize([d.category,d.title,d.name,d.blurb,d.intent,...d.keywords,ref.artist,ref.work,ref.year,ref.source,...d.sections.map(s=>s.title)].join(' '));
     return {a,d,terms,caption};
   });
+  const onCover=[0,3,8,40];
   let topic='';
   for(const value of ['',...categories]){
     const btn=node('button',value||'すべて');
@@ -23,7 +24,7 @@ export function setupDirectionBrowser({$,directions,node,makeLink,remember}){
     const words=normalize(input.value).split(/\s+/);
     let count=0;
     for(const [i,{a,d,terms,caption}] of entries.entries()){
-      a.hidden=landing?i>=4:!!(topic&&d.category!==topic)||!words.every(w=>terms.includes(w));
+      a.hidden=landing?!onCover.includes(i):!!(topic&&d.category!==topic)||!words.every(w=>terms.includes(w));
       caption.hidden=landing;
       if(!a.hidden)count++;
     }
@@ -45,13 +46,13 @@ export function setupDirectionBrowser({$,directions,node,makeLink,remember}){
   }
   function reference(d){
     const ref=d.reference;
-    const subject=node('div'),about=node('div');
+    const group=node('details'),subject=node('summary');
+    group.id='directionReference';
     const source=makeLink(ref.url,ref.source+' で作品を見る ↗','dir-source');
     source.target='_blank';source.rel='noopener noreferrer';
-    subject.append(node('small','参考作品　/　'+d.category),node('h2',ref.work),node('p',ref.artist+'　'+ref.year.replace(/^(\d{4})$/,'$1年')));
-    about.append(node('p',ref.context),source);
-    $('directionReference').replaceChildren(subject,about);
-    $('directionDetail').append(makeLink('#gallery?direction='+d.id,'6作例をギャラリーで見比べる ↗','dir-gallery'));
+    subject.append(node('small','参考作品'),node('span',ref.artist+' 《'+ref.work+'》'));
+    group.append(subject,node('p',ref.artist+'　'+ref.year.replace(/^(\d{4})$/,'$1年')),node('p',ref.context),source);
+    $('directionDetail').append(group,makeLink('#gallery?direction='+d.id,'6作例をギャラリーで見比べる →','dir-gallery'));
   }
   return {show,reference};
 }

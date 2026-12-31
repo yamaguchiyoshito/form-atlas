@@ -1,6 +1,119 @@
+import { palettes, paletteNames } from './palettes.js';
+
+// Keep the original picker and Tweakpane instances. Every study, including
+// those with special input modes, continues to use the same editor state.
+function setupPlateControls($){
+  const root=$('atlasStudio'),panel=$('panel');
+  const row=document.createElement('div');
+  row.className='plateNavigation';
+  root.querySelector('header').after(row);
+  row.append(root.querySelector('.atlasBack'),$('index'));
+
+  const label=$('paletteName'),lock=$('paletteLock');
+  const picker=document.createElement('details');
+  picker.id='paletteDisclosure';
+  const heading=document.createElement('summary');
+  const swatch=document.createElement('span');
+  swatch.className='activeSwatch';swatch.setAttribute('aria-hidden','true');
+  const fixed=document.createElement('small');
+  fixed.textContent='固定中';fixed.hidden=!lock.checked;
+  lock.addEventListener('change',()=>fixed.hidden=!lock.checked);
+  heading.append('配色',fixed,swatch,label);
+  const old=root.querySelector('.palette-head');
+  old.replaceWith(picker);
+  picker.append(heading,lock.closest('label'),$('colors'));
+  // Close the picker after a selection, keeping keyboard focus on its summary.
+  $('colors').addEventListener('click',event=>{
+    if(!event.target.closest('button')||!picker.open)return;
+    picker.open=false;
+    heading.focus({preventScroll:true});
+  });
+
+  const more=document.createElement('button');
+  more.id='moreParams';more.type='button';
+  panel.after(more);
+  let previous,expanded=false;
+  function showAll(open){
+    expanded=open;
+    panel.classList.toggle('allParams',open);
+    more.setAttribute('aria-expanded',String(open));
+  }
+  more.onclick=event=>{
+    showAll(!expanded);
+    if(expanded){
+      const first=panel.querySelectorAll('.tp-sldv_t')[1];
+      first?.scrollIntoView({block:'nearest'});
+      if(!event.detail)first?.focus();
+    }
+  };
+  const actions=root.querySelector('.controlHeading');
+  const save=document.createElement('button');
+  save.id='quickSave';save.type='button';save.textContent='設定を残す';
+  actions.replaceChildren(save,$('reset'));
+  picker.after(actions);
+  const feedback=document.createElement('p');
+  feedback.id='quickStatus';feedback.setAttribute('role','status');
+  actions.after(feedback);
+  const notice=document.createElement('p');
+  notice.className='studyNotice';
+  feedback.after(notice);
+  let timer;
+  save.onclick=()=>{
+    $('saveRecipe').click();
+    feedback.textContent=$('recipeStatus').textContent;
+    $('recipeStatus').textContent='';
+    clearTimeout(timer);
+    timer=setTimeout(()=>feedback.textContent='',4000);
+  };
+  let watch;
+  return (n,params,warning)=>{
+    if(n!==previous){
+      picker.open=false;
+      expanded=false;
+      previous=n;
+    }
+    feedback.textContent='';
+    notice.hidden=!(n>=85&&n<=180);
+    notice.textContent=notice.hidden?'':warning;
+    const current=palettes[paletteNames.indexOf(label.textContent)];
+    swatch.replaceChildren(...current.map(color=>{
+      const block=document.createElement('span');
+      block.style.background=color;
+      return block;
+    }));
+    const rows=[...panel.querySelectorAll('.tp-lblv')];
+    more.hidden=rows.length<2;
+    const titles=params.slice(1).map(([title])=>title.replace('％',''));
+    more.textContent=titles.join('・').length<23?titles.join('・'):'ほかの調整項目（'+titles.length+'）';
+    more.setAttribute('aria-controls',rows.slice(1).map((row,i)=>row.id='extraParam'+i).join(' '));
+    showAll(expanded);
+    watch?.disconnect();
+    watch=new MutationObserver(records=>{
+      for(const {target} of records){
+        const input=target.closest('.tp-lblv').querySelector('input');
+        target.parentElement.setAttribute('aria-valuenow',input.value);
+      }
+    });
+    rows.forEach((row,i)=>{
+      const [title,,min,max]=params[i],input=row.querySelector('input'),track=row.querySelector('.tp-sldv_t');
+      if(!input)return;
+      input.setAttribute('aria-label',title+'の値');
+      if(track){
+        track.setAttribute('role','slider');
+        track.setAttribute('aria-label',title);
+        track.setAttribute('aria-valuemin',min);
+        track.setAttribute('aria-valuemax',max);
+        track.setAttribute('aria-valuenow',input.value);
+        watch.observe(track.querySelector('.tp-sldv_k'),{attributes:true,attributeFilter:['style']});
+      }
+    });
+  };
+}
+
 // Prompts use the actual parameter and a visible cue. Other studies keep their
 // original catalog instructions and can acquire dedicated prompts independently.
 export function setupStudioUI({$,visuals,related,studyNotes,data,cases,makeLink,saved,captureRecipe,studyLink,readRecipe}){
+  const plate=setupPlateControls($);
   const tips={
     1753:'通行の記憶を68から0に下げて、右端の白い点の偏りを見てください。',
     1754:'混雑の影響を0と68で切り替えて、線が別の出口へ分かれる様子を見てください。',
@@ -51,6 +164,7 @@ export function setupStudioUI({$,visuals,related,studyNotes,data,cases,makeLink,
       n<=456?'パラメータ・配色・シードを記録します。操作履歴や補助表示は含まれません。':
       'パラメータ・配色・シードと現在のフレームを記録します。';
     $('settingNote').textContent=warning;
+    plate(n,data[i].slice(5),warning);
     $('pngNote').textContent=n>=85&&n<=96?'比較線を含めず、変換後の画像全体を書き出します。':'いまの一枚を画像として保存します。';
     $('tip').textContent=tips[n]||data[i][3];
     reading.hidden=!note;

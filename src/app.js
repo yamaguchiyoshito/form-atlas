@@ -1,5 +1,5 @@
-import { setupAtlasHome } from './home.js?v=vg1';
-import { setupFullscreen } from './fullscreen.js?v=fade';
+import { setupAtlasHome } from './home.js?v=paper1';
+import { setupFullscreen } from './fullscreen.js?v=paper1';
 import { palettes, palettePicker, paintPalette } from './palettes.js';
 import { lighting } from './renderers/lighting.js';
 import { atelier } from './renderers/atelier.js';
@@ -20,7 +20,7 @@ import { extensions } from './extensions.js?v=adaptive1776';
 import { setupExport } from './export/controller.js';
 const renderers = [lighting,atelier,press,textile,glass,darkroom,warpAtlas,reorderAtlas,featureAtlas,colorAtlas,sampleAtlas,modelAtlas,symbolAtlas,penAtlas];
 const $=id=>document.getElementById(id),W=900,H=540,TAU=2*Math.PI,{sin,cos,sqrt,floor,abs,min,max,exp}=Math,bg='#070b11';
-for(let i=0;i<12;i++)$('logo').innerHTML+='<ellipse rx="6" ry="16" fill="none" stroke="#8ee7cc" stroke-width=".9" transform="rotate('+i*15+')"/>';
+for(let i=0;i<12;i++)$('logo').innerHTML+='<ellipse rx="6" ry="16" fill="none" stroke="currentColor" stroke-width=".9" transform="rotate('+i*15+')"/>';
 
 
 const data = [], groupOf = [], plugins = new Map();

@@ -1,0 +1,204 @@
+/* A plate and its controls. The drawing retains its own palette and 5:3 ratio. */
+#atlasStudio{--a:var(--accent);color:var(--ink)}
+#atlasStudio header{display:flex;justify-content:space-between;min-height:94px;height:auto;gap:16px;position:relative;z-index:5}
+#atlasStudio .atlasBrand{display:flex;align-items:center;gap:10px;color:var(--ink);white-space:nowrap}
+#atlasStudio .atlasBrand strong{display:inline;font:normal 31px/1.06 var(--serif);letter-spacing:-.05em}
+#atlasStudio #logo{display:block;width:32px;height:32px}
+#logo ellipse{stroke:currentColor}
+#studyActions{gap:26px}
+#atlasStudio .studyMenu summary{display:flex;align-items:center;min-height:44px;padding:0;color:var(--ink);background:none;border:0;border-radius:0;cursor:pointer;font-size:14px}
+#atlasStudio .studyMenu summary:after{content:"＋";font-size:13px;margin-left:6px;color:var(--soft)}
+#atlasStudio .studyMenu[open] summary:after{content:"−"}
+#atlasStudio .studyMenu:not([open]) .toolMenu{display:none}
+#atlasStudio :is(a,button,summary):hover{color:var(--accent);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+#atlasStudio .toolMenu{top:calc(100% - 8px);padding:20px 22px;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:0;box-shadow:0 14px 36px #231d1414;overflow:auto;max-height:70dvh}
+#atlasStudio .toolMenu :is(p,a){font-size:13px;line-height:1.8;color:var(--soft)}
+#atlasStudio .toolMenu button{display:block;font-size:14px;text-align:center;min-height:42px;border:1px solid var(--line);padding:8px;background:transparent;color:var(--ink);border-radius:0;font-weight:400}
+#atlasStudio :is(#quickSave,#saveRecipe,#save,#gifGo){background:var(--ink);border:0;color:var(--paper);padding:10px 23px;border-radius:0;font-size:14px;font-weight:400;min-height:44px}
+#atlasStudio :is(#quickSave,#saveRecipe,#save,#gifGo):hover{background:var(--accent);color:var(--paper);text-decoration:none}
+#atlasStudio :is(.plateNavigation,.studyHeading){display:flex;align-items:baseline;justify-content:space-between;gap:14px;min-width:0}
+#atlasStudio .plateNavigation{padding:clamp(30px,3.2vw,52px) 0 0;font-size:14px}
+#atlasStudio :is(.atlasBack,#index){color:var(--soft);font:inherit}
+#atlasStudio #index{font:12px/1.6 var(--mono);letter-spacing:.055em}
+#atlasStudio .studyHeading{padding:23px 0 29px;justify-content:flex-start;gap:6px 20px;flex-wrap:wrap}
+#atlasStudio #jp{font:500 clamp(29px,2.8vw,42px)/1.5 var(--serif);letter-spacing:.045em;overflow-wrap:anywhere}
+#atlasStudio #title{display:inline;font:italic 18px/1.5 var(--serif);color:var(--soft);letter-spacing:.02em}
+#atlasStudio #recipeUrl{color:var(--ink);background:var(--wash);border-color:var(--line)}
+#atlasStudio main{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);align-items:start;gap:6.5%;border:0;background:none;overflow:visible}
+#atlasStudio article{display:block;min-width:0;color:var(--ink);background:none}
+#atlasStudio #stage:not(.expanded){width:100%;max-width:none;background:#141518;margin:0}
+#atlasStudio article nav,#atlasStudio #traceNav{display:flex;flex-wrap:wrap;gap:2px clamp(12px,1.5vw,25px);padding:9px 0 0;align-items:center;background:none;border:0;color:var(--ink);font-size:13px}
+#atlasStudio #traceNav{display:block}
+#atlasStudio article nav button,#atlasStudio #restoreTrace{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font:inherit;min-height:40px;min-width:0;background:none;color:var(--ink);padding:2px 0;border:0;border-radius:0}
+#atlasStudio :is(#animNav,#mapNav,#pressNav) button{padding:2px 0}
+#atlasStudio article nav button:is([aria-pressed=true],.active,.on){background:none;color:var(--accent);text-decoration:underline;text-underline-offset:6px;font-weight:600;outline-color:var(--accent)}
+#atlasStudio article nav :is(#play,#cutPlay,#openImage){min-width:0;color:var(--accent)}
+#atlasStudio article :is(small,output,b){color:var(--soft);font-size:12px;font-weight:400}
+#atlasStudio article nav :is(#time,#seed,#plateStatus){font:12px/1.5 var(--mono);letter-spacing:.045em}
+#atlasStudio article nav select,#atlasStudio aside select,#atlasStudio #group,#atlasStudio #gifBox select{background:var(--paper);border:0;border-bottom:1px solid var(--rule);padding:6px 6px 6px 0;min-width:0;border-radius:0;color:var(--ink);font-size:14px;min-height:38px}
+#atlasStudio aside{padding:0;border:0;min-width:0;overflow-wrap:anywhere}
+#atlasStudio aside .startHere b{display:none}
+#atlasStudio aside #tip{font-size:16px;line-height:2;color:var(--ink);margin:0 0 22px;padding:0;border:0}
+#atlasStudio aside :is(#desc,#studyReading,#visualReading,#glslPanel){margin:0;padding:0;font-size:14px;line-height:1.85;border-top:1px solid var(--line);color:var(--soft)}
+#atlasStudio aside #desc{padding:20px 0}
+#atlasStudio aside details>summary,#atlasStudio #moreParams{display:flex;align-items:center;width:100%;text-align:left;gap:12px;min-height:53px;padding:12px 0;color:var(--ink);font:inherit;font-size:14px;line-height:1.5;cursor:pointer;list-style:none;white-space:normal}
+#atlasStudio aside summary::-webkit-details-marker{display:none}
+#atlasStudio aside summary:after,#atlasStudio #moreParams:after{content:"＋";color:var(--soft);margin-left:auto}
+#atlasStudio aside details[open] summary:after,#atlasStudio #moreParams[aria-expanded=true]:after{content:"−"}
+#atlasStudio aside dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:9px 17px;margin:0 0 18px;font-size:13px}
+#atlasStudio aside dd{margin:0;color:var(--ink)}
+#atlasStudio aside details p{color:var(--soft);font-size:13px}
+#atlasStudio aside details:last-child{border-bottom:1px solid var(--line)}
+#atlasStudio aside #glslSource{color:var(--ink);background:var(--wash);padding:12px}
+#atlasStudio aside button,#atlasStudio #gifCancel{background:none;border:0;padding:3px 0;min-height:36px;font:inherit;font-size:13px;font-weight:400;color:var(--ink);border-radius:0}
+
+/* Leave Tweakpane's number input, keyboard support and drag binding intact.
+   Numeric values sit above, outside the full-width slider track. */
+#panel{--tp-input-foreground-color:var(--ink);--tp-input-background-color:transparent;--tp-base-font-family:inherit;--tp-label-foreground-color:var(--ink);--tp-container-unit-size:32px;--tp-input-background-color-hover:var(--wash);--tp-input-background-color-focus:var(--wash);--tp-input-background-color-active:var(--wash)}
+#atlasStudio #panel .tp-lblv{position:relative;display:block;font:400 14px/1.6 "Helvetica Neue",Arial,"Hiragino Sans","Noto Sans CJK JP",sans-serif;margin:0 0 13px}
+#atlasStudio #panel:not(.allParams) .tp-lblv:not(:first-child){display:none}
+#panel .tp-lblv .tp-lblv_l{height:auto;min-height:30px;padding:4px 82px 0 0;overflow:visible;word-break:normal}
+#panel .tp-lblv .tp-lblv_v,#panel .tp-sldtxtv_s{width:100%;max-width:none;margin:0;padding:0}
+#panel .tp-sldtxtv_t{position:absolute;right:0;top:0;width:80px;max-width:none;margin:0;padding:0}
+#panel input.tp-txtv_i{font:14px/1.6 var(--mono);border-radius:0;padding-right:2px;color:var(--ink);text-align:right}
+#panel .tp-txtv_k:before{opacity:0}
+#panel .tp-sldv_t{margin:0 7px}
+#panel .tp-sldv_t:before,#panel .tp-sldv_k:before{height:1px;background:var(--rule)}
+#panel .tp-sldv_k:before{background:var(--ink)}
+#panel .tp-sldv_k:after{height:13px;width:13px;border-radius:50%;right:-6.5px;background:var(--ink);box-shadow:0 0 0 3px var(--paper)}
+#panel .tp-sldv_t:is(:hover,:focus-visible) .tp-sldv_k:after{background:var(--accent)}
+#panel :is(.tp-sldv_t,input):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#atlasStudio #moreParams,#atlasStudio #paletteDisclosure{border-top:1px solid var(--line)}
+#atlasStudio #paletteDisclosure summary:after{margin-left:0}
+#atlasStudio .activeSwatch{display:flex;align-items:center;margin-left:auto;flex:none;outline:1px solid #0001}
+.activeSwatch span{display:block;width:18px;height:16px}
+#atlasStudio #paletteName{color:var(--ink);font:inherit;letter-spacing:.02em}
+#paletteDisclosure :is(label,small){font-size:13px;color:var(--soft)}
+#paletteDisclosure label{display:flex;align-items:center;min-height:34px;cursor:pointer}
+#paletteLock{accent-color:var(--accent);margin:0 7px 0 0;width:16px;height:16px}
+#atlasStudio #colors{gap:7px 8px;margin:10px 0 22px;grid-template-columns:40px repeat(5,minmax(0,1fr))}
+#atlasStudio #colors span{color:var(--soft);font-size:12px}
+#atlasStudio #colors button{display:block;border:0;min-height:32px;border-radius:0;outline-offset:2px}
+#atlasStudio #colors button[aria-pressed=true]{outline:2px solid var(--ink)}
+#atlasStudio #colors button:focus-visible{outline:2px solid var(--accent)}
+#atlasStudio #colors button:hover{outline:1px solid var(--ink);text-decoration:none}
+#atlasStudio .controlHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:24px 0;font:inherit}
+#atlasStudio #reset{font-size:14px;color:var(--soft)}
+#atlasStudio .studyNotice,#atlasStudio #quickStatus{font-size:13px;line-height:1.75;color:var(--soft);margin:-8px 0 20px}
+#atlasStudio #quickStatus{color:var(--accent)}
+#quickStatus:empty{display:none}
+
+/* Sources and specialized controls retain their data encodings. */
+#atlasStudio #gifBox{border:1px solid var(--line);border-radius:0;background:var(--paper);color:var(--ink);font:inherit;color-scheme:light}
+#atlasStudio #gifBox p{color:var(--soft)}
+#atlasStudio #gifBox h2{font:500 24px/1.55 var(--serif)}
+#atlasStudio #gifBox::backdrop{background:#18191885}
+#atlasStudio #gifBox #gifStatus{color:var(--accent)}
+#atlasStudio :is(#glyphTools,#compare,#traceInfo,#geo,#bridgeTools,#copyTools,#bridgeMatrix,#imageNote,#histogram){font-size:13px;line-height:1.75;background:transparent;color:var(--ink);padding:0;margin:14px 0 20px}
+#atlasStudio aside :is(#tabs,.actions,.pair,#bridgeTools) button{border:1px solid var(--line);padding:5px 9px}
+#atlasStudio aside :is(#tabs,#bridgeTools) button.active,#atlasStudio #scores tr.current{background:var(--tint);color:var(--accent)}
+#atlasStudio aside :is(small,#imageNote b,#elev,#readout){font-size:12px;color:var(--soft)}
+#atlasStudio aside :is(#stat,#metric,#geoMetric){font:inherit;font-size:14px;color:var(--accent)}
+#atlasStudio :is(.pair input,#copy){border:1px solid var(--line);border-radius:0;background:var(--wash);color:var(--ink);font-size:15px;line-height:1.6}
+#atlasStudio #scores tr:hover{background:var(--hover);color:var(--ink)}
+#atlasStudio #copyTools .actions{flex-wrap:wrap}
+#atlasStudio :is(#hourKey,#penTools,#satInfo,#hourCount,#penPct,#satNums){color:var(--soft)!important}
+#atlasStudio :is(#penRange,#scrub){accent-color:var(--accent)!important}
+#atlasStudio #penPlay{background:none;border:0;color:var(--ink);font-size:13px}
+#atlasStudio .histhead span:first-of-type{color:#8b4a1e}
+#atlasStudio .histhead span:last-child{color:#1c6555}
+#atlasStudio :is(.histnote,.histnums){font-size:12px;color:var(--soft)}
+#atlasStudio #evGuide{color:#fff}
+
+/* Quiet adjacent links, then the rest of this group. */
+#atlasStudio #studyContext{color:var(--soft);border-top:1px solid var(--line);margin:40px 0 0;padding:22px 0;gap:10px 26px;font-size:14px}
+#atlasStudio #studyContext a{color:inherit}
+#atlasStudio #studyContext a:hover{color:var(--accent)}
+#atlasStudio section{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font:500 clamp(19px,1.7vw,26px)/1.55 var(--serif);margin:25px 0 24px;padding-top:28px}
+#atlasStudio #group{font:14px/1.6 "Helvetica Neue",Arial,"Hiragino Sans",sans-serif;max-width:100%}
+#atlasStudio section :is(#prev,#next){font:20px/1.6 var(--serif);padding:2px 8px;background:none;border:0;min-width:36px}
+#atlasStudio section :is(small,#total){font:12px var(--mono);color:var(--soft)}
+#atlasStudio #list{grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 22px}
+#atlasStudio #list button{background:none;border:0;color:var(--ink);padding:0;white-space:normal;overflow:visible;border-radius:0}
+#atlasStudio #list button.active canvas{outline:2px solid var(--accent);outline-offset:3px}
+#atlasStudio #list button.active small{color:var(--ink);font-weight:600}
+#atlasStudio #list span{font-size:14px;padding:10px 0 3px;line-height:1.5}
+#atlasStudio #list span b{font:12px var(--mono);color:var(--soft)}
+#atlasStudio #list small{font-size:13px;line-height:1.65;color:var(--soft);text-align:left;margin:0}
+#atlasStudio #list button:hover{text-decoration:none}
+#atlasStudio #list button:hover small{text-decoration:underline;text-underline-offset:4px}
+
+/* B / Dark room. Controls float over the matte and fade after interaction. */
+#atlasStudio #fullView{background:#17191bbb;color:#fff;border:1px solid #ffffff44;border-radius:0;min-width:38px;min-height:38px;z-index:2}
+#atlasStudio #fullView:hover{background:#17191b;color:#fff}
+#atlasStudio #stage.expanded{background:#181919;color:#ebeae5}
+#darkroomBar{display:none}
+#stage.expanded #darkroomBar{position:absolute;display:flex;align-items:center;gap:16px;z-index:2;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:94%;width:max-content;padding:6px 18px;white-space:nowrap;background:#181919da;color:#ebeae5;font-size:14px;line-height:1.6;transition:opacity .2s}
+#darkroomLabel{text-overflow:ellipsis;overflow:hidden;min-width:0}
+#atlasStudio #darkroomBar button{background:none;border:0;min-height:40px;min-width:34px;padding:0;color:inherit}
+#atlasStudio #stage.expanded :is(button:focus-visible,button:hover){color:white;outline-color:white}
+#stage.expanded.quiet #darkroomBar{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#atlasStudio #stage :is(#darkroomBar,#fullView){transition:none}}
+@media(max-width:1150px){
+ #atlasStudio main{grid-template-columns:minmax(0,1.64fr) minmax(0,1fr);gap:5%}
+ #atlasStudio aside #tip{font-size:15px}
+ #atlasStudio .studyHeading{padding:18px 0 24px}
+ #atlasStudio #list{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:920px){
+ #atlasStudio main{grid-template-columns:minmax(0,1.46fr) minmax(0,1fr)}
+ #atlasStudio header{min-height:80px}
+ #atlasStudio .atlasBrand strong{font-size:27px}
+ #atlasStudio #logo{width:27px;height:27px}
+ #atlasStudio .plateNavigation{padding-top:24px}
+ #atlasStudio .controlHeading{padding:19px 0}
+ #atlasStudio #quickSave{padding:9px 15px}
+ #atlasStudio section small{display:none}
+}
+@media(max-width:780px){
+ #atlasStudio main{display:block}
+ #atlasStudio aside{margin-top:18px}
+ #atlasStudio .studyHeading{gap:3px 12px;padding:14px 0 19px}
+ #atlasStudio .plateNavigation{padding-top:20px}
+ #atlasStudio #studyContext{display:grid;gap:10px;margin:25px 0 0;padding:20px 0;font-size:13px}
+ #atlasStudio #studyContext a:last-child{margin:0}
+ #atlasStudio section{margin:18px 0 20px}
+ #atlasStudio #list{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}
+ #atlasStudio section small{display:none}
+ #atlasStudio .pair input,#atlasStudio #copy,#panel input.tp-txtv_i{font-size:16px}
+ #atlasStudio #colors button{min-height:36px}
+}
+@media(max-width:590px){
+ #atlasStudio header{min-height:70px;gap:10px}
+ #atlasStudio .atlasBrand{gap:7px}
+ #atlasStudio .atlasBrand strong{font-size:26px}
+ #atlasStudio #logo{width:26px;height:26px}
+ #studyActions{gap:14px}
+ #atlasStudio .studyMenu summary{gap:2px;font-size:12px}
+ #atlasStudio .studyMenu summary:after{font-size:12px;margin-left:0}
+ #atlasStudio .plateNavigation{font-size:13px;gap:9px;padding-top:19px}
+ #atlasStudio #index{font-size:11px}
+ #atlasStudio #jp{font-size:26px;width:100%}
+ #atlasStudio #title{font-size:15px}
+ #atlasStudio article nav{padding-top:7px;gap:1px 13px;font-size:12px}
+ #atlasStudio article nav :is(#seed,#time){font-size:11px}
+ #atlasStudio #bridgeTools{gap:6px}
+ #atlasStudio #list span{font-size:13px}
+ #atlasStudio #list small{font-size:12px}
+ #atlasStudio #list span b{font-size:11px;display:block;margin-bottom:3px}
+ #atlasStudio #group{order:1;flex-basis:100%}
+ #atlasStudio section{gap:8px 4px;padding-top:19px}
+ #stage.expanded #darkroomBar{font-size:12px;padding:5px 9px;gap:9px}
+}
+@media(max-width:380px){
+ #atlasStudio .atlasBrand strong{font-size:22px}
+ #atlasStudio .atlasBrand{gap:4px}
+ #atlasStudio #logo{width:23px;height:23px}
+ #studyActions{gap:8px}
+ #atlasStudio header{gap:4px}
+ #atlasStudio section{font-size:17px}
+ #atlasStudio article nav{gap:0 9px}
+ #atlasStudio #animNav i{display:none}
+ #atlasStudio #time{margin-left:auto}
+ #atlasStudio #list span{font-size:12px}
+}

@@ -1,39 +1,47 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="description" content="生成表現の図鑑 Form Atlas。伝えたい印象から作例を選び、形、色、動きの違いを見比べながら、自分の一枚をつくる。"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Form Atlas — 生成表現の実験室</title>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="description" content="生成表現の図鑑 Form Atlas。伝えたい印象から作例を選び、形、色、動きの違いを見比べながら、自分の一枚をつくる。"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Form Atlas — 形の生まれ方と、見せ方の図鑑</title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/favicon.svg">
-<link rel="stylesheet" href="./src/style.css?v=vg1">
-<body>
+<link rel="stylesheet" href="./src/style.css?v=paper1">
+<link rel="stylesheet" href="./src/atlas.css?v=paper1">
+<link rel="stylesheet" href="./src/collections.css?v=paper1">
+<link rel="stylesheet" href="./src/studio-print.css?v=paper1">
+<link rel="stylesheet" href="./src/index-view.css?v=paper1">
+<body data-page="landing">
 <noscript>作品の描画と検索にはJavaScriptが必要です。ブラウザの設定で有効にしてください。</noscript>
 <div id="atlasHome">
   <div class="atlasBar">
-    <a href="#home" class="atlasBrand" aria-label="Form Atlas トップ"><span id="atlasMark"></span>Form Atlas</a>
-    <button id="navToggle" aria-expanded="false" aria-controls="exploreNav">探す <span>⌄</span></button>
+    <a href="#home" class="atlasBrand" aria-label="Form Atlas トップ"><span id="atlasMark"></span><span>Form Atlas</span><small>形の生まれ方と、見せ方の図鑑</small></a>
+    <button id="navToggle" aria-expanded="false" aria-controls="exploreNav">メニュー <span aria-hidden="true">＋</span></button>
     <div id="exploreNav" role="navigation" aria-label="探す">
       <a href="#gallery">ギャラリー</a>
       <a href="#directions">表現から探す</a>
       <a href="#comparisons">見比べる</a>
-      <a href="#browse">技法を探す</a>
+      <a href="#browse">技法索引</a>
     </div>
-    <a id="navSaved" href="#saved"><svg width="14" height="17" viewBox="0 0 14 17" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1.5 1.5h11v14L7 12l-5.5 3.5z"/></svg>保存した設定</a>
+    <a id="navSaved" href="#saved" aria-label="保存した設定"><svg width="14" height="17" viewBox="0 0 14 17" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1.5 1.5h11v14L7 12l-5.5 3.5z"/></svg><span>保存した設定</span></a>
   </div>
   <div id="atlasLanding">
     <div class="atlasHero">
-      <canvas id="featureCanvas" width="900" height="540" aria-hidden="true"></canvas>
+      <figure class="atlasPlate" id="featurePlate">
+        <canvas id="featureCanvas" width="900" height="540"></canvas>
+        <figcaption class="atlasControls">
+          <a id="featureLabel"></a>
+          <button id="featurePause"></button>
+          <button id="featureFull" aria-label="暗室で見る" title="暗室で見る" aria-haspopup="dialog"></button>
+          <div class="platePager"><button id="featurePrev" aria-label="前の作品">←</button>
+            <span id="featureCount"></span><button id="featureNext" aria-label="次の作品">→</button>
+          </div>
+        </figcaption>
+      </figure>
       <div class="heroCopy">
-        <div class="atlasKicker">GENERATIVE ART LAB</div>
-        <h1>Form Atlas</h1>
-        <div class="atlasIntro">形の生まれ方と、見せ方の図鑑</div>
-        <p id="featureQuestion" aria-live="polite"></p>
-        <div class="heroActions"><a id="featureOpen"></a><a id="featureCompare" hidden></a></div>
+        <a id="featureDirection"></a>
+        <h1 id="featureQuestion" aria-live="polite"></h1>
+        <p id="featureHint"></p>
+        <label class="plateSlider" for="featureRange">
+          <span id="featureParam"></span><output id="featureValue" for="featureRange"></output>
+          <input type="range" id="featureRange" aria-labelledby="featureParam">
+        </label>
+        <div class="heroActions"><a id="featureOpen">この技法を試す　→</a><a id="featureCompare" hidden></a></div>
       </div>
-      <div class="atlasControls">
-        <a id="featureLabel"></a>
-        <button id="featurePrev" aria-label="前の作品">←</button>
-        <button id="featurePause" aria-label="一時停止">Ⅱ</button>
-        <button id="featureNext" aria-label="次の作品">→</button>
-      </div>
-    </div>
-    <div class="entryLinks" role="navigation" aria-label="探索の入口">
-      <a href="#gallery">ギャラリー <span>↗</span></a><a href="#directions">表現から探す <span>↗</span></a><a href="#comparisons">見比べる <span>↗</span></a><a href="#browse">技法を探す <span>↗</span></a>
     </div>
   </div>
   <div id="directionsSection">
@@ -60,7 +68,7 @@
   </div>
   <div id="directionPage" hidden>
     <div id="directionDetail"></div>
-    <div id="directionReference"></div>
+
     <div id="directionGroups"></div>
     <div id="directionNext"></div>
   </div>
@@ -68,8 +76,7 @@
     <a id="visualBack" href="#gallery" hidden></a>
     <div id="visualHeader">
       <div class="atlasKicker">VISUAL GALLERY</div>
-      <h1>見た目から探す</h1>
-      <p>作品を選ぶと編集できます。<svg width="20" height="15" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-label="重なる円"><circle cx="8" cy="9" r="6.6"/><circle cx="16" cy="9" r="6.6"/></svg> で、形や動きが似た作品を探せます。</p>
+      <h1>ギャラリー</h1>
     </div>
     <div id="visualAnchor" hidden>
       <div id="visualBase"></div>
@@ -81,7 +88,8 @@
       </div>
       <div class="vg-method"><div id="visualAxes" role="group" aria-label="比べ方"></div><p id="visualHow"></p></div>
     </div>
-    <details id="visualGuide"><summary>分類とおすすめの仕組み</summary>
+    <details id="visualGuide"><summary>探し方と分類の仕組み</summary>
+      <p>作品を選ぶと編集できます。<svg width="20" height="15" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-label="重なる円"><circle cx="8" cy="9" r="6.6"/><circle cx="16" cy="9" r="6.6"/></svg> で、形や動きが似た作品を探せます。</p>
       <p>初期設定の見本から主な色相、明暗差、輪郭の密度と分布、短い時間での画面の変化を測りました。構図は輪郭の集まり方、質感や原理の分類は技法名や説明の語句から推定しています。編集した配色や入力素材は分類に使いません。</p>
       <p>形は輪郭が集まる位置と向き、動きは変化量と動きの種類を照合します。印象には色や明るさに加えて、同じ表現の方向に属するかも使います。1要素だけの違いは5つの分類で比較した結果です。</p>
     </details>
@@ -102,7 +110,7 @@
   <div id="atlasSaved" hidden></div>
   <div id="browseSection" hidden>
     <div class="atlasTools">
-      <div><div class="atlasKicker">TECHNIQUES</div><h1>技法を探す</h1></div>
+      <div><div class="atlasKicker">TECHNIQUES</div><h1>技法索引</h1></div>
       <span id="atlasStats"></span>
       <button id="atlasRandom"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6h3c6 0 8 12 14 12h3m-4-4 4 4-4 4M2 18h3c5 0 9-12 14-12h3m-4-4 4 4-4 4"/></svg>ランダムに開く</button>
     </div>
@@ -125,13 +133,16 @@
   </div>
 </div>
 <div id="atlasCompare" hidden></div>
+<dialog id="plateRoom" aria-label="暗室">
+  <div class="roomBar"><span>Form Atlas</span><button id="exitRoom" autofocus>暗室を閉じる　×</button></div>
+</dialog>
 <div id="atlasStudio" hidden>
   <header>
     <a class="atlasBrand" href="#home" aria-label="Form Atlas トップへ戻る"><svg width="34" height="34" viewBox="-18 -18 36 36" id="logo"></svg><strong>Form Atlas</strong></a>
     <a href="#browse" class="atlasBack">← 技法一覧へ</a>
     <div id="studyActions">
       <details id="settingsMenu" class="studyMenu">
-        <summary>設定を残す</summary>
+        <summary>保存と共有</summary>
         <div class="toolMenu studyButtons">
           <p id="settingNote"></p>
           <button id="saveRecipe">このブラウザに設定を保存</button>
@@ -664,5 +675,5 @@ SOFTWARE.
 <script src="./vendor/d3.min.js"></script>
 <script src="./vendor/tweakpane.min.js"></script>
 <script src="./assets/previews.js"></script>
-<script type="module" src="./src/app.js?v=vg1"></script>
+<script type="module" src="./src/app.js?v=paper1"></script>
 </html>

@@ -10,7 +10,7 @@ export function setupGallery(api){
   const fmt=n=>n.toLocaleString('ja-JP');
   const entries=Object.entries(galleryFacets);
   const controls=new Map(),reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  const pinned=[505,680,817,834,1651,723,662,913,1572,1081,589,794,857,534,1753,493,716,623,730,755,531,969,1013,1561];
+  const pinned=[505,817,680,713,834,603,733,924,519,525,757,1708,482,493,714,795,1753,586,541,562,1561,109,1650,786];
   const axesList=Object.keys(galleryAxes);
   const number=x=>String(x).padStart(3,'0');
   const header=$('visualHeader');
@@ -19,20 +19,34 @@ export function setupGallery(api){
   // Keep a bounded cache of stills. Empty offscreen canvases have a CSS aspect
   // ratio but no backing store. Only the active preview owns a running scene.
   const cache=new Map(),queue=new Set(),inView=new Set();
+  // Use larger buffers for the wide plates and darkroom. Bound the cache by
+  // pixels rather than retaining the same number of 900px and 360px images.
+  let pixels=0;
+  function sizeCanvas(c){
+    const need=c.clientWidth*Math.min(devicePixelRatio,2);
+    const width=need<=360?360:need<=540?540:need<=720?720:900;
+    if(c.width!==width){c.width=width;c.height=width*.6}
+  }
   function still(tile){
     const i=+tile.dataset.visual;
     const c=tile.querySelector('canvas');
-    if(!c.width){c.width=360;c.height=216}
-    let frame=cache.get(i);
-    if(frame)cache.delete(i);
+    sizeCanvas(c);
+    const key=i+'/'+c.width;
+    let frame=cache.get(key);
+    if(frame)cache.delete(key);
     else{
-      frame=document.createElement('canvas');frame.width=360;frame.height=216;
+      frame=document.createElement('canvas');frame.width=c.width;frame.height=c.height;
       try{galleryFrame(api,i,frame)}catch{
         tile.classList.add('vg-error');return;
       }
+      pixels+=frame.width*frame.height;
     }
-    cache.set(i,frame);
-    if(cache.size>72)cache.delete(cache.keys().next().value);
+    cache.set(key,frame);
+    while(pixels>72*360*216){
+      const [old,cv]=cache.entries().next().value;
+      pixels-=cv.width*cv.height;
+      cache.delete(old);
+    }
     c.getContext('2d').drawImage(frame,0,0);
     tile.classList.add('vg-ready');
   }
@@ -66,7 +80,7 @@ export function setupGallery(api){
       queue.delete(tile);
       const canvas=tile.querySelector('canvas');
       const i=+tile.dataset.visual;
-      if(!canvas.width){canvas.width=360;canvas.height=216}
+      sizeCanvas(canvas);
       let advance;
       try{advance=galleryFrame(api,i,canvas)}catch{return}
       playing=tile;manual=explicit;
@@ -141,10 +155,14 @@ export function setupGallery(api){
   }
   function layout(){
     const max=innerWidth<590?3:innerWidth<920?5:8;
-    const n=Math.max(1,Math.min(columns,max));
+    const n=Math.max(1,Math.min(columns||(innerWidth<590?2:3),max));
     grid.style.setProperty('--columns',n);
-    grid.dataset.compact=String((innerWidth*.94)/n<202);
-    grid.dataset.tiny=String((innerWidth*.94)/n<135);
+    const estimatedWidth=(grid.clientWidth+20)/n-20;
+    grid.dataset.single=String(n===1);
+    grid.dataset.compact=String(estimatedWidth<202);
+    grid.dataset.tiny=String(estimatedWidth<120);
+    for(const tile of inView)if(tile!==playing)queue.add(tile);
+    if(queue.size&&!drawId)drawId=requestAnimationFrame(paint);
     $('visualCount').textContent=n+'列';
     $('visualLess').disabled=n===1;$('visualMoreCols').disabled=n===max;
     return n;
@@ -183,6 +201,7 @@ export function setupGallery(api){
     full.title=on?'全画面を終了':'全画面で見る';
     full.setAttribute('aria-label',full.title);
     full.querySelector('span').textContent=on?'戻す':'全画面';
+    if(open)layout();
     if(open&&marker)keepVisible(marker);
     else if(on)scroller().scrollTo(0,0);
   }
@@ -235,8 +254,8 @@ export function setupGallery(api){
     if(direction)p.set('direction',direction.id);
     for(const [k,v] of Object.entries(filters))p.set(k,v);
     if(seed)p.set('mix',seed);
-    p.set('cols',columns);
-    return '#gallery?'+p;
+    if(columns)p.set('cols',columns);
+    return p.toString()?'#gallery?'+p:'#gallery';
   }
   function persist(){remember(encode())}
   function display(limit=36){
@@ -285,7 +304,7 @@ export function setupGallery(api){
   function show(params,previous,origin){
     open=true;seed=Number(params.get('mix'))>>>0;
     const cols=Number(params.get('cols'));
-    columns=Number.isInteger(cols)&&cols>=1&&cols<=8?cols:innerWidth<590?2:innerWidth<920?3:4;
+    columns=Number.isInteger(cols)&&cols>=1&&cols<=8?cols:null;
     filters={};
     for(const [key,options] of entries){
       const v=Number(params.get(key));

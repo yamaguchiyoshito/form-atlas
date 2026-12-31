@@ -21,8 +21,10 @@ async function inline(file) {
 let html = await read('index.html');
 const icon = await read("assets/favicon.svg");
 html = html.replace("./assets/favicon.svg", "data:image/svg+xml," + encodeURIComponent(icon));
-const css = await read('src/style.css');
-html = html.replace(/<link rel="stylesheet" href="\.\/src\/style\.css(?:\?v=[\w-]+)?">/,()=>'<style>'+css+'</style>');
+for (const [tag,href] of html.matchAll(/<link rel="stylesheet" href="(\.\/src\/[\w-]+\.css)(?:\?v=[\w-]+)?">/g)) {
+  const css = await read(href);
+  html = html.replace(tag,()=>'<style>'+css+'</style>');
+}
 for (const [tag,type,src] of html.matchAll(/<script( type="module")? src="([^"]+)"><\/script>/g)) {
   const code = type ? await inline(src) : await read(src);
   html = html.replace(tag,()=>'<script'+(type||'')+'>'+code+'\n</script>');

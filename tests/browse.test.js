@@ -62,7 +62,7 @@ test('unknown terms, invalid numbers and nonexistent groups have no results', ()
 
 test('each direction leads to all its studies and any linked comparison', () => {
   assert.equal(directions.length, 48);
-  assert.equal(cases.length, 3);
+  assert.equal(cases.length, 4);
   for (const d of directions) {
     const result = search(d.name.toUpperCase());
     assert.deepEqual(ids(result), [d.id], d.name);
@@ -85,6 +85,7 @@ test('direction aliases show why linked studies matched', () => {
 
 test('comparison searches include their own controls and descriptions without requiring a study match', () => {
   assert.deepEqual(keys(search('撮影の進行度')), ['port']);
+  assert.deepEqual(keys(search('露光の長さ')), ['exposure']);
   assert.deepEqual(keys(search('混んだ道を避ける')), ['flow']);
   const result = search('途中で停止');
   assert.deepEqual(keys(result), ['trace']);
