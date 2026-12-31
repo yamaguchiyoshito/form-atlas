@@ -1,19 +1,27 @@
 # Form Atlas
 
-[トップページ](https://yamaguchiyoshito.github.io/form-atlas/) · [Art Direction](https://yamaguchiyoshito.github.io/form-atlas/#directions) · [見比べる](https://yamaguchiyoshito.github.io/form-atlas/#comparisons) · [技法一覧](https://yamaguchiyoshito.github.io/form-atlas/#browse) · [最新グループを開く](https://yamaguchiyoshito.github.io/form-atlas/#lab)
+[トップページ](https://yamaguchiyoshito.github.io/form-atlas/) · [表現から探す](https://yamaguchiyoshito.github.io/form-atlas/#directions) · [見比べる](https://yamaguchiyoshito.github.io/form-atlas/#comparisons) · [技法を探す](https://yamaguchiyoshito.github.io/form-atlas/#browse) · [保存した設定](https://yamaguchiyoshito.github.io/form-atlas/#saved)
 
-トップの作品は左右の矢印で切り替えられます。「この技法を試す」で編集画面へ進みます。技法名・番号・グループのほか、「時間の痕跡」「空気遠近法」「等比の拡大」など表現の意図や原理で探せます。各技法は従来どおり `#study-601` のように番号で直接開けます。
+トップでは作品の問いを読み、そのまま調整を試せます。左右の矢印で作品を切り替えます。スマホは上部の「探す」から各一覧に移れます。従来の技法番号（例 `#study-601`）と最新グループ（`#lab`）も直接開けます。
 
-## 表現の意図から試す
+## 表現を選んで試す
 
-- `#directions` に12方向の入口を用意しました。「全12方向を見る」で展開できます。各方向に6つの作例、観察の問い、作例ごとの着眼点があります。編集画面で「見せ方の内訳」を開くと様式・原理・構図が読めます。
-- [港を撮る](https://yamaguchiyoshito.github.io/form-atlas/#compare-port)、[筆跡と時間](https://yamaguchiyoshito.github.io/form-atlas/#compare-trace?value=36&trace=stop)、[履歴と流れ](https://yamaguchiyoshito.github.io/form-atlas/#compare-flow) の3比較は、共通の条件を動かして違いを観察できます。「この設定で編集」で表示中の一案を一時停止して開きます。
-- 「設定を保存」は同じブラウザの `localStorage` に設定を保存します。`#saved` から再編集も解除もできます。「設定リンクをコピー」で取得したURLには技法番号・各パラメータ・配色・シード、対応する拡張技法のフレームまたは見本の軌跡と時刻が入ります。設定付きリンクの配色は固定色より優先します。
-- 入力画像、文章、手描きの線、操作履歴、補助表示は設定の対象外です。初期のシミュレーションは設定から再開します。特定の絵を残す場合はPNG保存を使ってください。
+- **表現から探す**　トップには4方向、Art Direction 一覧には12方向を掲載しています。各方向の6作例を3つの方法に分け、観察点と関連する方向を添えました。編集画面では「見せ方の内訳」で様式・原理・構図を読めます。
+- **見比べる**　[灯台と遠近感](https://yamaguchiyoshito.github.io/form-atlas/#compare-port)、[筆跡と時間](https://yamaguchiyoshito.github.io/form-atlas/#compare-trace?value=36&trace=stop&study=119)、[履歴と流れ](https://yamaguchiyoshito.github.io/form-atlas/#compare-flow) で条件を揃えて比較します。スマホは同じ位置での切り替えと縦一覧を選べます。比較リンクには操作値・選択中の作例・表示方法が入ります。
+- **技法を探す**　技法名・番号・グループ・原理・意図のほか、「途中で停止」のように比較で使う操作名でも検索できます。[時間の痕跡](https://yamaguchiyoshito.github.io/form-atlas/#browse?q=時間の痕跡) なら1方向・1比較・関連技法6件が見つかります。検索語と絞り込みはURLに、表示件数や元の位置はそのタブの履歴に保ちます。
+- **保存した設定**　「設定を残す」からこのブラウザに保存した案を再開できます。名前・コレクション・コメントを付けて、保存した案の中だけを検索できます。2案を選ぶと図と設定の違いを確認できます。
 
-編集データは `src/directions.js` の方向と作例番号、`src/observations.js` の様式・原理・構図、`src/comparisons.js` の比較条件に分けています。`src/recipes.js` が設定の符号化と入力値の検査を担当します。公開番号は1始まりです。
+「設定リンクをコピー」では技法番号・各パラメータ・配色・シード、対応技法のフレームまたは見本の軌跡と時刻を共有できます。入力画像・文字・手描きの線・操作履歴・補助表示は含みません。一枚を残すにはPNG、往復の動きにはループGIFを使います。
 
-一覧と新着は編集画面と同じデータから生成します。特集とおすすめの番号は `src/home.js` の `featured` と `picks` で指定します。トップページの動作確認にはビルド後に `python tests/home.py` を実行します。
+保存先はこのブラウザの `localStorage` です。既存の `form-atlas.saved.v1` を引き継ぎ、日時・名前・コレクション・コメントは別の `form-atlas.saved.notes.v1` に記録します。これらのメモは設定リンクに含めません。サイトデータを消去すると保存した設定とメモも消えます。
+
+## 一覧・比較・保存を変更するとき
+
+`src/home.js` で画面遷移とトップの作品を管理し、`src/directions.js` に方向・作例番号・方法・関連する方向、`src/observations.js` に様式・原理・構図、`src/comparisons.js` に比較条件を定義しています。検索は `src/browse.js`、編集メニューは `src/studio-ui.js`、保存画面は `src/saved.js`、設定URLの符号化と検査は `src/recipes.js` が担当します。技法の公開番号は1始まりです。
+
+`npm test` と `npm run build` でデータと単一HTMLの生成を確認します。Python の Playwright と Chromium があれば、ビルド後に `python3 tests/home.py`、`python3 tests/discovery.py`、`python3 tests/comparisons.py`、`python3 tests/saved.py` で画面遷移・比較・保存を検証できます。各スクリプトの第1引数にローカルサーバーのURLを指定すると、モジュール版で同じ操作を試せます。
+
+## 収録技法
 
 WebGL2、p5.js、D3.js、Tweakpane を使った生成表現の実験室。「機構と運動」「海の動きと発光」「宇宙と天体」「紙の造形と動き」「光跡と時間の断面」「風と植物の動き」「錯視と知覚」「夜の街と交通」「鉱物と結晶」「和の伝統文様」「光の舞台」「結び目と曲面」「砂紋と粒子の流れ」「音と振動のかたち」「鳥の群れと飛跡」「時計と時間の軌跡」「鉄道と路線の動き」「万華鏡と鏡映」「地層と地形の変化」「水滴と水面の光」「折り目と立体の変形」「煙と渦の流れ」「花火と火花の軌跡」「磁力と電場の模様」「雪と氷の風景」「月夜と夜の庭」「港と船の灯り」「活版と印刷の動き」「振り子と描画装置」「光の分散と回折」「顕微鏡の中のかたち」「陶芸と器の文様」「楽器の動きとリズム」「夜の遊園地」「多面体の変形と構造」「日本の玩具と遊び」「900点の構成」「昆虫の翅と模様」「深海の光と造形」「架空都市の鳥瞰図」「深夜の商店街」「木目と木工の造形」「空港と飛行の軌跡」を含む148グループ・1,776技法を収録しています。技法の選択、パラメータ調整、PNG保存、GIF作成はブラウザ内で完結します。読み込んだ画像や入力文はサーバーへ送信しません。
 

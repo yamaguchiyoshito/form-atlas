@@ -41,6 +41,15 @@ def editor(page, n):
     settle(page)
 
 
+def selected(page, n):
+    picked = page.locator('#atlasCompare figure[data-selected="true"]')
+    expect(picked).to_have_count(1)
+    expect(picked).to_have_id(f'cpFig{n}')
+    expect(picked).to_be_visible()
+    expect(picked.locator('.cp-select')).to_have_attribute('aria-pressed', 'true')
+    expect(page.locator('#cpShareInfo')).to_contain_text(f'#{n}')
+
+
 def compare(page, key):
     fragment, numbers, palette, initial = CASES[key]
     page.goto(BASE + fragment)
@@ -49,9 +58,19 @@ def compare(page, key):
     expect(images.first).to_be_visible()
     slider = page.locator('#cpRange')
     expect(slider).to_have_value(str(initial))
+    conditions = page.locator('#atlasCompare .cp-conditions')
+    expect(conditions).to_contain_text('固定')
+    expect(conditions).to_contain_text(palette)
+    box = conditions.bounding_box()
+    assert box['y'] + box['height'] <= slider.bounding_box()['y'], 'conditions below controls'
+    if key == 'flow':
+        expect(conditions).to_contain_text('係数')
+        expect(page.locator('#atlasCompare .cp-intro')).to_contain_text('同じ図で 0 と 68')
+    selected(page, 119 if key == 'trace' else numbers[0])
     options = page.locator('#atlasCompare .cp-options button')
     if key == 'trace':
         expect(options.nth(1)).to_have_attribute('aria-pressed', 'true')
+        expect(page.locator('.cp-reading')).to_contain_text('四角')
     before = [pixels(c) for c in images.all()]
     assert len(set(before)) == len(numbers), key
 
@@ -62,6 +81,7 @@ def compare(page, key):
         assert pixels(images.nth(i)) != before[i], ('control had no effect', n)
     if key == 'trace':
         assert 'trace=repeat' in page.url
+        expect(page.locator('.cp-reading')).to_contain_text('斜線')
         options.first.click()
         settle(page)
         assert pixels(images.last) != before[-1], 'example trajectory equals stop'
@@ -75,8 +95,11 @@ def compare(page, key):
     value = initial + 1
     expect(slider).to_have_value(str(value))
     settle(page)
+    page.locator('#atlasCompare .cp-select').nth(1).click()
+    selected(page, numbers[1])
     shared = page.url
     assert f'#compare-{key}?value={value}' in shared, shared
+    assert f'&study={numbers[1]}' in shared, shared
     if key == 'trace':
         assert 'trace=stop' in shared
     expected = [pixels(c) for c in images.all()]
@@ -88,12 +111,14 @@ def compare(page, key):
         assert pixels(page.locator('#stage canvas')) == expected[i], ('editing', n)
         page.go_back()
         expect(images.first).to_be_visible()
+        selected(page, n)
         expect(slider).to_have_value(str(value))
         assert pixels(images.nth(i)) == expected[i], ('back', n)
 
     # A fresh document must not depend on comparison closures or prior editor state.
     page.goto(shared)
     page.reload()
+    selected(page, numbers[1])
     expect(slider).to_have_value(str(value))
     assert [pixels(c) for c in images.all()] == expected, ('comparison link', key)
     page.locator('#atlasCompare .cp-edit').last.click()
@@ -117,15 +142,74 @@ def compare(page, key):
 
 
 def mobile(page):
+    # Capture exactly what the button copies without using the OS clipboard.
+    page.add_init_script("""Object.defineProperty(navigator, 'clipboard', {
+        value: {writeText: async link => {window.copied = link}}
+    })""")
+    page.reload()
     for width in (390, 320):
         page.set_viewport_size({'width': width, 'height': 844})
-        for key, (fragment, numbers, _, _) in CASES.items():
+        for key, (fragment, numbers, _, initial) in CASES.items():
+            # Explicit links must not inherit a previous view, selection or stroke.
+            fragment = fragment.split('?')[0] + f'?value={initial}'
+            if key == 'trace':
+                fragment += '&trace=stop'
             page.goto(BASE + fragment)
             expect(page.locator(f'#atlasCompare .cp-links a[href="#compare-{key}"]')).to_have_attribute('aria-current', 'page')
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width, key)
             images = page.locator('#atlasCompare figure canvas')
-            assert images.first.bounding_box()['y'] < images.last.bounding_box()['y']
+            switches = page.locator('#atlasCompare .cp-switch button')
+            slider = page.locator('#cpRange')
+            single = page.locator('[data-view-mode="single"]')
+            stacked = page.locator('[data-view-mode="list"]')
+            expect(single).to_have_attribute('aria-pressed', 'true')
+            expect(switches).to_have_count(len(numbers))
             expect(page.locator('#atlasCompare .cp-edit')).to_have_count(len(numbers))
+            expect(page.locator('#atlasCompare .cp-edit:visible')).to_have_count(1)
+            slider.press('ArrowLeft')
+            value = str(initial - 1)
+            settle(page)
+            initial_box = page.locator('#atlasCompare figure canvas:visible').bounding_box()
+            for i, n in enumerate(numbers):
+                switches.nth(i).click()
+                selected(page, n)
+                expect(switches.nth(i)).to_have_attribute('aria-pressed', 'true')
+                expect(slider).to_have_value(value)
+                if key == 'trace':
+                    expect(page.locator('.cp-options button').nth(1)).to_have_attribute('aria-pressed', 'true')
+                    assert 'trace=stop' in page.url
+                expect(page.locator('#atlasCompare figure canvas:visible')).to_have_count(1)
+                assert images.nth(i).bounding_box() == initial_box, ('canvas moved', width, key, n)
+            # Editing and returning keeps the selected technique and every shared setting.
+            shared = page.url
+            expected = pixels(images.last)
+            page.locator('#atlasCompare .cp-edit:visible').click()
+            editor(page, numbers[-1])
+            assert pixels(page.locator('#stage canvas')) == expected
+            page.go_back()
+            selected(page, numbers[-1])
+            expect(slider).to_have_value(value)
+            expect(page).to_have_url(shared)
+            assert pixels(images.last) == expected
+            # Switching the layout should preserve the exact figures and selection.
+            stacked.click()
+            expect(stacked).to_have_attribute('aria-pressed', 'true')
+            expect(page.locator('#atlasCompare figure canvas:visible')).to_have_count(len(numbers))
+            assert images.first.bounding_box()['y'] < images.last.bounding_box()['y']
+            assert pixels(images.last) == expected
+            page.locator('#atlasCompare .cp-select').first.click()
+            selected(page, numbers[0])
+            page.locator('.cp-copy').click()
+            copied = page.evaluate('window.copied')
+            assert copied == page.url and f'study={numbers[0]}&view=list' in copied, copied
+            page.reload()
+            selected(page, numbers[0])
+            expect(stacked).to_have_attribute('aria-pressed', 'true')
+            expect(slider).to_have_value(value)
+            single.click()
+            expect(images.first).to_be_visible()
+            expect(images.last).to_be_hidden()
+            assert 'view=list' not in page.url
         print('OK mobile', width)
 
 

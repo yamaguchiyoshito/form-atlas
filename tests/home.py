@@ -11,7 +11,7 @@ with sync_playwright() as pw:
         errors=[]
         p.on('pageerror',lambda e: (print(e),errors.append(str(e))))
         p.goto(url)
-        p.wait_for_selector('#atlasGrid a')
+        p.wait_for_selector('#pickGrid a')
         p.wait_for_timeout(950)
         if os.getenv('SHOTS'):p.screenshot(path=f'/tmp/home{width}.png')
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -21,6 +21,7 @@ with sync_playwright() as pw:
         p.click('#featureOpen')
         p.wait_for_selector('#list button.active')
         p.click('.atlasBack')
+        p.click('#allStudies')
         p.fill('#atlasQuery','６１２')
         assert p.locator('#atlasGrid a').count()==1
         p.click('#atlasGrid a')

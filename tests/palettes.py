@@ -28,7 +28,7 @@ with sync_playwright() as pw:
         page.locator('#list button').nth(i-1).evaluate('b=>b.click()')
         assert page.inner_text('#paletteName')=='白黒'
         with page.expect_download() as png:
-            page.click('#save')
+            page.click('#exportMenu summary');page.click('#save')
         with Image.open(png.value.path()) as im:
             assert im.size==(900,540)
             r,g,b=im.convert('RGB').split()

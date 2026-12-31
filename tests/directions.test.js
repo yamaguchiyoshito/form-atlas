@@ -51,6 +51,8 @@ test('the three comparisons remain discoverable under their editorial directions
   };
   for (const [id, entries] of Object.entries(expected)) {
     const direction = directions.find(d => d.id === id);
+    const numbers = entries.map(([n]) => n);
+    assert.ok(direction.sections.some(section => numbers.every(n => section.numbers.includes(n))), id);
     for (const [n, label] of entries) {
       assert.equal(studies[n]?.label, label, id + ' #' + n);
       assert.ok(direction?.studies.some(s => s.n === n), id + ' #' + n);
@@ -63,5 +65,49 @@ test('every selected study has a visual style, a principle and a composition not
   assert.deepEqual(new Set(Object.keys(studyNotes).map(Number)),selected);
   for(const n of selected){
     for(const field of ['style','principle','composition'])assert.ok(studyNotes[n][field].trim(),n+' '+field);
+  }
+});
+
+test('method groups preserve the complete editorial order without repeating a study', () => {
+  for (const { id, sections, studies: examples } of directions) {
+    assert.ok(sections.length >= 2 && sections.length <= 3, id);
+    assert.deepEqual(sections.flatMap(s => s.numbers), examples.map(s => s.n), id);
+    assert.equal(new Set(sections.map(s => s.title)).size, sections.length, id);
+    for (const { title, numbers } of sections) {
+      assert.ok(title.trim() && numbers.length > 0, id);
+    }
+  }
+});
+
+test('each card introduces the direction and illustrates different methods without WebGL', () => {
+  for (const { id, blurb, sections, samples, studies: examples } of directions) {
+    assert.ok(blurb.trim() && [...blurb].length <= 38, id);
+    assert.equal(samples.length, 2, id);
+    const pictures = [examples[0].n, ...samples];
+    assert.equal(new Set(pictures).size, 3, id);
+    for (const n of samples) {
+      assert.ok(examples.some(s => s.n === n), id + ' #' + n);
+      assert.ok(!studies[n].webgl, id + ' #' + n);
+    }
+    for (const section of sections) {
+      assert.ok(section.numbers.some(n => pictures.includes(n)), id + ' ' + section.title);
+    }
+  }
+});
+
+test('related directions have reasons and form a connected path through the atlas', () => {
+  const byId = new Map(directions.map(d => [d.id, d]));
+  for (const { id, related } of directions) {
+    assert.equal(related.length, 2, id);
+    assert.equal(new Set(related.map(r => r.id)).size, 2, id);
+    for (const { id: next, reason } of related) {
+      assert.ok(next !== id && byId.has(next), id + ' → ' + next);
+      assert.ok(reason.trim() && reason !== byId.get(next).title, id);
+    }
+    const reachable = new Set([id]);
+    for (const current of reachable) {
+      for (const link of byId.get(current).related) reachable.add(link.id);
+    }
+    assert.equal(reachable.size, directions.length, id);
   }
 });

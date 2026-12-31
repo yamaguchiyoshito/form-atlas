@@ -17,7 +17,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
     for i in (445,433,1,85,121,253,410,456,*range(457,613)):
         choose(i)
         initial=settings()
-        page.click('#gif')
+        page.click('#exportMenu summary');page.click('#gif')
         page.select_option('#gifWidth','360')
         page.select_option('#gifTime','2')
         with page.expect_download(timeout=55000) as receipt:page.click('#gifGo')
@@ -36,9 +36,9 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
         print(i,page.inner_text('#gifStatus'),flush=True)
         page.click('#gifCancel')
         assert settings()==initial
-    with page.expect_download() as png:page.click('#save')
+    with page.expect_download() as png:page.click('#exportMenu summary');page.click('#save')
     assert png.value.suggested_filename.endswith('.png')
-    page.click('#gif');page.click('#gifGo');page.click('#gifCancel')
+    page.click('#exportMenu summary');page.click('#gif');page.click('#gifGo');page.click('#gifCancel')
     page.wait_for_function('document.getElementById("gifGo").disabled===false')
     assert '中止' in page.inner_text('#gifStatus')
     assert not errors,errors[:4]

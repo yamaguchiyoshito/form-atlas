@@ -1,4 +1,4 @@
-import { setupAtlasHome } from './home.js?v=directions1';
+import { setupAtlasHome } from './home.js?v=atlas-ia2';
 import { setupFullscreen } from './fullscreen.js?v=fade';
 import { palettes, palettePicker, paintPalette } from './palettes.js';
 import { lighting } from './renderers/lighting.js';
