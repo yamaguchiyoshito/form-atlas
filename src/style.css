@@ -125,3 +125,99 @@ body.comic #animNav{flex-wrap:wrap;row-gap:6px}body.comic #animNav button{paddin
  #atlasGrid b,#atlasGrid small{font-size:11px}#atlasGrid span{display:none}
 }
 @media(max-width:480px){header .atlasBrand strong{display:none}header .atlasBack{font-size:12px}}
+
+/* Editorial collections and comparison studies */
+#directions,#comparisons{padding:46px 0 38px;border-bottom:1px solid var(--line)}
+.discoveryHead,#directionNext,#studyActions,#studyContext,.studyButtons,#directionMatches{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.discoveryHead,#directionNext,#studyActions{justify-content:space-between}
+.discoveryHead{margin-bottom:21px;align-items:flex-end}
+.discoveryHead h2{font-size:24px;margin:9px 0 0}
+#expandDirections{border-radius:24px;padding:9px 16px;font-size:13px}
+#directionGrid,#comparisonGrid{display:grid;gap:30px 18px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#directionGrid a,#comparisonGrid a{display:block;min-width:0}
+#directionGrid canvas,#comparisonGrid canvas{display:block;width:100%;height:auto;aspect-ratio:5/3;background:#070b11;border-radius:10px;border:1px solid #ffffff15}
+#directionGrid small,#comparisonGrid small{display:block;font:12px/1.5 monospace;letter-spacing:.03em;color:var(--a);margin:13px 0 5px}
+#directionGrid strong,#comparisonGrid strong{display:block;font-size:17px;letter-spacing:.02em;line-height:1.5}
+#directionGrid a:hover canvas,#comparisonGrid a:hover{border-color:var(--a)}
+#comparisonGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#comparisonGrid a{display:flex;align-items:center;gap:14px;border:1px solid #333b45;padding:11px;border-radius:12px}
+#comparisonGrid canvas{width:31%;border-radius:5px;object-fit:cover;aspect-ratio:1.35}
+#comparisonGrid small{margin:0 0 5px}
+#comparisonGrid strong{font-size:15px}
+#comparisonGrid span{margin-left:auto;color:var(--a);padding-right:3px}
+#browse.inDirection{padding-top:15px}
+.inDirection .atlasTools,.inDirection .atlasFilters{display:none}
+#atlasHome #directionDetail h1{font-size:clamp(27px,3.5vw,51px);line-height:1.34;letter-spacing:.01em;margin:10px 0}
+#directionDetail .atlasKicker{margin-top:32px}
+#directionDetail p,.directionReview{font-size:15px;line-height:1.7;margin:6px 0}
+.directionReview{color:var(--a)}
+#atlasHome #directionDetail>a:last-child,#directionMatches a{display:inline-block;border:1px solid #3c655f;border-radius:25px;padding:10px 18px;margin-top:14px;font-size:13px;color:var(--a)}
+#directionDetail{margin-bottom:26px}
+#directionNext{margin-top:35px;padding-top:22px;border-top:1px solid var(--line)}
+#directionMatches{margin-bottom:14px;gap:8px}
+#directionMatches a{margin-top:0}
+.inDirection #atlasGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 22px}
+.inDirection #atlasGrid small{display:block;font-size:14px;color:#bdc7d2;line-height:1.75}
+#atlasHome #directionDetail a:hover,#atlasHome #directionNext a:hover,#atlasHome #directionMatches a:hover{color:var(--a);border-color:var(--a)}
+#studyActions{font-size:13px;margin:0 0 16px;padding:13px 0 0;border-top:1px solid var(--line)}
+#studyActions a{color:var(--a);text-decoration:none}
+#studyActions a:hover{text-decoration:underline}
+.studyButtons{gap:9px}
+.studyButtons button,.savedStudy button,#restoreTrace{font-size:12px;padding:7px 10px}
+#restoreTrace{margin-left:8px}
+#recipeStatus:not(:empty),#recipeUrl{display:block;font-size:13px;line-height:1.7;margin:0 0 14px;color:var(--a)}
+#recipeUrl{background:#11161e;border:1px solid #476568;padding:8px;width:100%}
+#atlasGrid .savedStudy{min-width:0}
+.savedStudy button{display:block;margin-top:10px}
+#jp{letter-spacing:0;line-height:1.4;font-size:22px}
+#atlasHome :is(a,button):focus-visible,#studyActions :is(a,button):focus-visible{outline:2px solid var(--a);outline-offset:4px}
+@media(max-width:1020px){
+ #comparisonGrid a{flex-direction:column;align-items:start}
+ #comparisonGrid canvas{width:100%;aspect-ratio:5/3}
+ #comparisonGrid span{display:none}
+ .inDirection #atlasGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #directionGrid strong{font-size:15px}
+}
+@media(max-width:730px){
+ #directions,#comparisons{padding:28px 0}
+ .discoveryHead{gap:10px;margin-bottom:16px}
+ .discoveryHead h2{font-size:19px}
+ #expandDirections{font-size:12px;padding:8px 10px}
+ #directionGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:21px 10px}
+ #directionGrid small,#comparisonGrid small{font-size:10px;margin:8px 0 3px}
+ #directionGrid strong,#comparisonGrid strong{font-size:14px}
+ #comparisonGrid{grid-template-columns:1fr;gap:10px}
+ #comparisonGrid a{flex-direction:row;align-items:center;gap:10px;padding:8px}
+ #comparisonGrid canvas{width:28%}
+ #comparisonGrid small{margin:0 0 4px}
+ #comparisonGrid span{display:block}
+ #atlasHome .atlasIntro{font-size:17px;letter-spacing:.03em}
+ .atlasFilters{flex-wrap:wrap;gap:10px}
+ #atlasGroup{flex:1;min-width:95px;max-width:100%}
+ #atlasModes button{padding:8px 9px}
+ #directionDetail p,.directionReview,.inDirection #atlasGrid small{font-size:13px}
+ #studyActions{gap:11px;font-size:12px}
+ .studyButtons{gap:7px}
+ .studyButtons button{padding:8px}
+ #directionNext{font-size:13px}
+ .inDirection #atlasGrid{gap:22px 12px}
+}
+@media(max-width:560px){
+ .inDirection #atlasGrid{grid-template-columns:1fr}
+ .inDirection #atlasGrid strong{font-size:16px}
+ #atlasHome .atlasFilters{display:grid;grid-template-columns:1fr}
+ #atlasModes{justify-content:space-between}
+ #atlasModes button{flex:1;padding-inline:3px}
+ #atlasGroup{width:100%}
+}
+
+#studyReading{margin:0 0 14px;color:#bbc7d5;font-size:12px}
+#studyReading summary{color:var(--a);padding:4px 0}
+#studyReading dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;line-height:1.65;margin:6px 0}
+#studyReading dd{margin:0;color:#e6ecf1}
+#studyContext{flex:1 1 420px}
+#studyContext a{line-height:1.5}
+@media(max-width:730px){
+ #studyContext{gap:7px 12px}
+ #studyContext a:last-child:nth-child(n+2){font-size:11px;color:#c6d5dc}
+}

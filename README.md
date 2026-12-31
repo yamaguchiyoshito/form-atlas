@@ -1,8 +1,17 @@
 # Form Atlas
 
-[トップページ](https://yamaguchiyoshito.github.io/form-atlas/) · [技法一覧](https://yamaguchiyoshito.github.io/form-atlas/#browse) · [最新グループを開く](https://yamaguchiyoshito.github.io/form-atlas/#lab)
+[トップページ](https://yamaguchiyoshito.github.io/form-atlas/) · [Art Direction](https://yamaguchiyoshito.github.io/form-atlas/#directions) · [見比べる](https://yamaguchiyoshito.github.io/form-atlas/#comparisons) · [技法一覧](https://yamaguchiyoshito.github.io/form-atlas/#browse) · [最新グループを開く](https://yamaguchiyoshito.github.io/form-atlas/#lab)
 
-トップの作品は左右の矢印で切り替えられます。「この技法を試す」で編集画面へ進みます。一覧は技法名・番号・グループで絞り込めます。各技法のURLは `#study-601` のように表示番号で指定します。URLには編集した値や画像は含みません。
+トップの作品は左右の矢印で切り替えられます。「この技法を試す」で編集画面へ進みます。技法名・番号・グループのほか、「時間の痕跡」「空気遠近法」「等比の拡大」など表現の意図や原理で探せます。各技法は従来どおり `#study-601` のように番号で直接開けます。
+
+## 表現の意図から試す
+
+- `#directions` に12方向の入口を用意しました。「全12方向を見る」で展開できます。各方向に6つの作例、観察の問い、作例ごとの着眼点があります。編集画面で「見せ方の内訳」を開くと様式・原理・構図が読めます。
+- [港を撮る](https://yamaguchiyoshito.github.io/form-atlas/#compare-port)、[筆跡と時間](https://yamaguchiyoshito.github.io/form-atlas/#compare-trace?value=36&trace=stop)、[履歴と流れ](https://yamaguchiyoshito.github.io/form-atlas/#compare-flow) の3比較は、共通の条件を動かして違いを観察できます。「この設定で編集」で表示中の一案を一時停止して開きます。
+- 「設定を保存」は同じブラウザの `localStorage` に設定を保存します。`#saved` から再編集も解除もできます。「設定リンクをコピー」で取得したURLには技法番号・各パラメータ・配色・シード、対応する拡張技法のフレームまたは見本の軌跡と時刻が入ります。設定付きリンクの配色は固定色より優先します。
+- 入力画像、文章、手描きの線、操作履歴、補助表示は設定の対象外です。初期のシミュレーションは設定から再開します。特定の絵を残す場合はPNG保存を使ってください。
+
+編集データは `src/directions.js` の方向と作例番号、`src/observations.js` の様式・原理・構図、`src/comparisons.js` の比較条件に分けています。`src/recipes.js` が設定の符号化と入力値の検査を担当します。公開番号は1始まりです。
 
 一覧と新着は編集画面と同じデータから生成します。特集とおすすめの番号は `src/home.js` の `featured` と `picks` で指定します。トップページの動作確認にはビルド後に `python tests/home.py` を実行します。
 
@@ -87,6 +96,9 @@ Python の playwright、Pillow と Chromium を使います。ブラウザの場
 python -m pip install playwright Pillow
 python -m playwright install chromium
 npm run build
+python tests/home.py
+python tests/discovery.py
+python tests/comparisons.py
 python tests/palettes.py
 python tests/perception.py
 python tests/fullscreen.py

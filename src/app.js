@@ -1,4 +1,4 @@
-import { setupAtlasHome } from './home.js?v=adaptive1776';
+import { setupAtlasHome } from './home.js?v=directions1';
 import { setupFullscreen } from './fullscreen.js?v=fade';
 import { palettes, palettePicker, paintPalette } from './palettes.js';
 import { lighting } from './renderers/lighting.js';
@@ -136,7 +136,23 @@ return d3.range(361).map(i=>{
  let t=i/360*TAU,u=3*t+.6*sin(3*t+.2)+.21*sin(6*t),l=1-.19*cos(t);
  return {x:450+286*l*sin(u)+47*cos(t),y:270+146*l*sin(2*u+.27)+48*sin(t)}
 })}
-let trace=examplePath(),cursor=105,rec=null;
+let trace=examplePath(),cursor=105,rec=null,traceMode='example',recordedTrace;
+function samplePath(mode){
+  if(mode==='example')return examplePath();
+  return d3.range(361).map(i=>{
+    const t=i/360;
+    const u=mode==='stop'?(t<.32?t/.64:t<.68?.5:.5+(t-.68)/.64):.5-.5*cos(4*Math.PI*t);
+    return {x:100+700*u,y:270+137*sin(2*TAU*u+.15)};
+  });
+}
+function usePath(mode,position){
+  traceMode=mode;
+  trace=mode==='custom'?recordedTrace:samplePath(mode);
+  cursor=Math.round(position*(trace.length-1));
+  $('origin').textContent={example:'見本の軌跡',stop:'途中で停止',repeat:'同じ道を往復',custom:'自分の軌跡'}[mode];
+  $('restoreTrace').hidden=!recordedTrace||mode==='custom';
+  [...$('list').children].slice(108,120).forEach(el=>el.preview=el.makePreview);
+}
 function stamp(i){return (i/fps).toFixed(2)+' s'}
 function recording(ev){
  const rect=canvas.getBoundingClientRect(),point={x:min(900,max(0,(ev.clientX-rect.left)*W/rect.width)),y:min(540,max(0,(ev.clientY-rect.top)*H/rect.height)),ms:performance.now()};
@@ -165,9 +181,9 @@ function finishTrace(){
  while(j+2<P.length&&P[j+1].ms<ms)j++;
  let q=P[j],v=P[j+1],h=min(1,max(0,(ms-q.ms)/max(.001,v.ms-q.ms)));
  return {x:q.x+(v.x-q.x)*h,y:q.y+(v.y-q.y)*h}});
- $('origin').textContent='自分の軌跡';refreshTrace();
+ recordedTrace=trace;usePath('custom',0);choose(k);
 }
-function refreshTrace(){cursor=0;[...$('list').children].slice(108,120).forEach(el=>el.preview=el.makePreview);choose(k)}
+$('restoreTrace').onclick=()=>{usePath('custom',0);choose(k)};
 function showMoment(){sim.advance();$('scrub').value=cursor;$('elapsed').textContent=stamp(cursor)+' / '+stamp(trace.length-1);clock=cursor}
 
 let land,terrainSeed=42,pointMode=0;
@@ -1134,7 +1150,7 @@ const env={
 function create(id,st,c,one=false,previewScale){
   if(plugins.has(id)){
     const item=plugins.get(id);
-    let frame=-1;
+    let frame=(st.frame??0)-1;
     function redraw(){
       c.save();
       try {item.draw({ctx:c,width:W,height:H,values:st.v,seed:st.seed,palette:palettes[st.color],frame,p,d3,previewScale})}
@@ -1142,7 +1158,7 @@ function create(id,st,c,one=false,previewScale){
     }
     function advance(){frame++;redraw()}
     advance();
-    return {advance,redraw,touch(){},release(){}};
+    return {advance,redraw,getFrame:()=>frame,touch(){},release(){}};
   }
   if(id>=288)return renderers[floor((id-288)/12)](id,st,c,env);
 if(id>=264)return cinema(id,st,c);
@@ -1724,7 +1740,7 @@ let cols=floor(820/(d+2)),rows=floor(465/(d*1.5)),A=all.slice(0,cols*rows).map((
 step=()=>{clear();let focus=pos||A[floor(t*e)%A.length];for(let q of A){let f=exp(-((q.x-focus.x)**2+(q.y-focus.y)**2)/(a*a));c.globalAlpha=b+(1-b)*f;print(q.ch,q.x,q.y,d,color(.61+.38*f))}c.globalAlpha=1;msg('先頭 '+A.length+' / '+all.length+' 文字を表示')}
 }
 }else if(id>=108&&id<120){
-let A=trace,N=A.length,last=N-1,seq=d3.range,white='#f4f8ff',grid='#283240',live=c===ctx;
+let A=st.trace||trace,N=A.length,last=N-1,seq=d3.range,white='#f4f8ff',grid='#283240',live=c===ctx;
 let speeds=A.map((q,i)=>i?fps*Math.hypot(q.x-A[i-1].x,q.y-A[i-1].y):0),peak=max(1,d3.max(speeds)),speed=i=>speeds[i]/peak;
 function smooth(values,width){let s=d3.cumsum(values);return values.map((v,i)=>{let lo=max(0,i-floor(width/2)),hi=min(last,lo+width-1);return (s[hi]-(s[lo-1]||0))/(hi-lo+1)})}
 function label(msg,x,y,size=14,col='#a7bdcf',align='center'){c.save();c.fillStyle=col;c.textAlign=align;c.textBaseline='middle';c.font=size+'px monospace';c.fillText(msg,x,y);c.restore()}
@@ -1903,7 +1919,7 @@ updatePicker(s.color);start();atlasHomeView?.selected(k)
 p.setup=()=>{
 setupFullscreen($('stage'),$('fullView'));
 p.pixelDensity(1);canvas=p.createCanvas(W,H).parent('stage').elt;ctx=p.drawingContext;p.frameRate(30);
-let off=document.createElement('canvas');off.width=W;off.height=H;let oc=off.getContext('2d');
+let off=document.createElement('canvas');off.width=W;off.height=H;let oc=off.getContext('2d',{willReadFrequently:true});
 data.forEach((row,i)=>{let el=document.createElement('button'),thumb=document.createElement('canvas');thumb.width=330;thumb.height=100;
 el.innerHTML='<span><b>'+num(i+1)+'</b>'+row[0]+'</span><small>'+row[1]+'</small>';el.prepend(thumb);el.onclick=()=>{choose(i);if($('stage').getBoundingClientRect().top<0)$('stage').scrollIntoView()};$('list').append(el);
 el.makePreview=el.preview=()=>{if(i>=300&&i<legacyCount){let img=new Image();img.onload=()=>thumb.getContext("2d").drawImage(img,0,0);img.src=artThumbs[i-300];el.preview=null;return}let config=defaults(i);if(i===25||i===26)config.v[3]=100;let demo=create(i,config,oc,false,plugins.get(i)?.webgl ? .45 : undefined);for(let j=0;j<({5:16,8:8,11:32,25:13,26:21,27:155,31:6,33:120,36:3,40:16,41:17,42:26,63:37,68:27,82:15,153:1}[i]||0);j++)demo.advance();
@@ -1960,7 +1976,39 @@ $('timeChart').onclick=()=>{timeGraph=!timeGraph;$('timeChart').textContent=time
 $('solo').onchange=()=>{pauseCut();soloPlate=Number($('solo').value);if(plainType)$('original').click();sim.advance()};
 $('reverse').onclick=()=>{if(plainType)$('original').click();reversePress=!reversePress;allPlates();sim.advance()};
 $('loupe').onclick=()=>{pauseCut();inspectCloth=!inspectCloth;$('loupe').textContent=inspectCloth?'ルーペ解除':'4倍ルーペ';$('loupe').setAttribute('aria-pressed',inspectCloth);sim.release()};
-atlasHomeView=setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pauseCut});
+// Comparisons render into isolated canvases, through the same palette pass as the editor.
+function renderRecipe(target,r){
+  const g=target.getContext('2d'),st={v:[...r.values],seed:r.seed,color:r.color,frame:r.frame};
+  if(r.trace){st.trace=samplePath(r.trace);st.traceFraction=r.traceFraction}
+  g.save();
+  // Match p5.Renderer2D's initial stroke caps on a canvas created outside p5.
+  g.lineCap='round';
+  try{colorRender(r.n-1,st,g)}finally{g.restore()}
+}
+function applyRecipe(r){
+  const i=r.n-1;
+  p.drawingContext.lineCap='round';
+  paused=true;$('play').textContent='▶　再生';
+  if(lockedColor!==null)lockedColor=r.color;
+  if(r.trace)usePath(r.trace,r.traceFraction);
+  if(i>=264&&i<276){
+    guides=false;$('guides').textContent='構図線';
+    for(const target of states.slice(264,276))target.v=[...r.values];
+  }
+  const state=states[i]={v:[...r.values],seed:r.seed,color:r.color,frame:r.frame};
+  choose(i);
+  // The captured frame applies once. Rewind must still start at frame zero.
+  delete state.frame;
+  if(sim.getFrame){clock=sim.getFrame();$('time').textContent=String(clock).padStart(4,'0')}
+}
+function captureRecipe(){
+  if(dirty)start();
+  const r={n:k+1,values:[...s.v],seed:s.seed,color:s.color,frame:sim.getFrame?.()??0};
+  if(k>=108&&k<120&&traceMode!=='custom')Object.assign(r,{trace:traceMode,traceFraction:cursor/(trace.length-1)});
+  return r;
+}
+atlasHomeView=setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pauseCut,
+  paletteCount:palettes.length,renderRecipe,applyRecipe,captureRecipe});
 atlasHomeView.route();
 setupExport({$,layer,create:colorRender,data,plugins,legacyCount,
   current:()=>({id:k,config:{v:[...s.v],seed:s.seed,color:s.color}}),
@@ -1972,11 +2020,11 @@ canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=ev=>{if(re
 canvas.onpointerdown=ev=>{if(rec)return;canvas.setPointerCapture(ev.pointerId);if((k>=108&&k<120))recording(ev);else paint(ev)};
 canvas.onpointermove=ev=>{if((k>=108&&k<120)){if(rec)recording(ev)}else if(ev.buttons)paint(ev)};
 $('prev').onclick=()=>choose(k-1);$('next').onclick=()=>choose(k+1);
-$('once').onclick=single;$('rewind').onclick=()=>{if((k>=108&&k<120)){cursor=0;showMoment()}else start()};$('shuffle').onclick=()=>{if((k>=108&&k<120)){trace=examplePath();$('origin').textContent='見本の軌跡';refreshTrace();return}s.seed=1+floor(Math.random()*99999);syncGroup();start()};
+$('once').onclick=single;$('rewind').onclick=()=>{if((k>=108&&k<120)){cursor=0;showMoment()}else start()};$('shuffle').onclick=()=>{if((k>=108&&k<120)){usePath('example',0);choose(k);return}s.seed=1+floor(Math.random()*99999);syncGroup();start()};
 $('reset').onclick=()=>{if(k>=312&&k<324){allPlates();reversePress=false}s=states[k]=defaults(k);if(k>=252&&k<legacyCount)for(let n of (k>=276?[0,2,3]:k>=264?[0,1,2,3]:[0,1,3]))setCut(n,s.v[n]);if(k>=216&&k<252)for(let o of states.slice(216,252))o.v[0]=17;geoSync();syncGroup(true);choose(k)};
 $('play').onclick=()=>{paused=!paused;$('play').textContent=paused?'▶　再生':'Ⅱ　停止'};
 $('save').onclick=()=>{let el=document.createElement('a');if(dirty)start();el.href=(sim.result||canvas).toDataURL();el.download=data[k][0]+'-'+s.seed+'-'+clock+'.png';el.click()};
-window.onkeydown=ev=>{if(!$('atlasHome').hidden||$('gifBox').open)return;if(ev.target.closest('input,select,textarea,#panel'))return;if(ev.key==='ArrowRight'||ev.key==='ArrowLeft'){ev.preventDefault();choose(k+(ev.key==='ArrowRight'?1:-1))}if((k<120||k>=144)&&(k<84||k>=96)&&k<168&&ev.code==='Space'&&ev.target.tagName!=='BUTTON'){ev.preventDefault();$('play').click()}}
+window.onkeydown=ev=>{if($('atlasStudio').hidden||$('gifBox').open)return;if(ev.target.closest('input,select,textarea,#panel'))return;if(ev.key==='ArrowRight'||ev.key==='ArrowLeft'){ev.preventDefault();choose(k+(ev.key==='ArrowRight'?1:-1))}if((k<120||k>=144)&&(k<84||k>=96)&&k<168&&ev.code==='Space'&&ev.target.tagName!=='BUTTON'){ev.preventDefault();$('play').click()}}
 };
-p.draw=()=>{if(atlasHomeView?.home()){atlasHomeView.draw();return}if(rec){showCapture();if(ctx!==p.drawingContext)p.drawingContext.drawImage(ctx.canvas,0,0);return}if(dirty)start();if(k>=252&&k<legacyCount&&runningCut){let pct=min(100,Math.round((performance.now()-cutEpoch)/40));if(pct!==s.v[3])seekCut(pct);if(pct===100)pauseCut();return}if(plugins.has(k)){if(plugins.get(k).animated&&!paused)sim.advance();return}if(k>=168||k>=120&&k<144)return;if((k>=108&&k<120)){if(!paused){cursor=(cursor+1)%trace.length;showMoment()}return}if((k<84||k>=96)&&!paused&&sim){sim.advance();$('time').textContent=String(++clock).padStart(4,'0')}};
+p.draw=()=>{if($('atlasStudio').hidden){atlasHomeView?.draw();return}if(rec){showCapture();if(ctx!==p.drawingContext)p.drawingContext.drawImage(ctx.canvas,0,0);return}if(dirty)start();if(k>=252&&k<legacyCount&&runningCut){let pct=min(100,Math.round((performance.now()-cutEpoch)/40));if(pct!==s.v[3])seekCut(pct);if(pct===100)pauseCut();return}if(plugins.has(k)){if(plugins.get(k).animated&&!paused){sim.advance();clock=sim.getFrame();$('time').textContent=String(clock).padStart(4,'0')}return}if(k>=168||k>=120&&k<144)return;if((k>=108&&k<120)){if(!paused){cursor=(cursor+1)%trace.length;showMoment()}return}if((k<84||k>=96)&&!paused&&sim){sim.advance();$('time').textContent=String(++clock).padStart(4,'0')}};
 });

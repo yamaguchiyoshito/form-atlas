@@ -1,15 +1,47 @@
+import { studyNotes } from './observations.js';
+import { directions } from './directions.js';
+import { setupComparisons } from './comparisons.js';
+import { studyLink, parseStudyLink } from './recipes.js';
 // The library and the editor share a single catalog. Public study numbers are 1-based.
-export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pauseCut}){
+export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pauseCut,paletteCount,renderRecipe,applyRecipe,captureRecipe}){
   const home=()=>!$('atlasHome').hidden;
   const groups=new Map([...$('group').options].map(o=>[+o.value,o.textContent.split('　').slice(1).join('　')]));
   const all=data.map((_,i)=>i),last=groupOf.at(-1),batchOf=i=>plugins.get(i)?.release??plugins.get(i)?.webglBatch,latestBatch=batchOf(data.length-1);
-  const picks=[1753,1765,1754,1758,1764,1767,1769,1773,1776,1729,1742,1733,1736,1740,1744,1750,1752,1693,1705,1717,1695,1698,1708,1714,1721,1726,1728,1645,1658,1672,1683,1647,1653,1661,1676,1681,1692,1513,1561,1501,1525,1537,1549,1573,1585,1597,1609,1621,1633,1644,1369,1393,1417,1441,1465,1477,1489,1381,1405,1429,1453,1500,1249,1254,1260,1261,1266,1272,1273,1278,1284,1285,1290,1296,1297,1302,1308,1309,1314,1320,1321,1326,1332,1333,1338,1344,1345,1350,1356,1357,1362,1368,1153,1157,1164,1165,1170,1176,1177,1182,1188,1189,1193,1200,1201,1206,1212,1213,1218,1224,1225,1230,1236,1237,1242,1248,1081,1083,1092,1093,1099,1104,1105,1111,1116,1117,1121,1128,1129,1136,1140,1141,1148,1152,1021,1027,1030,1033,1036,1044,1045,1049,1056,1057,1064,1068,1069,1075,1080,973,978,984,985,989,994,997,1000,1008,1009,1013,1020,961,962,965,971,949,952,955,959,937,940,943,948,925,926,930,936,913,915,916,924,901,902,907,912,900,889,891,899,877,879,883,886,865,868,872,875,853,854,858,864,841,843,845,848,829,830,833,834,817,820,822,828,805,808,810,816,793,796,800,804,781,783,786,792,769,771,774,779,757,759,764,768,745,747,753,756,733,735,742,743,721,724,729,732,709,711,715,717,697,699,706,708,685,687,689,695,673,677,680,684,661,662,666,672,649,650,652,660,637,648,644,643,625,632,636,628,613,623,618,624,481,589,565,601,519,577,553,505,493,543,529,471,457,485,600,612].map(n=>n-1).filter(i=>plugins.has(i));
-  const featured=[1753,1765,1754,1758,1764,1767,1769,1773,1776,1729,1742,1733,1736,1740,1744,1750,1752,1693,1705,1717,1695,1698,1708,1714,1721,1726,1728,1645,1658,1672,1683,1647,1653,1661,1676,1681,1692,1513,1561,1501,1525,1537,1549,1573,1585,1597,1609,1621,1633,1644,1369,1393,1417,1441,1465,1477,1489,1381,1405,1429,1453,1500,1249,1261,1273,1285,1297,1309,1321,1333,1345,1357,1153,1165,1177,1189,1201,1213,1225,1237,1081,1093,1105,1117,1129,1141,1021,1033,1045,1057,1069,973,985,997,1009,505,961,949,937,925,913,901,900,889,877,865,853,841,829,817,805,793,781,769,757,745,733,721,709,697,685,673,661,649,637,625,613,481,589,517,545,600,601].map(n=>n-1).filter(i=>plugins.has(i));
+  const featured=[1753,1765,714,733,1681,541,834,817,1708,757,457,505,1729,1693,1249,1021,601].map(n=>n-1);
+  const picks=[...new Set([109,733,269,834,119,1708,169,505,290,1754,457,1,
+    36,49,85,613,123,175,229,1081,302,395,451,1297,
+    ...directions.flatMap(d=>d.studies.map(s=>s.n)),...featured.map(i=>i+1)])].map(n=>n-1);
   const label=i=>String(i+1).padStart(3,'0');
   const link=i=>'#study-'+(i+1);
   const grid=$('atlasGrid'),query=$('atlasQuery'),group=$('atlasGroup');
   const normalize=s=>s.normalize('NFKC').toLowerCase().trim();
-  const searchData=data.map((row,i)=>normalize([row[0],row[1],row[2],groups.get(groupOf[i])].join(' ')));
+  const directionLink=d=>'#direction-'+d.id;
+  const directionWords=d=>normalize([d.name,d.title,d.intent,d.review,...d.keywords].join(' '));
+  const related=data.map(()=>[]);
+  for(const d of directions)for(const {n,note} of d.studies)related[n-1].push({d,note});
+  const searchData=data.map((row,i)=>normalize([row[0],row[1],row[2],groups.get(groupOf[i]),
+    ...Object.values(studyNotes[i+1]||{}),...related[i].map(({d,note})=>directionWords(d)+' '+note)].join(' ')));
+  const comparison=setupComparisons({root:$('atlasCompare'),render:renderRecipe,open:r=>{location.hash=studyLink(r)}});
+  const findComparison=d=>comparison.cases.find(c=>c.direction===d.id);
+  const readRecipe=hash=>parseStudyLink(hash,data,paletteCount);
+  const storageKey='form-atlas.saved.v1';
+  let saved=[],activeDirection,context='',routing=false;
+  try{
+    const items=JSON.parse(localStorage.getItem(storageKey));
+    if(Array.isArray(items))saved=items.map(readRecipe).filter(Boolean);
+  }catch{}
+  function saveItems(items){
+    try{
+      localStorage.setItem(storageKey,JSON.stringify(items.map(studyLink)));
+      saved=items;
+      return true;
+    }catch{return false}
+  }
+  function actionLink(hash,text){
+    const a=document.createElement('a');
+    a.href=hash;a.textContent=text;
+    return a;
+  }
   const mark=$('logo').cloneNode(true);mark.removeAttribute('id');mark.setAttribute('aria-hidden','true');
   $('atlasMark').append(mark);
   $('atlasStats').textContent=groups.size+' グループ  /  '+data.length+' 技法';
@@ -43,9 +75,16 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
     if(!home()||!waiting.size)return;
     const card=waiting.values().next().value;
     waiting.delete(card);
-    if(card.isConnected){
+    if(card.isConnected&&!card.getClientRects().length)observer.observe(card);
+    else if(card.isConnected){
       const i=+card.dataset.index,c=card.querySelector('canvas'),g=c.getContext('2d');
-      if(plugins.has(i)){
+      if(card.recipe||(!plugins.has(i)&&i<300&&related[i].length)){
+        const off=document.createElement('canvas');
+        off.width=900;off.height=540;
+        const config=defaults(i);
+        renderRecipe(off,card.recipe||{n:i+1,values:config.v,color:config.color,seed:config.seed});
+        g.drawImage(off,0,0,c.width,c.height);
+      }else if(plugins.has(i)){
         g.scale(c.width/900,c.height/540);
         create(i,defaults(i),g,false,plugins.get(i)?.webgl ? .36 : undefined);
       }else{
@@ -71,18 +110,81 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
     }
     schedule();
   },{rootMargin:'180px'});
+  function preview(a,i,recipe){
+    a.dataset.index=i;
+    a.recipe=recipe;
+    const canvas=a.querySelector('canvas');
+    const full=recipe||plugins.has(i)||related[i].length;
+    canvas.width=full?480:330;
+    canvas.height=full?288:100;
+    observer.observe(a);
+  }
+  for(const [index,d] of directions.entries()){
+    const a=document.createElement('a');
+    a.href=directionLink(d);
+    a.innerHTML='<canvas aria-hidden="true"></canvas><small></small><strong></strong>';
+    a.querySelector('small').textContent=String(index+1).padStart(2,'0')+'  /  '+d.name;
+    a.querySelector('strong').textContent=d.title;
+    a.hidden=index>=4;
+    $('directionGrid').append(a);
+    preview(a,d.studies[0].n-1);
+  }
+  const expand=$('expandDirections');
+  function expandDirections(yes){
+    expand.setAttribute('aria-expanded',String(yes));
+    expand.textContent=yes?'4つに戻す':'全'+directions.length+'方向を見る ＋';
+    [...$('directionGrid').children].forEach((a,i)=>a.hidden=!yes&&i>=4);
+  }
+  expand.onclick=()=>expandDirections(expand.getAttribute('aria-expanded')!=='true');
+  expandDirections(false);
+  for(const [index,c] of comparison.cases.entries()){
+    const a=document.createElement('a');
+    a.href='#compare-'+c.key;
+    a.innerHTML='<canvas aria-hidden="true"></canvas><div><small></small><strong></strong></div><span>↗</span>';
+    a.querySelector('small').textContent='0'+(index+1)+'  /  '+c.short;
+    a.querySelector('strong').textContent=c.title;
+    $('comparisonGrid').append(a);
+    preview(a,c.cover.n-1,c.cover);
+  }
+  function showDirection(d){
+    activeDirection=d;
+    $('atlasLanding').hidden=!!d;
+    $('directionDetail').hidden=$('directionNext').hidden=!d;
+    $('browse').classList.toggle('inDirection',!!d);
+    if(!d)return;
+    const detail=$('directionDetail'),index=directions.indexOf(d);
+    detail.innerHTML='<a href="#directions">← 方向一覧</a><div class="atlasKicker"></div><h1></h1><p></p><div class="directionReview"></div>';
+    detail.querySelector('.atlasKicker').textContent='ART DIRECTION  /  '+d.name.toUpperCase();
+    detail.querySelector('h1').textContent=d.title;
+    detail.querySelector('p').textContent=d.intent;
+    detail.querySelector('.directionReview').textContent=d.review;
+    const c=findComparison(d);
+    if(c)detail.append(actionLink('#compare-'+c.key,'見比べる　'+c.title+' ↗'));
+    const next=directions[(index+1)%directions.length];
+    $('directionNext').replaceChildren(actionLink('#directions','← 方向一覧'),actionLink(directionLink(next),'次の方向　'+next.title+' →'));
+    reset('direction');
+  }
   function append(){
     const end=Math.min(results.length,shown+24);
     for(;shown<end;shown++){
-      const i=results[shown],a=document.createElement('a');
-      a.href=link(i);a.dataset.index=i;
+      const i=results[shown],a=document.createElement('a'),item=mode==='saved'?saved[shown]:null;
+      a.href=item?studyLink(item):link(i);
       a.innerHTML='<canvas aria-hidden="true"></canvas><div><b></b><strong></strong><span>↗</span></div><small></small>';
-      const c=a.querySelector('canvas');
-      c.width=plugins.has(i)?480:330;c.height=plugins.has(i)?288:100;
       a.querySelector('b').textContent=label(i);
       a.querySelector('strong').textContent=data[i][1];
-      a.querySelector('small').textContent=groups.get(groupOf[i]);
-      grid.append(a);observer.observe(a);
+      a.querySelector('small').textContent=activeDirection?activeDirection.studies[shown].note:groups.get(groupOf[i]);
+      if(item){
+        const frame=document.createElement('div'),remove=document.createElement('button');
+        frame.className='savedStudy';
+        a.querySelector('small').textContent='SEED '+item.seed+'　/　'+item.values.join(' · ')+(item.frame?'　/　F '+item.frame:'')+(item.trace?'　/　'+Math.round(item.traceFraction*100)+'%':'');
+        remove.textContent='保存を解除';
+        remove.onclick=()=>{
+          if(saveItems(saved.filter(r=>r!==item)))filter();
+          else $('atlasResult').textContent='このブラウザの保存内容を変更できません。';
+        };
+        frame.append(a,remove);grid.append(frame);
+      }else grid.append(a);
+      preview(a,i,item);
     }
     $('atlasMore').hidden=shown>=results.length;
     $('atlasMore').textContent='さらに表示　'+shown+' / '+results.length;
@@ -90,54 +192,150 @@ export function setupAtlasHome({$,data,groupOf,plugins,choose,defaults,create,pa
   function filter(){
     const term=normalize(query.value),words=term.split(/\s+/);
     for(const button of $('atlasModes').children)button.setAttribute('aria-pressed',String(mode===button.dataset.view));
-    results=(mode==='picks'?picks:all).filter(i=>{
+    const matches=$('directionMatches');
+    matches.replaceChildren();
+    if(term&&mode==='all'&&!group.value){
+      for(const d of directions)if(words.every(w=>directionWords(d).includes(w))){
+        matches.append(actionLink(directionLink(d),d.title+' ↗'));
+      }
+    }
+    matches.hidden=!matches.childElementCount;
+    if(activeDirection)results=activeDirection.studies.map(s=>s.n-1);
+    else if(mode==='saved')results=saved.map(r=>r.n-1);
+    else results=(mode==='picks'?picks:all).filter(i=>{
       if(mode==='new'&&!(latestBatch?batchOf(i)===latestBatch:groupOf[i]===last))return false;
       if(group.value!==''&&groupOf[i]!==+group.value)return false;
       if(/^#?\d+$/.test(term))return i+1===Number(term.replace('#',''));
       return words.every(w=>searchData[i].includes(w));
     });
-    observer.disconnect();waiting.clear();grid.replaceChildren();shown=0;
-    $('atlasResult').textContent=results.length?(term||group.value!==''?results.length+' 件':''):'該当する技法がありません';
-    $('atlasReset').hidden=!!results.length;
+    for(const card of grid.querySelectorAll('a')){observer.unobserve(card);waiting.delete(card)}
+    grid.replaceChildren();shown=0;
+    $('atlasResult').textContent=mode==='saved'?(saved.length?'このブラウザに保存した設定　'+saved.length+' 件':'編集画面の「設定を保存」で、ここに作例を残せます。'):
+      results.length?(term||group.value!==''?results.length+' 件':''):'該当する技法がありません';
+    $('atlasReset').hidden=!!results.length||mode==='saved';
     append();
   }
   function reset(view){mode=view;query.value='';group.value='';filter()}
-  for(const b of $('atlasModes').children)b.onclick=()=>reset(b.dataset.view);
+  function leaveSaved(){
+    if(location.hash==='#saved')history.replaceState(null,'','#browse');
+  }
+  for(const button of $('atlasModes').children)button.onclick=()=>{
+    const view=button.dataset.view;
+    if(view==='saved'&&location.hash!=='#saved'){location.hash='#saved';return}
+    if(view!=='saved')leaveSaved();
+    reset(view);
+  };
   $('atlasReset').onclick=()=>reset('all');
   $('atlasMore').onclick=append;
-  query.oninput=group.onchange=()=>{mode='all';filter()};
+  query.oninput=group.onchange=()=>{leaveSaved();mode='all';filter()};
   filter();
+
+  // Save each variation independently. Links never contain user-provided images, text or strokes.
+  const status=$('recipeStatus'),urlField=$('recipeUrl');
+  const settingNote='パラメータ・配色・シードを保存します。入力素材、手描きの線、操作履歴は含みません。';
+  $('saveRecipe').title=$('copyRecipe').title=settingNote;
+  $('saveRecipe').onclick=()=>{
+    const r=captureRecipe(),hash=studyLink(r);
+    const list=[r,...saved.filter(item=>studyLink(item)!==hash)];
+    status.textContent=readRecipe(hash)&&saveItems(list)?'このブラウザに設定を保存しました。入力素材・操作履歴は含みません。':'設定を保存できませんでした。';
+    urlField.hidden=true;
+  };
+  $('copyRecipe').onclick=async()=>{
+    const hash=studyLink(captureRecipe()),url=new URL(hash,location.href).href;
+    if(!readRecipe(hash)){status.textContent='現在の設定をリンクにできません。';return}
+    try{
+      await navigator.clipboard.writeText(url);urlField.hidden=true;
+      status.textContent='設定リンクをコピーしました。入力素材・操作履歴は含みません。';
+    }catch{
+      urlField.value=url;urlField.hidden=false;urlField.focus();urlField.select();
+      status.textContent='下のリンクをコピーしてください。入力素材・操作履歴は含みません。';
+    }
+  };
+  function studioLinks(i){
+    const reading=$('studyReading'),note=studyNotes[i+1];
+    reading.hidden=!note;
+    if(note){
+      const list=reading.querySelector('dl');
+      list.replaceChildren();
+      for(const [label,key] of [['様式','style'],['原理','principle'],['構図','composition']]){
+        const term=document.createElement('dt'),description=document.createElement('dd');
+        term.textContent=label;description.textContent=note[key];list.append(term,description);
+      }
+    }
+    const links=$('studyContext');
+    links.replaceChildren();
+    const c=comparison.cases.find(item=>item.numbers.includes(i+1));
+    if(context.startsWith('#compare-'))links.append(actionLink(context,'← 比較に戻る'));
+    else if(context==='#saved')links.append(actionLink(context,'← 保存済みに戻る'));
+    else if(c)links.append(actionLink('#compare-'+c.key,c.short+'を見比べる ↗'));
+    for(const {d} of related[i])links.append(actionLink(directionLink(d),d.title+' ↗'));
+    const collection=related[i].find(({d})=>directionLink(d)===context)||related[i][0];
+    if(collection){
+      const examples=collection.d.studies,index=examples.findIndex(item=>item.n===i+1);
+      const next=examples[(index+1)%examples.length].n-1;
+      links.append(actionLink(link(next),'同じ意図の次の作例　'+data[next][1]+' →'));
+    }
+    if(!links.childElementCount)links.append(actionLink('#directions','表現の意図から探す ↗'));
+  }
   history.scrollRestoration='manual';
-  let fromHeader=false;
+  let fromHeader=false,lastHomePath='';
   $('atlasStudio').querySelectorAll('header a').forEach(a=>a.addEventListener('click',ev=>{
     if(!ev.metaKey&&!ev.ctrlKey&&!ev.shiftKey)fromHeader=true;
   }));
-  function route(){
-    const match=location.hash.match(/^#study-(\d+)$/);
-    const id=location.hash==='#lab'?last:match?Number(match[1])-1:-1;
+  function route(event){
+    const path=location.hash.split('?')[0];
+    const match=path.match(/^#study-(\d+)$/);
+    const id=path==='#lab'?last:match?Number(match[1])-1:-1;
+    const c=comparison.cases.find(item=>path==='#compare-'+item.key);
+    const d=directions.find(item=>path===directionLink(item));
+    const previous=event?new URL(event.oldURL).hash:'';
+    const returning=!home();
+    if(returning)pauseCut();
+    comparison.hide();
+    $('atlasCompare').hidden=!c;
     if(id>=0&&id<data.length){
-      if(home()){scroll=window.scrollY;focusFrom=document.activeElement}
+      if(home()){scroll=window.scrollY;focusFrom=document.activeElement;lastHomePath=previous}
+      if(!previous.startsWith('#study-'))context=previous;
       $('atlasHome').hidden=true;$('atlasStudio').hidden=false;
-      choose(id);window.scrollTo(0,0);
-      document.title=data[id][1]+' — Form Atlas';
+      const recipe=readRecipe(location.hash);
+      routing=true;
+      try{if(recipe)applyRecipe(recipe);else choose(id)}finally{routing=false}
+      if(!recipe&&location.hash.includes('?'))status.textContent='設定を読み込めなかったため、技法のみを開きました。';
+      window.scrollTo(0,0);
+    }else if(c){
+      $('atlasHome').hidden=true;$('atlasStudio').hidden=true;
+      document.title=c.title+' — Form Atlas';
+      comparison.show(c.key);
+      window.scrollTo(0,0);
     }else{
-      const returning=!home();
-      if(returning)pauseCut();
+      const returnToGrid=returning&&!fromHeader&&focusFrom&&path===lastHomePath&&previous.startsWith('#study-');
       $('atlasStudio').hidden=true;$('atlasHome').hidden=false;
-      document.title='Form Atlas — 生成表現の実験室';
-      if(!scene)setFeature(0);
+      document.title=d?d.title+' — Form Atlas':'Form Atlas — 生成表現の実験室';
+      if(activeDirection!==d){
+        const was=activeDirection;
+        showDirection(d);
+        if(was&&!d)reset('picks');
+      }
+      if(!d){
+        if(!scene)setFeature(0);
+        if(path==='#saved')reset('saved');
+        else if(mode==='saved')reset('picks');
+      }
       schedule();
-      if(returning&&!fromHeader&&focusFrom){
+      if(returnToGrid&&focusFrom.isConnected&&focusFrom!==document.body&&focusFrom.getClientRects().length){
         window.scrollTo(0,scroll);focusFrom.focus({preventScroll:true});
-      }else if(location.hash==='#browse')$('browse').scrollIntoView();
-      else window.scrollTo(0,0);
+      }else if(['#browse','#directions','#comparisons','#saved'].includes(path)){
+        $(path==='#saved'?'browse':path.slice(1)).scrollIntoView();
+      }else window.scrollTo(0,0);
       fromHeader=false;
     }
   }
   window.addEventListener('hashchange',route);
-  return {home,route,draw(){if(visible&&!paused)scene?.advance()},selected(i){
-    if(home())return;
-    if(location.hash!==link(i))history.replaceState(null,'',link(i));
+  return {route,draw(){if(home()&&visible&&!paused)scene?.advance()},selected(i){
+    if($('atlasStudio').hidden)return;
+    status.textContent='';urlField.hidden=true;
+    if(!routing&&location.hash.split('?')[0]!==link(i))history.replaceState(null,'',link(i));
+    studioLinks(i);
     document.title=data[i][1]+' — Form Atlas';
   }};
 }
